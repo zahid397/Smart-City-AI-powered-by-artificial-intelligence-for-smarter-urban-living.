@@ -1,0 +1,178 @@
+import { useState } from "react";
+import { MapPin, Send, Image as ImageIcon, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { mockAIResponse, generateReportId } from "@/utils/mockAI";
+import { CityReport } from "@/data/mockData";
+import { toast } from "sonner";
+
+const categories = [
+  "Road Damage",
+  "Waste Management",
+  "Waterlogging",
+  "Safety Hazard",
+  "Electricity",
+  "Other",
+];
+
+interface ReportFormProps {
+  onSubmit: (report: CityReport) => void;
+}
+
+export default function ReportForm({ onSubmit }: ReportFormProps) {
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState(categories[0]);
+  const [location, setLocation] = useState("");
+  const [priority, setPriority] = useState<"Low" | "Medium" | "High">("Medium");
+  const [description, setDescription] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [aiResponse, setAiResponse] = useState<string | null>(null);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !location.trim() || description.trim().length < 50) {
+      toast.error("Please complete all fields. Description must be at least 50 characters.");
+      return;
+    }
+    setLoading(true);
+    setAiResponse(null);
+    setTimeout(() => {
+      const response = mockAIResponse(description, "city");
+      const report: CityReport = {
+        id: generateReportId(),
+        title,
+        category,
+        location,
+        priority,
+        description,
+        status: "Under Review",
+        createdAt: new Date().toISOString(),
+        aiResponse: response,
+      };
+      onSubmit(report);
+      setAiResponse(response);
+      setLoading(false);
+      toast.success(`Report ${report.id} submitted successfully`);
+      setTitle("");
+      setLocation("");
+      setDescription("");
+    }, 1500);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="glass-card p-6 space-y-4">
+      <div>
+        <Label htmlFor="title" className="text-xs uppercase tracking-wider text-muted-foreground">
+          Issue Title
+        </Label>
+        <Input
+          id="title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="e.g. Large pothole on Main Street"
+          className="mt-1.5 bg-background/40 border-white/10"
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <Label className="text-xs uppercase tracking-wider text-muted-foreground">Category</Label>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="mt-1.5 w-full h-10 rounded-md border border-white/10 bg-background/40 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+          >
+            {categories.map((c) => (
+              <option key={c} value={c} className="bg-card">
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <Label htmlFor="location" className="text-xs uppercase tracking-wider text-muted-foreground">
+            Location
+          </Label>
+          <div className="relative mt-1.5">
+            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              id="location"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder="Mirpur 10, Dhaka"
+              className="pl-9 bg-background/40 border-white/10"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <Label className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block">Priority</Label>
+        <div className="grid grid-cols-3 gap-2">
+          {(["Low", "Medium", "High"] as const).map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => setPriority(p)}
+              className={`px-3 py-2 rounded-lg text-sm font-medium border transition-all ${
+                priority === p
+                  ? p === "High"
+                    ? "bg-destructive/20 text-destructive border-destructive/40"
+                    : p === "Medium"
+                    ? "bg-warning/20 text-warning border-warning/40"
+                    : "bg-success/20 text-success border-success/40"
+                  : "border-white/10 text-muted-foreground hover:border-white/20"
+              }`}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <Label htmlFor="desc" className="text-xs uppercase tracking-wider text-muted-foreground">
+          Description ({description.length}/50 min)
+        </Label>
+        <Textarea
+          id="desc"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Describe the issue in detail..."
+          rows={4}
+          className="mt-1.5 bg-background/40 border-white/10 resize-none"
+        />
+      </div>
+
+      <div className="flex items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed border-white/10 text-muted-foreground hover:border-primary/30 hover:text-primary transition-colors cursor-pointer">
+        <ImageIcon className="h-4 w-4" />
+        <span className="text-sm">Attach Photo (optional)</span>
+      </div>
+
+      <Button
+        type="submit"
+        disabled={loading}
+        className="w-full bg-gradient-primary text-primary-foreground gap-2 h-11"
+      >
+        {loading ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" /> Submitting...
+          </>
+        ) : (
+          <>
+            <Send className="h-4 w-4" /> Submit Report
+          </>
+        )}
+      </Button>
+
+      {aiResponse && (
+        <div className="rounded-xl bg-primary/5 border border-primary/20 p-4 animate-fade-in">
+          <p className="text-xs uppercase tracking-wider text-primary mb-1.5 font-semibold">AI Acknowledgment</p>
+          <p className="text-sm">{aiResponse}</p>
+        </div>
+      )}
+    </form>
+  );
+}
