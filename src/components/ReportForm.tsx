@@ -4,8 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { mockAIResponse, generateReportId } from "@/utils/mockAI";
-import { CityReport } from "@/data/mockData";
+import { analyzeWithAI } from "@/utils/aiClient";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
 const categories = [
@@ -18,10 +19,11 @@ const categories = [
 ];
 
 interface ReportFormProps {
-  onSubmit: (report: CityReport) => void;
+  onSubmitted: () => void;
 }
 
-export default function ReportForm({ onSubmit }: ReportFormProps) {
+export default function ReportForm({ onSubmitted }: ReportFormProps) {
+  const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState(categories[0]);
   const [location, setLocation] = useState("");
@@ -30,35 +32,47 @@ export default function ReportForm({ onSubmit }: ReportFormProps) {
   const [loading, setLoading] = useState(false);
   const [aiResponse, setAiResponse] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      toast.error("Please sign in first");
+      return;
+    }
     if (!title.trim() || !location.trim() || description.trim().length < 50) {
       toast.error("Please complete all fields. Description must be at least 50 characters.");
       return;
     }
     setLoading(true);
     setAiResponse(null);
-    setTimeout(() => {
-      const response = mockAIResponse(description, "city");
-      const report: CityReport = {
-        id: generateReportId(),
+    try {
+      // 1. Get AI triage
+      const aiText = `Title: ${title}\nCategory: ${category}\nLocation: ${location}\nPriority: ${priority}\nDescription: ${description}`;
+      const ai = await analyzeWithAI("city", aiText);
+
+      // 2. Insert into DB
+      const { error } = await supabase.from("city_reports").insert({
+        user_id: user.id,
         title,
         category,
         location,
         priority,
         description,
         status: "Under Review",
-        createdAt: new Date().toISOString(),
-        aiResponse: response,
-      };
-      onSubmit(report);
-      setAiResponse(response);
-      setLoading(false);
-      toast.success(`Report ${report.id} submitted successfully`);
+        ai_response: ai.message,
+      });
+      if (error) throw error;
+
+      setAiResponse(ai.message);
+      toast.success("Report submitted successfully");
       setTitle("");
       setLocation("");
       setDescription("");
-    }, 1500);
+      onSubmitted();
+    } catch (e: any) {
+      toast.error(e?.message || "Failed to submit report");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -158,7 +172,7 @@ export default function ReportForm({ onSubmit }: ReportFormProps) {
       >
         {loading ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" /> Submitting...
+            <Loader2 className="h-4 w-4 animate-spin" /> AI is analyzing...
           </>
         ) : (
           <>
