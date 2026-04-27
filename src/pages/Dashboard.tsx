@@ -1,0 +1,227 @@
+import { useState } from "react";
+import {
+  Wind, Droplets, Heart, Building2, FileWarning, HeartPulse,
+  Siren, MapPin, Activity, ArrowRight,
+} from "lucide-react";
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  Legend, PieChart, Pie, Cell,
+} from "recharts";
+import { Link } from "react-router-dom";
+import DashboardLayout from "@/components/DashboardLayout";
+import DashboardCard from "@/components/DashboardCard";
+import AlertCard from "@/components/AlertCard";
+import ChartCard from "@/components/ChartCard";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { weeklyRiskChart, reportCategories, alerts as initialAlerts } from "@/data/mockData";
+
+const DISMISSED_KEY = "smartlife_dismissed_alerts";
+
+const CustomTooltip = ({ active, payload, label }: any) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="glass-card p-3 text-xs space-y-1">
+      <p className="font-semibold mb-1">{label}</p>
+      {payload.map((p: any) => (
+        <div key={p.dataKey} className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full" style={{ background: p.color }} />
+          <span className="text-muted-foreground capitalize">{p.dataKey}:</span>
+          <span className="font-semibold">{p.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export default function Dashboard() {
+  const [dismissed, setDismissed] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem(DISMISSED_KEY) || "[]"); } catch { return []; }
+  });
+
+  const dismiss = (id: string) => {
+    const next = [...dismissed, id];
+    setDismissed(next);
+    localStorage.setItem(DISMISSED_KEY, JSON.stringify(next));
+  };
+
+  const visible = initialAlerts.filter((a) => !dismissed.includes(a.id));
+
+  return (
+    <DashboardLayout title="Overview">
+      <div className="space-y-6">
+        <div className="animate-fade-in-up">
+          <p className="text-xs uppercase tracking-[0.25em] text-primary font-semibold">Welcome back</p>
+          <h1 className="text-2xl md:text-3xl font-bold mt-1">Good day, Citizen 👋</h1>
+          <p className="text-muted-foreground text-sm mt-1">Here's what's happening in your city today.</p>
+        </div>
+
+        {/* Overview cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <DashboardCard
+            title="Air Quality"
+            value="142"
+            subtitle="PM2.5: 68 μg/m³"
+            icon={Wind}
+            trend={{ value: "12%", up: true }}
+            color="warning"
+            badge={<Badge className="bg-warning/15 text-warning border-0">Unhealthy</Badge>}
+          />
+          <DashboardCard
+            title="Flood Risk"
+            value="58%"
+            subtitle="3 areas affected"
+            icon={Droplets}
+            trend={{ value: "5%", up: true }}
+            color="secondary"
+            badge={<Badge className="bg-secondary/15 text-secondary border-0">Moderate</Badge>}
+          />
+          <DashboardCard
+            title="Health Alerts"
+            value="3"
+            subtitle="Active in your area"
+            icon={Heart}
+            color="destructive"
+            badge={<Badge className="bg-destructive/15 text-destructive border-0">Active</Badge>}
+          />
+          <DashboardCard
+            title="City Reports"
+            value="12"
+            subtitle="Open this week"
+            icon={Building2}
+            trend={{ value: "8%", up: false }}
+            color="primary"
+            badge={<Badge className="bg-primary/15 text-primary border-0">Tracking</Badge>}
+          />
+        </div>
+
+        {/* Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <ChartCard title="Weekly Risk Trends" subtitle="Last 7 days" className="lg:col-span-2">
+            <ResponsiveContainer width="100%" height={280}>
+              <AreaChart data={weeklyRiskChart}>
+                <defs>
+                  <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.5} />
+                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(var(--secondary))" stopOpacity={0.5} />
+                    <stop offset="95%" stopColor="hsl(var(--secondary))" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(var(--destructive))" stopOpacity={0.5} />
+                    <stop offset="95%" stopColor="hsl(var(--destructive))" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                <Tooltip content={<CustomTooltip />} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Area type="monotone" dataKey="airQuality" stroke="hsl(var(--primary))" fill="url(#g1)" strokeWidth={2} />
+                <Area type="monotone" dataKey="floodRisk" stroke="hsl(var(--secondary))" fill="url(#g2)" strokeWidth={2} />
+                <Area type="monotone" dataKey="healthAlerts" stroke="hsl(var(--destructive))" fill="url(#g3)" strokeWidth={2} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </ChartCard>
+
+          <ChartCard title="Report Categories" subtitle="Distribution">
+            <ResponsiveContainer width="100%" height={280}>
+              <PieChart>
+                <Pie data={reportCategories} dataKey="value" nameKey="name" innerRadius={50} outerRadius={90} paddingAngle={4}>
+                  {reportCategories.map((c, i) => (
+                    <Cell key={i} fill={c.color} stroke="hsl(var(--background))" strokeWidth={2} />
+                  ))}
+                </Pie>
+                <Tooltip content={<CustomTooltip />} />
+              </PieChart>
+            </ResponsiveContainer>
+            <div className="grid grid-cols-2 gap-1.5 mt-2 text-xs">
+              {reportCategories.map((c) => (
+                <div key={c.name} className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full" style={{ background: c.color }} />
+                  <span className="text-muted-foreground truncate">{c.name}</span>
+                  <span className="ml-auto font-semibold">{c.value}</span>
+                </div>
+              ))}
+            </div>
+          </ChartCard>
+        </div>
+
+        {/* Alerts + Quick Actions */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold">Recent Alerts</h3>
+              <Badge variant="outline" className="border-white/10">{visible.length} active</Badge>
+            </div>
+            {visible.length === 0 ? (
+              <div className="glass-card p-8 text-center text-muted-foreground text-sm">
+                All caught up — no active alerts.
+              </div>
+            ) : (
+              visible.map((a) => (
+                <AlertCard key={a.id} {...a} onDismiss={() => dismiss(a.id)} />
+              ))
+            )}
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="font-semibold">Quick Actions</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <QuickAction to="/reports" icon={FileWarning} label="Report Issue" color="warning" />
+              <QuickAction to="/health" icon={HeartPulse} label="Check Health" color="destructive" />
+              <QuickAction to="/environment" icon={MapPin} label="View Map" color="success" />
+              <QuickAction to="/emergency" icon={Siren} label="Emergency" color="primary" />
+            </div>
+
+            <div className="glass-card p-5 mt-4">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="h-9 w-9 rounded-xl bg-gradient-primary flex items-center justify-center">
+                  <Activity className="h-4 w-4 text-primary-foreground" />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">System Status</p>
+                  <p className="text-xs text-success">All systems operational</p>
+                </div>
+              </div>
+              <div className="space-y-2 text-xs">
+                {["Health AI", "Environment Feed", "City Reports", "Emergency Hotlines"].map((s) => (
+                  <div key={s} className="flex items-center justify-between">
+                    <span className="text-muted-foreground">{s}</span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
+                      <span className="text-success">Online</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}
+
+function QuickAction({ to, icon: Icon, label, color }: any) {
+  const map: Record<string, string> = {
+    primary: "from-primary/20 to-primary/5 text-primary",
+    warning: "from-warning/20 to-warning/5 text-warning",
+    success: "from-success/20 to-success/5 text-success",
+    destructive: "from-destructive/20 to-destructive/5 text-destructive",
+  };
+  return (
+    <Link
+      to={to}
+      className={`glass-card glass-card-hover p-4 flex flex-col items-start gap-3 bg-gradient-to-br ${map[color]}`}
+    >
+      <Icon className="h-5 w-5" />
+      <div className="flex items-center justify-between w-full">
+        <span className="text-sm font-semibold">{label}</span>
+        <ArrowRight className="h-3.5 w-3.5 opacity-50" />
+      </div>
+    </Link>
+  );
+}
