@@ -1,249 +1,367 @@
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, useInView } from "framer-motion";
 import {
-  Sparkles, ArrowRight, HeartPulse, Globe2, FileWarning, Siren,
-  Bell, Activity, Users, MapPin, FileText, Zap, ShieldAlert,
-  AlertTriangle, Cpu, BarChart3, Quote, CheckCircle2,
+  Cpu, Sparkles, ArrowRight, Heart, Wind, Building2, AlertTriangle,
+  Activity, BarChart3, Shield, Brain, Stethoscope, Zap, Star, ChevronDown,
 } from "lucide-react";
+import AmbientBackground from "@/components/AmbientBackground";
 import { Button } from "@/components/ui/button";
-import Navbar from "@/components/Navbar";
-import FeatureCard from "@/components/FeatureCard";
-import StatBadge from "@/components/StatBadge";
-import { stats, testimonials } from "@/data/mockData";
+
+const HeroScene3D = lazy(() => import("@/components/HeroScene3D"));
+
+function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-50px" });
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    if (!inView) return;
+    const start = performance.now();
+    const dur = 1600;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / dur);
+      setVal(Math.floor(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, [inView, to]);
+  return <span ref={ref}>{val.toLocaleString()}{suffix}</span>;
+}
 
 const features = [
-  { icon: HeartPulse, title: "AI Health Assistant", desc: "Get instant symptom analysis and recommendations from our AI doctor.", color: "destructive" as const },
-  { icon: Globe2, title: "Environmental Monitor", desc: "Real-time air quality, flood risk, and pollution data for your area.", color: "success" as const },
-  { icon: FileWarning, title: "City Reports", desc: "Report road damage, waste, and hazards directly to authorities.", color: "warning" as const },
-  { icon: Siren, title: "Emergency Help", desc: "One-tap access to nearby hospitals and emergency hotlines.", color: "destructive" as const },
-  { icon: Bell, title: "Smart Alerts", desc: "Personalized warnings about health, weather, and local emergencies.", color: "secondary" as const },
-  { icon: BarChart3, title: "Real-time Data", desc: "Live dashboards with charts, trends, and predictive analytics.", color: "primary" as const },
+  { icon: Heart, color: "from-pink-500 to-rose-500", title: "Health AI", desc: "Real-time symptom analysis powered by Gemini." },
+  { icon: Wind, color: "from-cyan-500 to-blue-500", title: "Env Monitor", desc: "Live AQI, flood, and pollution intelligence." },
+  { icon: Building2, color: "from-blue-500 to-indigo-500", title: "City Reports", desc: "AI-triaged community issue tracking." },
+  { icon: AlertTriangle, color: "from-red-500 to-orange-500", title: "Emergency", desc: "Instant SOS hotlines and hospital finder." },
+  { icon: Activity, color: "from-amber-500 to-yellow-500", title: "Smart Alerts", desc: "Severity-ranked warnings, never miss a critical event." },
+  { icon: BarChart3, color: "from-purple-500 to-pink-500", title: "Analytics", desc: "Trend dashboards across health & environment." },
 ];
 
 const problems = [
-  { icon: AlertTriangle, title: "Healthcare Access Gap", desc: "Millions lack timely access to medical guidance, leading to preventable deaths." },
-  { icon: ShieldAlert, title: "Environmental Hazards", desc: "Air pollution and flooding affect 70% of urban populations in developing regions." },
-  { icon: FileWarning, title: "Slow City Response", desc: "Citizens have no easy way to report issues, leaving infrastructure problems unresolved." },
+  { icon: Stethoscope, color: "text-red-400", bg: "bg-red-500/10", title: "Healthcare Access", desc: "Millions can't reach a doctor in time. Symptom triage shouldn't require a hospital visit." },
+  { icon: Wind, color: "text-amber-400", bg: "bg-amber-500/10", title: "Environmental Blindness", desc: "Air, water, and flood risks change hourly — but most cities have no real-time visibility." },
+  { icon: Building2, color: "text-blue-400", bg: "bg-blue-500/10", title: "City Inefficiency", desc: "Reported issues vanish into queues. Communities deserve transparent, AI-prioritized response." },
 ];
 
 const steps = [
-  { num: "01", icon: Cpu, title: "Connect & Configure", desc: "Sign up in seconds and set your location for personalized insights." },
-  { num: "02", icon: Activity, title: "AI Analyzes Risks", desc: "Our smart engine processes health, environment & city data in real time." },
-  { num: "03", icon: CheckCircle2, title: "Take Action", desc: "Receive recommendations, file reports & access emergency resources." },
+  { n: "01", icon: Brain, title: "Describe", desc: "Tell SmartLife AI your symptoms, location, or city issue in plain language." },
+  { n: "02", icon: Zap, title: "Analyze", desc: "Our AI engine processes context, severity, and urgency in real-time." },
+  { n: "03", icon: Shield, title: "Act", desc: "Get culturally-aware recommendations, hospital routes, and live alerts." },
 ];
 
-const statIcons = { users: Users, map: MapPin, file: FileText, zap: Zap };
+const testimonials = [
+  { initials: "RK", name: "Rahima Khatun", role: "Resident · Mirpur", quote: "SmartLife AI flagged my dengue symptoms early. The hospital finder saved hours during the emergency.", rating: 5 },
+  { initials: "KA", name: "Dr. Karim Ahmed", role: "Public Health Officer", quote: "An indispensable tool for community monitoring. The data accuracy is genuinely impressive.", rating: 5 },
+  { initials: "TH", name: "Tanvir Hassan", role: "City Planner · Dhaka", quote: "Citizen reports through SmartLife AI cut our response times by 60%.", rating: 5 },
+];
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
+    <div className="min-h-screen bg-background relative overflow-x-hidden">
+      <AmbientBackground />
+
+      {/* NAV */}
+      <nav className="relative z-20 mx-auto max-w-7xl px-4 lg:px-8 py-5 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="relative h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-500 to-purple-500 flex items-center justify-center glow-cyan">
+            <Cpu className="h-5 w-5 text-white" />
+            <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-cyan-400 animate-pulse" />
+          </div>
+          <span className="text-lg font-bold gradient-heading">SmartLife AI</span>
+        </Link>
+        <div className="hidden md:flex items-center gap-7 text-sm text-slate-400">
+          <a href="#features" className="hover:text-cyan-300 transition-colors">Features</a>
+          <a href="#how" className="hover:text-cyan-300 transition-colors">How It Works</a>
+          <a href="#stats" className="hover:text-cyan-300 transition-colors">About</a>
+        </div>
+        <Link to="/dashboard">
+          <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white hover:shadow-[0_0_24px_rgba(6,182,212,0.5)] transition-all">
+            Launch Dashboard
+            <ArrowRight className="ml-1.5 h-4 w-4" />
+          </Button>
+        </Link>
+      </nav>
 
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 gradient-hero animate-gradient" />
-        <div className="absolute top-20 left-10 h-72 w-72 rounded-full bg-primary/20 blur-3xl animate-float" />
-        <div className="absolute bottom-10 right-10 h-72 w-72 rounded-full bg-secondary/20 blur-3xl animate-float animation-delay-300" />
-
-        <div className="container relative pt-20 pb-32 md:pt-32 md:pb-40">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card text-xs font-medium animate-fade-in-up">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>Now powering 50+ cities worldwide</span>
-            </div>
-
-            <h1 className="mt-6 text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight animate-fade-in-up animation-delay-100">
-              <span className="block">AI-Powered</span>
-              <span className="block gradient-text">Smart City Platform</span>
-            </h1>
-
-            <p className="mt-6 text-base md:text-lg text-muted-foreground max-w-2xl mx-auto animate-fade-in-up animation-delay-200">
-              Solving healthcare, environmental risk, and urban challenges in developing regions —
-              one intelligent insight at a time. Built for communities, powered by AI.
-            </p>
-
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 animate-fade-in-up animation-delay-300">
-              <Link to="/dashboard">
-                <Button size="lg" className="bg-gradient-primary text-primary-foreground font-semibold gap-2 h-12 px-7 rounded-xl glow">
-                  Open Dashboard <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <a href="#features">
-                <Button size="lg" variant="outline" className="border-white/10 h-12 px-7 rounded-xl">
-                  Explore Features
-                </Button>
-              </a>
-            </div>
-
-            {/* Floating stat badges */}
-            <div className="mt-14 flex flex-wrap items-center justify-center gap-4 animate-fade-in-up animation-delay-500">
-              <StatBadge icon={Users} value="10K+" label="Active Users" delay={0} />
-              <StatBadge icon={MapPin} value="50+" label="Cities" delay={200} />
-              <StatBadge icon={Zap} value="99.9%" label="Uptime" delay={400} />
-            </div>
+      <section className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 pt-8 pb-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center min-h-[80vh]">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+        >
+          <p className="text-xs uppercase tracking-[0.3em] text-cyan-400 font-semibold mb-5 flex items-center gap-2">
+            <Sparkles className="h-3.5 w-3.5" /> AI-Powered Smart City Platform
+          </p>
+          <h1 className="text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight">
+            <span className="gradient-heading">The Future</span>
+            <br />
+            <span className="text-slate-100">of Urban</span>{" "}
+            <span className="gradient-heading">Intelligence</span>
+          </h1>
+          <p className="mt-6 text-lg text-slate-400 max-w-xl leading-relaxed">
+            Real-time AI monitoring for health, environment, and city services — built for communities that need it most.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/dashboard">
+              <Button size="lg" className="h-12 px-6 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 text-white text-base hover:shadow-[0_0_32px_rgba(6,182,212,0.55)] transition-all">
+                Explore Dashboard <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+            <a href="#how">
+              <Button size="lg" variant="outline" className="h-12 px-6 border-white/10 bg-white/[0.03] backdrop-blur-xl hover:border-cyan-500/40 hover:text-cyan-300">
+                See How It Works
+              </Button>
+            </a>
           </div>
-        </div>
-      </section>
 
-      {/* STATS BAR */}
-      <section className="border-y border-white/5 bg-card/30">
-        <div className="container py-10">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {stats.map((s, i) => {
-              const Icon = statIcons[s.icon as keyof typeof statIcons];
-              return (
-                <div key={s.label} className="text-center animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-primary mb-2">
-                    <Icon className="h-5 w-5 text-primary-foreground" />
-                  </div>
-                  <p className="text-3xl font-bold gradient-text">{s.value}</p>
-                  <p className="text-xs uppercase tracking-wider text-muted-foreground mt-1">{s.label}</p>
+          {/* Floating stat badges */}
+          <div className="mt-10 flex flex-wrap gap-3">
+            {[
+              { v: "98%", l: "Accuracy" },
+              { v: "10K+", l: "Users" },
+              { v: "50+", l: "Cities" },
+            ].map((s, i) => (
+              <motion.div
+                key={s.l}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 + i * 0.12 }}
+                className="neon-card px-4 py-2.5 flex items-center gap-2.5"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                <span className="text-lg font-bold gradient-heading">{s.v}</span>
+                <span className="text-[10px] uppercase tracking-widest text-slate-500">{s.l}</span>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* 3D scene */}
+        <div className="relative h-[420px] md:h-[520px] lg:h-[600px]">
+          <Suspense fallback={
+            <div className="h-full w-full flex items-center justify-center">
+              <div className="h-32 w-32 rounded-full bg-gradient-to-br from-cyan-500/40 via-blue-500/30 to-purple-500/30 blur-md animate-pulse" />
+            </div>
+          }>
+            <HeroScene3D />
+          </Suspense>
+          {/* Floating icon labels */}
+          {[
+            { icon: Heart, label: "Health", color: "text-pink-400 bg-pink-500/10", pos: "top-6 left-4" },
+            { icon: Wind, label: "Air", color: "text-cyan-400 bg-cyan-500/10", pos: "top-12 right-4" },
+            { icon: Building2, label: "City", color: "text-blue-400 bg-blue-500/10", pos: "bottom-16 left-2" },
+            { icon: AlertTriangle, label: "Alerts", color: "text-amber-400 bg-amber-500/10", pos: "bottom-8 right-6" },
+          ].map(({ icon: Icon, label, color, pos }, i) => (
+            <motion.div
+              key={label}
+              animate={{ y: [-8, 8, -8] }}
+              transition={{ duration: 3 + i * 0.4, repeat: Infinity, ease: "easeInOut" }}
+              className={`absolute ${pos} pointer-events-none`}
+            >
+              <div className="neon-card px-3 py-2 flex items-center gap-2">
+                <div className={`h-7 w-7 rounded-lg flex items-center justify-center ${color}`}>
+                  <Icon className="h-3.5 w-3.5" />
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* PROBLEMS */}
-      <section className="container py-20 md:py-28">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-xs uppercase tracking-[0.25em] text-primary font-semibold mb-3">The Problem</p>
-          <h2 className="text-3xl md:text-4xl font-bold">Communities deserve better tools</h2>
-          <p className="mt-3 text-muted-foreground">Three critical gaps make daily life harder than it should be.</p>
-        </div>
-        <div className="grid md:grid-cols-3 gap-5">
-          {problems.map((p, i) => (
-            <div key={p.title} className="glass-card p-6 border-destructive/20 animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-destructive/15 text-destructive mb-4">
-                <p.icon className="h-6 w-6" />
+                <span className="text-[11px] font-medium text-slate-300">{label}</span>
               </div>
-              <h3 className="text-lg font-semibold mb-2">{p.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{p.desc}</p>
-            </div>
+            </motion.div>
           ))}
         </div>
+
+        <a href="#problem" className="absolute bottom-4 left-1/2 -translate-x-1/2 text-slate-600 hover:text-cyan-400 transition-colors animate-bounce">
+          <ChevronDown className="h-5 w-5" />
+        </a>
+      </section>
+
+      {/* PROBLEM */}
+      <section id="problem" className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-14"
+        >
+          <p className="text-xs uppercase tracking-[0.3em] text-red-400 font-semibold mb-3">The Problem</p>
+          <h2 className="text-4xl md:text-5xl font-bold gradient-heading">Cities are flying blind</h2>
+        </motion.div>
+        <motion.div
+          initial="initial"
+          whileInView="animate"
+          viewport={{ once: true }}
+          variants={{ animate: { transition: { staggerChildren: 0.12 } } }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-5"
+        >
+          {problems.map((p) => (
+            <motion.div
+              key={p.title}
+              variants={{ initial: { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 } }}
+              className="neon-card neon-card-hover p-7"
+            >
+              <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${p.bg} ${p.color} mb-4`}>
+                <p.icon className="h-6 w-6" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-100 mb-2">{p.title}</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">{p.desc}</p>
+            </motion.div>
+          ))}
+        </motion.div>
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how" className="container py-20 md:py-28">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-xs uppercase tracking-[0.25em] text-primary font-semibold mb-3">How It Works</p>
-          <h2 className="text-3xl md:text-4xl font-bold">From signal to solution in seconds</h2>
-        </div>
-        <div className="grid md:grid-cols-3 gap-5">
+      <section id="how" className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-14"
+        >
+          <p className="text-xs uppercase tracking-[0.3em] text-cyan-400 font-semibold mb-3">The Solution</p>
+          <h2 className="text-4xl md:text-5xl font-bold gradient-heading">From signal to action in seconds</h2>
+        </motion.div>
+        <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Connecting line */}
+          <div className="hidden md:block absolute top-8 left-[16%] right-[16%] h-px bg-gradient-to-r from-cyan-500/40 via-blue-500/40 to-purple-500/40" />
           {steps.map((s, i) => (
-            <div key={s.num} className="glass-card glass-card-hover p-6 relative animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
-              <span className="absolute top-4 right-5 text-5xl font-black text-white/5">{s.num}</span>
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-primary mb-4">
-                <s.icon className="h-6 w-6 text-primary-foreground" />
+            <motion.div
+              key={s.n}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.15 }}
+              className="relative text-center"
+            >
+              <div className="relative mx-auto h-16 w-16 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-500 to-purple-500 flex items-center justify-center glow-cyan mb-5">
+                <s.icon className="h-7 w-7 text-white" />
+                <span className="absolute -top-2 -right-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/80 border border-cyan-500/40 text-cyan-300">
+                  {s.n}
+                </span>
               </div>
-              <h3 className="text-lg font-semibold mb-2">{s.title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
-            </div>
+              <h3 className="text-lg font-bold text-slate-100 mb-2">{s.title}</h3>
+              <p className="text-sm text-slate-400 max-w-xs mx-auto">{s.desc}</p>
+            </motion.div>
           ))}
         </div>
       </section>
 
       {/* FEATURES */}
-      <section id="features" className="container py-20 md:py-28">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-xs uppercase tracking-[0.25em] text-primary font-semibold mb-3">Features</p>
-          <h2 className="text-3xl md:text-4xl font-bold">Everything your city needs</h2>
-          <p className="mt-3 text-muted-foreground">Six powerful modules unified into one beautiful experience.</p>
-        </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {features.map((f, i) => (
-            <FeatureCard key={f.title} {...f} delay={i * 80} />
+      <section id="features" className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-14"
+        >
+          <p className="text-xs uppercase tracking-[0.3em] text-purple-400 font-semibold mb-3">Capabilities</p>
+          <h2 className="text-4xl md:text-5xl font-bold gradient-heading">Six modules. One brain.</h2>
+        </motion.div>
+        <motion.div
+          initial="initial"
+          whileInView="animate"
+          viewport={{ once: true }}
+          variants={{ animate: { transition: { staggerChildren: 0.08 } } }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
+          {features.map((f) => (
+            <motion.div
+              key={f.title}
+              variants={{ initial: { opacity: 0, y: 30 }, animate: { opacity: 1, y: 0 } }}
+              whileHover={{ y: -4 }}
+              className="neon-card neon-card-hover p-6 relative overflow-hidden group"
+            >
+              <div className={`absolute top-0 left-0 right-0 h-px bg-gradient-to-r ${f.color}`} />
+              <div className={`h-12 w-12 rounded-xl bg-gradient-to-br ${f.color} flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform`}>
+                <f.icon className="h-6 w-6 text-white" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-100 mb-1.5">{f.title}</h3>
+              <p className="text-sm text-slate-400">{f.desc}</p>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section id="testimonials" className="container py-20 md:py-28">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <p className="text-xs uppercase tracking-[0.25em] text-primary font-semibold mb-3">Voices</p>
-          <h2 className="text-3xl md:text-4xl font-bold">Trusted by people like you</h2>
-        </div>
-        <div className="grid md:grid-cols-3 gap-5">
-          {testimonials.map((t, i) => (
-            <div key={t.name} className="glass-card p-6 animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
-              <Quote className="h-7 w-7 text-primary/60 mb-3" />
-              <p className="text-sm leading-relaxed mb-5">"{t.quote}"</p>
-              <div className="flex items-center gap-3 pt-4 border-t border-white/5">
-                <div className="h-10 w-10 rounded-full bg-gradient-primary flex items-center justify-center text-sm font-bold text-primary-foreground">
-                  {t.avatar}
-                </div>
-                <div>
-                  <p className="font-semibold text-sm">{t.name}</p>
-                  <p className="text-xs text-muted-foreground">{t.role}</p>
-                </div>
-              </div>
+      {/* STATS */}
+      <section id="stats" className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-20">
+        <div className="neon-card p-10 grid grid-cols-2 md:grid-cols-4 gap-6">
+          {[
+            { v: 10000, s: "+", l: "Active Users" },
+            { v: 50, s: "+", l: "Cities Covered" },
+            { v: 98, s: "%", l: "AI Accuracy" },
+            { v: 24, s: "/7", l: "Live Monitoring" },
+          ].map((stat) => (
+            <div key={stat.l} className="text-center">
+              <p className="text-4xl md:text-5xl font-black gradient-heading">
+                <CountUp to={stat.v} suffix={stat.s} />
+              </p>
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-500 mt-2">{stat.l}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="container py-20">
-        <div className="glass-card relative overflow-hidden p-10 md:p-16 text-center">
-          <div className="absolute inset-0 gradient-hero opacity-50" />
-          <div className="absolute -top-20 -right-20 h-80 w-80 rounded-full bg-primary/30 blur-3xl" />
-          <div className="absolute -bottom-20 -left-20 h-80 w-80 rounded-full bg-secondary/30 blur-3xl" />
-          <div className="relative">
-            <h2 className="text-3xl md:text-5xl font-bold mb-4">
-              Start <span className="gradient-text">Protecting</span> Your Community
-            </h2>
-            <p className="text-muted-foreground max-w-lg mx-auto mb-8">
-              Join thousands using SmartLife AI to keep their families and neighborhoods safe.
-            </p>
-            <Link to="/dashboard">
-              <Button size="lg" className="bg-gradient-primary text-primary-foreground gap-2 h-12 px-8 rounded-xl glow">
-                Open Dashboard <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-          </div>
+      {/* TESTIMONIALS */}
+      <section className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
+        <div className="text-center mb-14">
+          <p className="text-xs uppercase tracking-[0.3em] text-cyan-400 font-semibold mb-3">Trusted by Communities</p>
+          <h2 className="text-4xl md:text-5xl font-bold gradient-heading">Real stories. Real impact.</h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {testimonials.map((t, i) => (
+            <motion.div
+              key={t.name}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.1 }}
+              className="neon-card neon-card-hover p-6"
+            >
+              <div className="flex gap-0.5 mb-3">
+                {Array.from({ length: t.rating }).map((_, k) => (
+                  <Star key={k} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                ))}
+              </div>
+              <p className="text-sm text-slate-300 leading-relaxed mb-5">"{t.quote}"</p>
+              <div className="flex items-center gap-3 pt-4 border-t border-white/[0.06]">
+                <div className="h-10 w-10 rounded-full bg-gradient-to-br from-cyan-500 to-purple-500 flex items-center justify-center text-xs font-bold text-white">
+                  {t.initials}
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-slate-100">{t.name}</p>
+                  <p className="text-xs text-slate-500">{t.role}</p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="border-t border-white/5 mt-10">
-        <div className="container py-10 grid md:grid-cols-4 gap-8">
-          <div className="md:col-span-2">
-            <Link to="/" className="flex items-center gap-2 mb-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-primary">
-                <Sparkles className="h-5 w-5 text-primary-foreground" />
-              </div>
-              <span className="text-lg font-bold">
-                SmartLife <span className="gradient-text">AI</span>
-              </span>
-            </Link>
-            <p className="text-sm text-muted-foreground max-w-xs">
-              Empowering communities with AI-driven health, environmental, and city tools.
+      {/* FINAL CTA */}
+      <section className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 pb-24">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="relative neon-card p-12 md:p-16 text-center overflow-hidden"
+        >
+          <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-blue-500/10 to-purple-500/10" />
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
+          <div className="relative">
+            <h2 className="text-3xl md:text-5xl font-black gradient-heading mb-4">
+              Start Protecting Your Community Today
+            </h2>
+            <p className="text-slate-400 max-w-xl mx-auto mb-8">
+              Join thousands monitoring health, environment, and city services in real-time.
             </p>
+            <Link to="/dashboard">
+              <Button size="lg" className="h-12 px-8 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 text-white text-base hover:shadow-[0_0_40px_rgba(6,182,212,0.6)] transition-all">
+                Launch SmartLife AI <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
           </div>
-          <div>
-            <p className="text-sm font-semibold mb-3">Platform</p>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/dashboard" className="hover:text-foreground">Dashboard</Link></li>
-              <li><Link to="/health" className="hover:text-foreground">Health</Link></li>
-              <li><Link to="/environment" className="hover:text-foreground">Environment</Link></li>
-            </ul>
-          </div>
-          <div>
-            <p className="text-sm font-semibold mb-3">Resources</p>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/reports" className="hover:text-foreground">City Reports</Link></li>
-              <li><Link to="/emergency" className="hover:text-foreground">Emergency</Link></li>
-              <li><a href="#features" className="hover:text-foreground">Features</a></li>
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-white/5">
-          <div className="container py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-            <p>© 2026 SmartLife AI. Built for communities.</p>
-            <p>All AI insights are illustrative and not medical advice.</p>
-          </div>
-        </div>
+        </motion.div>
+      </section>
+
+      <footer className="relative z-10 border-t border-white/[0.06] py-8 text-center text-xs text-slate-600">
+        © 2026 SmartLife AI — Built for the cities of tomorrow.
       </footer>
     </div>
   );
