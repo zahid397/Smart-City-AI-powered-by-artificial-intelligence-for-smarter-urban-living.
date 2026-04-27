@@ -99,12 +99,13 @@ function OrbitRing({ radius, color, opacity = 0.25 }: { radius: number; color: s
     return arr;
   }, [radius]);
   const geom = useMemo(() => new THREE.BufferGeometry().setFromPoints(points), [points]);
-  return (
-    <line rotation={[Math.PI / 2.4, 0, 0]}>
-      <primitive attach="geometry" object={geom} />
-      <lineBasicMaterial color={color} transparent opacity={opacity} />
-    </line>
+  const material = useMemo(
+    () => new THREE.LineBasicMaterial({ color, transparent: true, opacity }),
+    [color, opacity]
   );
+  const lineObj = useMemo(() => new THREE.LineLoop(geom, material), [geom, material]);
+  lineObj.rotation.set(Math.PI / 2.4, 0, 0);
+  return <primitive object={lineObj} />;
 }
 
 function Scene() {
