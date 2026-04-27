@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
-import { FileWarning, MapPin, FileText, Inbox } from "lucide-react";
+import { useEffect, useState, useCallback } from "react";
+import { FileWarning, MapPin, FileText, Inbox, Loader2 } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import ReportForm from "@/components/ReportForm";
 import { Badge } from "@/components/ui/badge";
-import { CityReport } from "@/data/mockData";
+import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
-const STORAGE_KEY = "smartlife_reports";
 const filters = ["All", "Road Damage", "Waste Management", "Waterlogging", "Safety Hazard"];
 
 const priorityColor: Record<string, string> = {
@@ -24,30 +24,46 @@ const categoryColor: Record<string, string> = {
   Other: "bg-muted text-muted-foreground border-white/10",
 };
 
+interface DBReport {
+  id: string;
+  title: string;
+  category: string;
+  location: string;
+  priority: "Low" | "Medium" | "High";
+  description: string;
+  status: string;
+  created_at: string;
+  ai_response: string | null;
+}
+
 export default function Reports() {
-  const [reports, setReports] = useState<CityReport[]>([]);
+  const [reports, setReports] = useState<DBReport[]>([]);
   const [filter, setFilter] = useState("All");
   const [sort, setSort] = useState<"latest" | "priority">("latest");
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      setReports(stored);
-    } catch {}
+  const fetchReports = useCallback(async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("city_reports")
+      .select("id, title, category, location, priority, description, status, created_at, ai_response")
+      .order("created_at", { ascending: false });
+    if (error) {
+      toast.error("Failed to load reports");
+    } else {
+      setReports((data || []) as DBReport[]);
+    }
+    setLoading(false);
   }, []);
 
-  const handleSubmit = (report: CityReport) => {
-    const next = [report, ...reports];
-    setReports(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  };
+  useEffect(() => {
+    fetchReports();
+  }, [fetchReports]);
 
   let filtered = filter === "All" ? reports : reports.filter((r) => r.category === filter);
   if (sort === "priority") {
     const order = { High: 0, Medium: 1, Low: 2 } as const;
     filtered = [...filtered].sort((a, b) => order[a.priority] - order[b.priority]);
-  } else {
-    filtered = [...filtered].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
   const formatTime = (iso: string) => {
@@ -68,19 +84,16 @@ export default function Reports() {
           </div>
           <div>
             <h1 className="text-2xl font-bold">City Reports</h1>
-            <p className="text-sm text-muted-foreground">File and track community issues — all stored locally</p>
+            <p className="text-sm text-muted-foreground">File and track community issues — analyzed by AI, stored securely</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-          {/* Form */}
           <div className="lg:col-span-2">
-            <ReportForm onSubmit={handleSubmit} />
+            <ReportForm onSubmitted={fetchReports} />
           </div>
 
-          {/* List */}
           <div className="lg:col-span-3 space-y-4">
-            {/* Filters */}
             <div className="flex flex-wrap items-center gap-2">
               {filters.map((f) => (
                 <button
@@ -114,7 +127,11 @@ export default function Reports() {
             </div>
 
             <div className="space-y-3">
-              {filtered.length === 0 ? (
+              {loading ? (
+                <div className="glass-card p-10 text-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
+                </div>
+              ) : filtered.length === 0 ? (
                 <div className="glass-card p-10 text-center animate-fade-in">
                   <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-muted mb-4">
                     <Inbox className="h-6 w-6 text-muted-foreground" />
@@ -136,15 +153,23 @@ export default function Reports() {
                         </Badge>
                         <Badge className={cn("border-0", priorityColor[r.priority])}>{r.priority}</Badge>
                       </div>
-                      <span className="text-[10px] font-mono text-muted-foreground shrink-0">{r.id}</span>
+                      <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                        {r.id.slice(0, 8)}
+                      </span>
                     </div>
                     <h4 className="font-semibold mb-1.5">{r.title}</h4>
                     <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{r.description}</p>
+                    {r.ai_response && (
+                      <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 mb-3">
+                        <p className="text-[10px] uppercase tracking-wider text-primary font-semibold mb-1">AI Analysis</p>
+                        <p className="text-xs text-muted-foreground line-clamp-2">{r.ai_response}</p>
+                      </div>
+                    )}
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground border-t border-white/5 pt-3">
                       <span className="flex items-center gap-1.5">
                         <MapPin className="h-3 w-3" /> {r.location}
                       </span>
-                      <span>{formatTime(r.createdAt)}</span>
+                      <span>{formatTime(r.created_at)}</span>
                       <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary">
                         <FileText className="h-3 w-3 mr-1" /> {r.status}
                       </Badge>

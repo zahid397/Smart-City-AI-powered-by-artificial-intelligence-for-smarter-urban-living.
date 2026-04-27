@@ -1,6 +1,8 @@
-import { NavLink, Link } from "react-router-dom";
-import { LayoutDashboard, HeartPulse, Globe2, FileWarning, Siren, Settings, Sparkles, X } from "lucide-react";
+import { NavLink, Link, useNavigate } from "react-router-dom";
+import { LayoutDashboard, HeartPulse, Globe2, FileWarning, Siren, LogOut, Sparkles, X, User as UserIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
 
 const links = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -16,6 +18,21 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ open, onClose }: SidebarProps) {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    toast.success("Signed out");
+    navigate("/");
+  };
+
+  const initials = (user?.user_metadata?.display_name || user?.email || "U")
+    .toString()
+    .trim()
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
     <>
       {/* Mobile backdrop */}
@@ -67,10 +84,26 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           ))}
         </nav>
 
-        <div className="absolute bottom-0 left-0 right-0 p-3 border-t border-white/5">
-          <button className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm text-muted-foreground hover:text-foreground hover:bg-white/5">
-            <Settings className="h-4 w-4" />
-            <span>Settings</span>
+        <div className="absolute bottom-0 left-0 right-0 p-3 border-t border-white/5 space-y-2">
+          {user && (
+            <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-white/5">
+              <div className="h-8 w-8 shrink-0 rounded-lg bg-gradient-primary flex items-center justify-center text-xs font-bold text-primary-foreground">
+                {initials}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold truncate">
+                  {user.user_metadata?.display_name || user.email?.split("@")[0]}
+                </p>
+                <p className="text-[10px] text-muted-foreground truncate">{user.email}</p>
+              </div>
+            </div>
+          )}
+          <button
+            onClick={handleSignOut}
+            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+          >
+            <LogOut className="h-4 w-4" />
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>

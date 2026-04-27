@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { airQuality, floodRisk, airQualityTrend, alerts as initialAlerts } from "@/data/mockData";
-import { mockAIResponse, getSeverity, getRecommendedActions } from "@/utils/mockAI";
+import { analyzeWithAI } from "@/utils/aiClient";
+import { toast } from "sonner";
 
 const safetyTips = [
   { icon: Shield, title: "N95 Mask", desc: "Wear N95 or KF94 masks outdoors when AQI exceeds 100." },
@@ -25,19 +26,18 @@ export default function Environment() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ msg: string; severity: any; actions: string[] } | null>(null);
 
-  const analyze = () => {
+  const analyze = async () => {
     if (!input.trim()) return;
     setLoading(true);
     setResult(null);
-    setTimeout(() => {
-      const severity = getSeverity(input, "environment");
-      setResult({
-        msg: mockAIResponse(input, "environment"),
-        severity,
-        actions: getRecommendedActions("environment", severity),
-      });
+    try {
+      const res = await analyzeWithAI("environment", input);
+      setResult({ msg: res.message, severity: res.severity, actions: res.actions });
+    } catch (e: any) {
+      toast.error(e?.message || "Analysis failed");
+    } finally {
       setLoading(false);
-    }, 1500);
+    }
   };
 
   const aqiPct = Math.min(100, (airQuality.index / 300) * 100);
