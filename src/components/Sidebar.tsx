@@ -1,15 +1,25 @@
 import { NavLink, Link, useNavigate } from "react-router-dom";
-import { LayoutDashboard, HeartPulse, Globe2, FileWarning, Siren, LogOut, Sparkles, X, User as UserIcon } from "lucide-react";
+import {
+  LayoutDashboard,
+  Heart,
+  Globe,
+  Building2,
+  AlertTriangle,
+  LogOut,
+  Sparkles,
+  X,
+  Cpu,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
 const links = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/health", label: "Health Assistant", icon: HeartPulse },
-  { to: "/environment", label: "Environment", icon: Globe2 },
-  { to: "/reports", label: "City Reports", icon: FileWarning },
-  { to: "/emergency", label: "Emergency Help", icon: Siren },
+  { to: "/health", label: "Health Assistant", icon: Heart },
+  { to: "/environment", label: "Environment", icon: Globe },
+  { to: "/reports", label: "City Reports", icon: Building2 },
+  { to: "/emergency", label: "Emergency", icon: AlertTriangle },
 ];
 
 interface SidebarProps {
@@ -35,7 +45,6 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
   return (
     <>
-      {/* Mobile backdrop */}
       {open && (
         <div
           className="fixed inset-0 z-40 bg-background/80 backdrop-blur-sm lg:hidden"
@@ -45,25 +54,38 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
       <aside
         className={cn(
-          "fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-screen w-64 shrink-0 border-r border-white/5 bg-card/40 backdrop-blur-xl transition-transform duration-300",
+          "fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-screen w-60 shrink-0 transition-transform duration-300",
+          "border-r border-white/[0.06] bg-[#020817]/80 backdrop-blur-2xl",
           open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >
-        <div className="flex h-16 items-center justify-between border-b border-white/5 px-5">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-primary">
-              <Sparkles className="h-4 w-4 text-primary-foreground" />
+        {/* Top accent line */}
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent" />
+
+        <div className="flex h-16 items-center justify-between border-b border-white/[0.06] px-5">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 via-blue-500 to-purple-500 glow-cyan">
+              <Cpu className="h-4 w-4 text-white" />
+              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
             </div>
-            <span className="text-base font-bold">
-              SmartLife <span className="gradient-text">AI</span>
-            </span>
+            <div>
+              <div className="text-sm font-bold leading-none gradient-heading">SmartLife AI</div>
+              <div className="text-[9px] uppercase tracking-[0.2em] text-slate-500 mt-1">v2.4 · live</div>
+            </div>
           </Link>
-          <button onClick={onClose} className="lg:hidden p-1 rounded hover:bg-white/5">
+          <button
+            onClick={onClose}
+            className="lg:hidden p-1 rounded hover:bg-white/5"
+            aria-label="Close menu"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <nav className="p-3 space-y-1">
+          <p className="px-3 pt-2 pb-2 text-[10px] uppercase tracking-[0.2em] text-slate-600">
+            Command Center
+          </p>
           {links.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
@@ -71,36 +93,48 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
+                  "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
                   isActive
-                    ? "bg-gradient-primary text-primary-foreground shadow-glow"
-                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                    ? "bg-cyan-500/10 text-cyan-300 border-l-2 border-cyan-400"
+                    : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border-l-2 border-transparent"
                 )
               }
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{label}</span>
+              {({ isActive }) => (
+                <>
+                  <Icon
+                    className={cn(
+                      "h-4 w-4 shrink-0 transition-all",
+                      isActive ? "text-cyan-300 drop-shadow-[0_0_6px_rgba(6,182,212,0.8)]" : "text-slate-500 group-hover:text-cyan-300"
+                    )}
+                  />
+                  <span>{label}</span>
+                  {isActive && (
+                    <span className="absolute right-3 h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                  )}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
 
-        <div className="absolute bottom-0 left-0 right-0 p-3 border-t border-white/5 space-y-2">
+        <div className="absolute bottom-0 left-0 right-0 p-3 border-t border-white/[0.06] space-y-2 bg-[#020817]/60">
           {user && (
-            <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-white/5">
-              <div className="h-8 w-8 shrink-0 rounded-lg bg-gradient-primary flex items-center justify-center text-xs font-bold text-primary-foreground">
+            <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+              <div className="h-8 w-8 shrink-0 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-xs font-bold text-white glow-cyan">
                 {initials}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold truncate">
+                <p className="text-xs font-semibold text-slate-200 truncate">
                   {user.user_metadata?.display_name || user.email?.split("@")[0]}
                 </p>
-                <p className="text-[10px] text-muted-foreground truncate">{user.email}</p>
+                <p className="text-[10px] text-slate-500 truncate">{user.email}</p>
               </div>
             </div>
           )}
           <button
             onClick={handleSignOut}
-            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
           >
             <LogOut className="h-4 w-4" />
             <span>Sign Out</span>
