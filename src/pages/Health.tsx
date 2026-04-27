@@ -5,7 +5,8 @@ import DashboardLayout from "@/components/DashboardLayout";
 import MockAIResult from "@/components/MockAIResult";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { mockAIResponse, getSeverity, getRecommendedActions } from "@/utils/mockAI";
+import { analyzeWithAI } from "@/utils/aiClient";
+import { toast } from "sonner";
 import { healthTips } from "@/data/mockData";
 
 const symptoms = ["Fever", "Cough", "Headache", "Chest Pain", "Fatigue", "Dizziness"];
@@ -19,19 +20,18 @@ export default function Health() {
     setInput((prev) => (prev ? `${prev} ${s.toLowerCase()}` : `I have ${s.toLowerCase()}`));
   };
 
-  const analyze = () => {
+  const analyze = async () => {
     if (!input.trim()) return;
     setLoading(true);
     setResult(null);
-    setTimeout(() => {
-      const severity = getSeverity(input, "health");
-      setResult({
-        msg: mockAIResponse(input, "health"),
-        severity,
-        actions: getRecommendedActions("health", severity),
-      });
+    try {
+      const res = await analyzeWithAI("health", input);
+      setResult({ msg: res.message, severity: res.severity, actions: res.actions });
+    } catch (e: any) {
+      toast.error(e?.message || "Analysis failed");
+    } finally {
       setLoading(false);
-    }, 1500);
+    }
   };
 
   return (
