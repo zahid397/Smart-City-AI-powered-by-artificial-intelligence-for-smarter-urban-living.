@@ -1,7 +1,8 @@
 import { ReactNode, useEffect, useState } from "react";
-import { Menu, Bell, Activity } from "lucide-react";
+import { Menu, Activity } from "lucide-react";
 import Sidebar from "./Sidebar";
 import AmbientBackground from "./AmbientBackground";
+import NotificationsPanel from "./NotificationsPanel";
 import { useAuth } from "@/hooks/useAuth";
 
 interface DashboardLayoutProps {
@@ -62,13 +63,7 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
                 <Activity className="h-3 w-3" />
                 System Online
               </div>
-              <button
-                className="relative p-2 rounded-lg hover:bg-white/[0.05] text-slate-400 hover:text-cyan-300 transition-colors"
-                aria-label="Notifications"
-              >
-                <Bell className="h-5 w-5" />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-cyan-400 glow-cyan" />
-              </button>
+              <NotificationsPanel />
               <div className="ml-1 h-9 w-9 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-xs font-bold text-white glow-cyan">
                 {initials}
               </div>
