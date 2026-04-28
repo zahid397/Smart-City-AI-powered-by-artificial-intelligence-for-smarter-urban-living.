@@ -14,6 +14,7 @@ import { notificationsStore } from "@/utils/notificationsStore";
 const symptoms = ["Fever", "Cough", "Headache", "Chest Pain", "Fatigue", "Dizziness"];
 
 export default function Health() {
+  const { user } = useAuth();
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ msg: string; severity: any; actions: string[] } | null>(null);
@@ -29,6 +30,13 @@ export default function Health() {
     try {
       const res = await analyzeWithAI("health", input);
       setResult({ msg: res.message, severity: res.severity, actions: res.actions });
+      if (user) {
+        notificationsStore.add(user.id, {
+          type: "health",
+          title: `Health analysis · ${String(res.severity || "info").toUpperCase()}`,
+          message: res.message.length > 180 ? `${res.message.slice(0, 180)}…` : res.message,
+        });
+      }
     } catch (e: any) {
       toast.error(e?.message || "Analysis failed");
     } finally {
@@ -92,6 +100,8 @@ export default function Health() {
               result={result?.msg}
               severity={result?.severity}
               actions={result?.actions}
+              domain="health"
+              sourceLabel="Symptom analysis"
             />
           )}
 
