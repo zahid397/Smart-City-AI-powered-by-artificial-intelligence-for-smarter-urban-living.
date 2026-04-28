@@ -1,0 +1,261 @@
+import { useState } from 'react';
+import {
+  Building2, ChevronDown, AlertTriangle, CheckCircle, Info, BarChart3, Loader2,
+  Users, Navigation, Droplets, Wind,
+} from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { AREAS, analyzePlacement, type AreaFactors, type PlacementResult } from '@/data/hospitalPlacementData';
+
+interface Props {
+  onResult?: (area: AreaFactors, result: PlacementResult) => void;
+  selectedAreaId?: string;
+  onAreaChange?: (id: string) => void;
+}
+
+function pillColor(value: number, inverted = false, neutralLow = 40, neutralHigh = 70) {
+  // For inverted (higher=worse): red if >upper, amber middle, green if <lower
+  if (inverted) {
+    if (value > neutralHigh) return 'text-red-400 bg-red-500/10 border-red-500/30';
+    if (value > neutralLow) return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+    return 'text-green-400 bg-green-500/10 border-green-500/30';
+  }
+  if (value > neutralHigh) return 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30';
+  if (value >= neutralLow) return 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+  return 'text-red-400 bg-red-500/10 border-red-500/30';
+}
+
+const FactorTooltip = ({ active, payload }: any) => {
+  if (!active || !payload?.length) return null;
+  const d = payload[0].payload;
+  return (
+    <div className="bg-[#020817]/95 backdrop-blur border border-white/10 rounded-lg p-3 text-xs space-y-1 shadow-xl">
+      <p className="font-semibold text-white">{d.label}</p>
+      <p className="text-white/60">Value: <span className="text-white font-semibold">{d.value}/100</span></p>
+      <p className="text-white/60">Weight: <span className="text-white font-semibold">{d.weight}%</span></p>
+      <p className="text-white/60">Contribution: <span className="text-white font-semibold">{d.weightedScore}</span></p>
+    </div>
+  );
+};
+
+export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChange }: Props) {
+  const [internalId, setInternalId] = useState<string>(AREAS[0].id);
+  const activeId = selectedAreaId ?? internalId;
+  const area = AREAS.find((a) => a.id === activeId) ?? AREAS[0];
+  const [result, setResult] = useState<PlacementResult | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleAreaChange = (id: string) => {
+    if (onAreaChange) onAreaChange(id);
+    else setInternalId(id);
+    setResult(null);
+  };
+
+  const handleAnalyze = () => {
+    setLoading(true);
+    setResult(null);
+    setTimeout(() => {
+      const r = analyzePlacement(area);
+      setResult(r);
+      setLoading(false);
+      onResult?.(area, r);
+    }, 1500);
+  };
+
+  // Score ring math
+  const radius = 56;
+  const circumference = 2 * Math.PI * radius;
+  const offset = result ? circumference - (result.score / 100) * circumference : circumference;
+
+  const factorCards = [
+    { label: 'Population Density', value: area.populationDensity, suffix: '/100', icon: Users, color: pillColor(area.populationDensity) },
+    { label: 'Road Accessibility', value: area.roadAccessibility, suffix: '/100', icon: Navigation, color: pillColor(area.roadAccessibility) },
+    { label: 'Flood Risk', value: area.floodRisk, suffix: '/100', icon: Droplets, color: pillColor(area.floodRisk, true, 35, 60) },
+    { label: 'Air Pollution', value: area.airPollution, suffix: '/100', icon: Wind, color: pillColor(area.airPollution, true, 40, 65) },
+    { label: 'Hospital Coverage', value: area.existingHospitalCoverage, suffix: '%', icon: Building2, color: pillColor(area.existingHospitalCoverage, false, 40, 65) },
+    { label: 'Water Quality', value: area.waterQuality, suffix: '/100', icon: Droplets, color: pillColor(area.waterQuality) },
+  ];
+
+  return (
+    <div className="space-y-5">
+      {/* Section A — Selector */}
+      <div>
+        <label className="text-xs uppercase tracking-[0.2em] text-white/60 font-semibold mb-2 block">
+          Select Area for Analysis
+        </label>
+        <div className="relative">
+          <select
+            value={activeId}
+            onChange={(e) => handleAreaChange(e.target.value)}
+            className="w-full appearance-none bg-white/5 backdrop-blur border border-white/10 rounded-xl px-4 py-3 pr-10 text-white text-sm font-medium focus:outline-none focus:border-cyan-500/50 transition-colors"
+          >
+            {AREAS.map((a) => (
+              <option key={a.id} value={a.id} className="bg-[#020817] text-white">
+                {a.name} — {a.population} residents
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
+        </div>
+        <p className="text-xs text-white/40 mt-2">{area.description}</p>
+        <p className="text-[11px] text-cyan-400/70 mt-1">Select a Dhaka neighborhood to begin AI-assisted analysis</p>
+      </div>
+
+      {/* Section B — Factor cards */}
+      <div className="grid grid-cols-2 gap-3">
+        {factorCards.map((f) => {
+          const Icon = f.icon;
+          return (
+            <div key={f.label} className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-3 hover:border-cyan-500/30 transition-colors">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-lg p-1.5">
+                  <Icon className="h-3.5 w-3.5 text-cyan-400" />
+                </div>
+                <span className="text-[11px] text-white/60 font-medium leading-tight">{f.label}</span>
+              </div>
+              <div className="flex items-baseline justify-between">
+                <span className="text-xl font-bold text-white">{f.value}<span className="text-xs text-white/40">{f.suffix}</span></span>
+                <span className={`text-[10px] px-2 py-0.5 rounded-full border ${f.color} font-semibold`}>
+                  {f.value}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Section C — Analyze button */}
+      <button
+        onClick={handleAnalyze}
+        disabled={loading}
+        className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-white font-bold rounded-xl py-3 px-4 flex items-center justify-center gap-2 transition-all duration-300 hover:shadow-[0_0_30px_rgba(6,182,212,0.4)] disabled:opacity-70 disabled:cursor-not-allowed"
+      >
+        {loading ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span>Analyzing environmental factors…</span>
+          </>
+        ) : (
+          <>
+            <BarChart3 className="h-4 w-4" />
+            <span>Analyze Placement Suitability</span>
+          </>
+        )}
+      </button>
+
+      {/* Section D — Result */}
+      {result && (
+        <div
+          className="space-y-4 animate-in"
+          style={{ animation: 'fadeSlideIn 500ms ease-out' }}
+        >
+          <style>{`@keyframes fadeSlideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }`}</style>
+
+          {/* D1 — Score ring */}
+          <div
+            className="rounded-2xl p-6 border flex flex-col items-center"
+            style={{ background: result.bgColor, borderColor: result.borderColor }}
+          >
+            <div className="relative h-36 w-36">
+              <svg className="h-full w-full -rotate-90" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r={radius} stroke="rgba(255,255,255,0.08)" strokeWidth="10" fill="none" />
+                <circle
+                  cx="70" cy="70" r={radius}
+                  stroke={result.color} strokeWidth="10" fill="none" strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={offset}
+                  style={{ transition: 'stroke-dashoffset 1s ease-out' }}
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-4xl font-bold text-white">{result.score}</span>
+                <span className="text-xs text-white/40">/ 100</span>
+              </div>
+            </div>
+            <div className="mt-3 text-center">
+              <div className="text-2xl mb-1">{result.badge}</div>
+              <p className="font-bold text-base" style={{ color: result.color }}>{result.recommendation}</p>
+            </div>
+          </div>
+
+          {/* D2 — Bar chart */}
+          <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
+            <h4 className="text-sm font-semibold text-white mb-3">Factor Analysis Breakdown</h4>
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={result.factorScores} margin={{ top: 10, right: 10, left: -20, bottom: 40 }}>
+                <XAxis
+                  dataKey="label"
+                  stroke="rgba(255,255,255,0.4)"
+                  fontSize={10}
+                  angle={-30}
+                  textAnchor="end"
+                  interval={0}
+                />
+                <YAxis stroke="rgba(255,255,255,0.4)" fontSize={10} domain={[0, 100]} />
+                <Tooltip content={<FactorTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+                <Bar dataKey="value" radius={[6, 6, 0, 0]}>
+                  {result.factorScores.map((f, i) => (
+                    <Cell key={i} fill={f.positive ? '#06B6D4' : '#EF4444'} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* D3 — Explanation */}
+          <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+            <h4 className="text-sm font-semibold text-white mb-2 flex items-center gap-2">
+              <Info className="h-4 w-4 text-cyan-400" />
+              AI Analysis Summary
+            </h4>
+            <p className="text-sm text-white/70 leading-relaxed">{result.explanation}</p>
+          </div>
+
+          {/* D4 — Reasons */}
+          {result.reasons.length > 0 && (
+            <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+              <h4 className="text-sm font-semibold text-white mb-3">Supporting Factors</h4>
+              <ul className="space-y-2">
+                {result.reasons.map((r, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-white/70">
+                    <CheckCircle className="h-4 w-4 text-green-400 mt-0.5 shrink-0" />
+                    <span>{r}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* D5 — Risks */}
+          {result.risks.length > 0 && (
+            <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+              <h4 className="text-sm font-semibold text-white mb-3">Risk Factors to Address</h4>
+              <ul className="space-y-2">
+                {result.risks.map((r, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-white/70">
+                    <AlertTriangle className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
+                    <span>{r}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* D6 — Disclaimer */}
+          <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-4">
+            <div className="flex items-start gap-2">
+              <Info className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
+              <div>
+                <p className="text-sm font-bold text-amber-400 mb-1">Important Disclaimer</p>
+                <p className="text-xs text-white/60 leading-relaxed">
+                  This is an AI-assisted recommendation system based on simulated environmental and demographic data.
+                  Final hospital placement decisions must be made by qualified urban planners, healthcare authorities,
+                  environmental experts, and relevant government bodies. This tool is intended for preliminary planning support only.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

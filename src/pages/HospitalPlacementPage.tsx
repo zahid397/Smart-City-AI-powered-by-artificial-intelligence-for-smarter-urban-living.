@@ -1,0 +1,244 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowLeft, Building2, Info, AlertTriangle, ChevronDown, MapPin, Hospital, Droplets,
+} from 'lucide-react';
+import DashboardLayout from '@/components/DashboardLayout';
+import HospitalPlacement from '@/components/HospitalPlacement';
+import { AREAS, type AreaFactors, type PlacementResult } from '@/data/hospitalPlacementData';
+
+interface HistoryEntry {
+  area: AreaFactors;
+  result: PlacementResult;
+}
+
+const WEIGHTS = [
+  { label: 'Population Density', weight: 25, positive: true },
+  { label: 'Healthcare Gap', weight: 25, positive: true },
+  { label: 'Road Accessibility', weight: 20, positive: true },
+  { label: 'Flood Risk', weight: 12, positive: false },
+  { label: 'Water Quality', weight: 10, positive: true },
+  { label: 'Air Pollution', weight: 8, positive: false },
+];
+
+export default function HospitalPlacementPage() {
+  const [selectedId, setSelectedId] = useState<string>(AREAS[0].id);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [methodOpen, setMethodOpen] = useState(false);
+
+  const selectedArea = AREAS.find((a) => a.id === selectedId) ?? AREAS[0];
+  const current = history.find((h) => h.area.id === selectedId);
+
+  const handleResult = (area: AreaFactors, result: PlacementResult) => {
+    setHistory((prev) => {
+      const filtered = prev.filter((h) => h.area.id !== area.id);
+      return [{ area, result }, ...filtered].slice(0, 3);
+    });
+  };
+
+  const floodColor =
+    selectedArea.floodZone === 'High' ? 'text-red-400' :
+    selectedArea.floodZone === 'Moderate' ? 'text-amber-400' : 'text-green-400';
+
+  return (
+    <DashboardLayout title="Smart Hospital Placement">
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div>
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center gap-1.5 text-xs text-white/60 hover:text-cyan-400 transition-colors mb-3"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Dashboard
+            </Link>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-white/40">SmartLife AI / Smart Planning</p>
+            <h1 className="text-2xl md:text-3xl font-bold mt-1 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+              Smart Hospital Placement
+            </h1>
+            <p className="text-sm text-white/60 mt-1">
+              AI-assisted decision support for healthcare facility planning in Dhaka
+            </p>
+          </div>
+          <div className="flex flex-col items-start md:items-end gap-1.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded-full px-3 py-1.5">
+              <Info className="h-3.5 w-3.5" />
+              Decision Support Tool
+            </span>
+            <span className="text-[10px] text-amber-400/70">Not an automated decision system</span>
+          </div>
+        </div>
+
+        {/* Info banner */}
+        <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-2xl p-5">
+          <div className="flex items-start gap-3 mb-3">
+            <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-2.5 shrink-0">
+              <Building2 className="h-5 w-5 text-cyan-400" />
+            </div>
+            <div>
+              <h3 className="font-bold text-white">How This Works</h3>
+              <p className="text-xs text-white/60 mt-0.5">
+                This system analyzes 6 key factors with weighted scoring to generate a suitability recommendation.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { n: '1', t: 'Select Area', d: 'choose a Dhaka neighborhood' },
+              { n: '2', t: 'Review Factors', d: 'see environmental + demographic data' },
+              { n: '3', t: 'Get Recommendation', d: 'AI scoring with explanation' },
+            ].map((s) => (
+              <div key={s.n} className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                <span className="h-6 w-6 shrink-0 rounded-full bg-cyan-500/20 text-cyan-400 text-xs font-bold flex items-center justify-center">
+                  {s.n}
+                </span>
+                <div>
+                  <p className="text-xs font-semibold text-white">{s.t}</p>
+                  <p className="text-[10px] text-white/50">{s.d}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Two column */}
+        <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6">
+          {/* Left */}
+          <div className="lg:sticky lg:top-20 lg:self-start">
+            <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6">
+              <h2 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-2">
+                  <MapPin className="h-4 w-4 text-cyan-400" />
+                </div>
+                Area Selection & Factors
+              </h2>
+              <HospitalPlacement
+                selectedAreaId={selectedId}
+                onAreaChange={setSelectedId}
+                onResult={handleResult}
+              />
+            </div>
+          </div>
+
+          {/* Right */}
+          <div className="space-y-6">
+            {/* Quick stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <StatCard icon={<MapPin className="h-4 w-4 text-cyan-400" />} label="Population" value={selectedArea.population} />
+              <StatCard icon={<Hospital className="h-4 w-4 text-cyan-400" />} label="Hospitals Nearby" value={String(selectedArea.hospitalCount)} />
+              <StatCard icon={<MapPin className="h-4 w-4 text-cyan-400" />} label="Nearest Hospital" value={`${selectedArea.nearestHospitalKm} km`} />
+              <StatCard icon={<Droplets className={`h-4 w-4 ${floodColor}`} />} label="Flood Zone" value={selectedArea.floodZone} valueClass={floodColor} />
+            </div>
+
+            {/* History */}
+            <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6">
+              <h2 className="text-sm font-bold text-white mb-4">Placement Score History</h2>
+              {history.length === 0 ? (
+                <p className="text-xs text-white/50">
+                  Analyze an area to begin building comparison history. Up to 3 most recent analyses are shown here.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="text-[10px] uppercase tracking-wider text-white/40 border-b border-white/10">
+                        <th className="text-left py-2 font-semibold">Area</th>
+                        <th className="text-left py-2 font-semibold">Score</th>
+                        <th className="text-left py-2 font-semibold">Recommendation</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {history.map((h) => {
+                        const active = h.area.id === selectedId;
+                        return (
+                          <tr
+                            key={h.area.id}
+                            className={`border-b border-white/5 ${active ? 'bg-cyan-500/5' : ''}`}
+                          >
+                            <td className="py-3 text-white font-medium">
+                              {active && <span className="text-cyan-400 mr-1">▸</span>}
+                              {h.area.name}
+                            </td>
+                            <td className="py-3 font-bold" style={{ color: h.result.color }}>{h.result.score}</td>
+                            <td className="py-3 text-xs text-white/70">{h.result.recommendation}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            {/* Methodology accordion */}
+            <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl">
+              <button
+                onClick={() => setMethodOpen((v) => !v)}
+                className="w-full p-6 flex items-center justify-between"
+              >
+                <h2 className="text-sm font-bold text-white">Methodology</h2>
+                <ChevronDown className={`h-4 w-4 text-white/60 transition-transform ${methodOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {methodOpen && (
+                <div className="px-6 pb-6 space-y-4">
+                  <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-xs text-white/70 font-mono leading-relaxed">
+                    Score = (PopDensity × 25%) + (RoadAccess × 20%) + (HealthcareGap × 25%) + (WaterQuality × 10%) − (FloodRisk × 12%) − (AirPollution × 8%)
+                  </div>
+                  <div className="space-y-2">
+                    {WEIGHTS.map((w) => (
+                      <div key={w.label}>
+                        <div className="flex items-center justify-between text-xs mb-1">
+                          <span className="text-white/70">{w.label}</span>
+                          <span className={`font-bold ${w.positive ? 'text-cyan-400' : 'text-red-400'}`}>
+                            {w.positive ? '+' : '−'}{w.weight}%
+                          </span>
+                        </div>
+                        <div className="h-2 bg-white/5 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${w.positive ? 'bg-cyan-500' : 'bg-red-500'}`}
+                            style={{ width: `${w.weight * 4}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom disclaimer */}
+        <div className="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-6">
+          <div className="flex items-start gap-3">
+            <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 shrink-0">
+              <AlertTriangle className="h-5 w-5 text-amber-400" />
+            </div>
+            <div>
+              <h3 className="font-bold text-amber-400 mb-2">Regulatory & Ethical Notice</h3>
+              <p className="text-xs text-white/60 leading-relaxed">
+                Hospital placement analysis generated by this tool is based on simulated data and should not be used as the sole basis
+                for any real-world infrastructure decision. Engagement with local health authorities (DGHS), city corporations (DSCC/DNCC),
+                RAJUK, and environmental agencies is mandatory before any facility construction. Community consultation and Environmental
+                Impact Assessment (EIA) are required under Bangladesh law.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}
+
+function StatCard({ icon, label, value, valueClass }: { icon: React.ReactNode; label: string; value: string; valueClass?: string }) {
+  return (
+    <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-cyan-500/30 transition-colors">
+      <div className="flex items-center gap-2 mb-2">
+        {icon}
+        <span className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">{label}</span>
+      </div>
+      <p className={`text-lg font-bold ${valueClass ?? 'text-white'}`}>{value}</p>
+    </div>
+  );
+}

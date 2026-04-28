@@ -14,11 +14,12 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
-const links = [
+const links: Array<{ to: string; label: string; icon: typeof LayoutDashboard; badge?: string }> = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/health", label: "Health Assistant", icon: Heart },
   { to: "/environment", label: "Environment", icon: Globe },
   { to: "/reports", label: "City Reports", icon: Building2 },
+  { to: "/placement", label: "Smart Planning", icon: Building2, badge: "New" },
   { to: "/emergency", label: "Emergency", icon: AlertTriangle },
 ];
 
