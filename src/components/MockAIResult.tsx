@@ -1,13 +1,21 @@
-import { Brain, Sparkles, Loader2, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Brain, Sparkles, Loader2, ShieldCheck, CheckCircle2, Copy, Check, Bookmark } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { useState } from "react";
+import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { notificationsStore, NotifType } from "@/utils/notificationsStore";
 
 interface MockAIResultProps {
   loading: boolean;
   result?: string;
   severity?: "low" | "medium" | "high" | "urgent";
   actions?: string[];
+  /** Domain of the result, used for save/notify metadata. Defaults to "system". */
+  domain?: NotifType;
+  /** Optional short label, e.g. "Symptom analysis" */
+  sourceLabel?: string;
 }
 
 const severityStyles: Record<string, { bg: string; text: string; ring: string; label: string }> = {
@@ -17,7 +25,55 @@ const severityStyles: Record<string, { bg: string; text: string; ring: string; l
   urgent: { bg: "bg-red-500/10", text: "text-red-300", ring: "ring-red-500/40", label: "URGENT" },
 };
 
-export default function MockAIResult({ loading, result, severity, actions }: MockAIResultProps) {
+export default function MockAIResult({ loading, result, severity, actions, domain = "system", sourceLabel }: MockAIResultProps) {
+  const { user } = useAuth();
+  const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const buildText = () => {
+    const parts: string[] = [];
+    if (sourceLabel) parts.push(`SmartLife AI — ${sourceLabel}`);
+    else parts.push("SmartLife AI Analysis");
+    if (severity) parts.push(`Severity: ${severity.toUpperCase()}`);
+    parts.push("", result || "");
+    if (actions && actions.length) {
+      parts.push("", "Recommended Actions:");
+      actions.forEach((a, i) => parts.push(`${i + 1}. ${a}`));
+    }
+    return parts.join("\n");
+  };
+
+  const handleCopy = async () => {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(buildText());
+      setCopied(true);
+      toast.success("Copied to clipboard");
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error("Couldn't access clipboard");
+    }
+  };
+
+  const handleSave = () => {
+    if (!result) return;
+    if (!user) {
+      toast.error("Sign in to save reports", {
+        description: "Saved AI findings appear in your notifications drawer.",
+      });
+      return;
+    }
+    notificationsStore.add(user.id, {
+      type: domain,
+      title: sourceLabel ? `Saved: ${sourceLabel}` : "Saved AI report",
+      message: result.length > 200 ? `${result.slice(0, 200)}…` : result,
+    });
+    setSaved(true);
+    toast.success("Report saved", { description: "Available in your notifications drawer." });
+    setTimeout(() => setSaved(false), 1800);
+  };
+
+
   if (loading) {
     return (
       <motion.div
