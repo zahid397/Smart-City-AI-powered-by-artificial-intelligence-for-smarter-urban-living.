@@ -8,6 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { analyzeWithAI } from "@/utils/aiClient";
 import { toast } from "sonner";
 import { healthTips } from "@/data/mockData";
+import { useAuth } from "@/hooks/useAuth";
+import { notificationsStore } from "@/utils/notificationsStore";
 
 const symptoms = ["Fever", "Cough", "Headache", "Chest Pain", "Fatigue", "Dizziness"];
 
