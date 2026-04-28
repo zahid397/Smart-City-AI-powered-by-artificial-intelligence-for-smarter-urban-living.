@@ -8,6 +8,8 @@ import { analyzeWithAI } from "@/utils/aiClient";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { notificationsStore } from "@/utils/notificationsStore";
+import { useNavigate } from "react-router-dom";
 
 const categories = [
   "Road Damage",
@@ -23,7 +25,8 @@ interface ReportFormProps {
 }
 
 export default function ReportForm({ onSubmitted }: ReportFormProps) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState(categories[0]);
   const [location, setLocation] = useState("");
@@ -32,14 +35,28 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
   const [loading, setLoading] = useState(false);
   const [aiResponse, setAiResponse] = useState<string | null>(null);
 
+  const requireAuth = (action: string): boolean => {
+    if (authLoading) {
+      toast.message("Checking your session…", { description: "Please wait a moment." });
+      return false;
+    }
+    if (!user) {
+      toast.error(`Sign in required to ${action}`, {
+        description: "You need an account to submit and track reports.",
+        action: { label: "Sign in", onClick: () => navigate("/auth") },
+      });
+      return false;
+    }
+    return true;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      toast.error("Please sign in first");
-      return;
-    }
+    if (!requireAuth("submit a report")) return;
     if (!title.trim() || !location.trim() || description.trim().length < 50) {
-      toast.error("Please complete all fields. Description must be at least 50 characters.");
+      toast.error("Please complete all fields", {
+        description: "Description must be at least 50 characters.",
+      });
       return;
     }
     setLoading(true);
@@ -49,9 +66,9 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
       const aiText = `Title: ${title}\nCategory: ${category}\nLocation: ${location}\nPriority: ${priority}\nDescription: ${description}`;
       const ai = await analyzeWithAI("city", aiText);
 
-      // 2. Insert into DB
+      // 2. Insert into DB (RLS also enforces user_id = auth.uid())
       const { error } = await supabase.from("city_reports").insert({
-        user_id: user.id,
+        user_id: user!.id,
         title,
         category,
         location,
@@ -64,6 +81,11 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
 
       setAiResponse(ai.message);
       toast.success("Report submitted successfully");
+      notificationsStore.add(user!.id, {
+        type: "city",
+        title: `Report filed: ${title}`,
+        message: ai.message.length > 180 ? `${ai.message.slice(0, 180)}…` : ai.message,
+      });
       setTitle("");
       setLocation("");
       setDescription("");
@@ -77,6 +99,17 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="glass-card p-6 space-y-4">
+      {!authLoading && !user && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 flex items-start justify-between gap-3">
+          <div className="text-xs text-amber-200">
+            <p className="font-semibold mb-0.5">Sign in to file a report</p>
+            <p className="text-amber-200/80">Reports are tied to your account so you can edit and delete them later.</p>
+          </div>
+          <Button type="button" size="sm" variant="outline" className="border-amber-500/40 text-amber-200 hover:bg-amber-500/10" onClick={() => navigate("/auth")}>
+            Sign in
+          </Button>
+        </div>
+      )}
       <div>
         <Label htmlFor="title" className="text-xs uppercase tracking-wider text-muted-foreground">
           Issue Title

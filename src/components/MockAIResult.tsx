@@ -1,13 +1,21 @@
-import { Brain, Sparkles, Loader2, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Brain, Sparkles, Loader2, ShieldCheck, CheckCircle2, Copy, Check, Bookmark } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { useState } from "react";
+import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { notificationsStore, NotifType } from "@/utils/notificationsStore";
 
 interface MockAIResultProps {
   loading: boolean;
   result?: string;
   severity?: "low" | "medium" | "high" | "urgent";
   actions?: string[];
+  /** Domain of the result, used for save/notify metadata. Defaults to "system". */
+  domain?: NotifType;
+  /** Optional short label, e.g. "Symptom analysis" */
+  sourceLabel?: string;
 }
 
 const severityStyles: Record<string, { bg: string; text: string; ring: string; label: string }> = {
@@ -17,7 +25,55 @@ const severityStyles: Record<string, { bg: string; text: string; ring: string; l
   urgent: { bg: "bg-red-500/10", text: "text-red-300", ring: "ring-red-500/40", label: "URGENT" },
 };
 
-export default function MockAIResult({ loading, result, severity, actions }: MockAIResultProps) {
+export default function MockAIResult({ loading, result, severity, actions, domain = "system", sourceLabel }: MockAIResultProps) {
+  const { user } = useAuth();
+  const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const buildText = () => {
+    const parts: string[] = [];
+    if (sourceLabel) parts.push(`SmartLife AI — ${sourceLabel}`);
+    else parts.push("SmartLife AI Analysis");
+    if (severity) parts.push(`Severity: ${severity.toUpperCase()}`);
+    parts.push("", result || "");
+    if (actions && actions.length) {
+      parts.push("", "Recommended Actions:");
+      actions.forEach((a, i) => parts.push(`${i + 1}. ${a}`));
+    }
+    return parts.join("\n");
+  };
+
+  const handleCopy = async () => {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(buildText());
+      setCopied(true);
+      toast.success("Copied to clipboard");
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      toast.error("Couldn't access clipboard");
+    }
+  };
+
+  const handleSave = () => {
+    if (!result) return;
+    if (!user) {
+      toast.error("Sign in to save reports", {
+        description: "Saved AI findings appear in your notifications drawer.",
+      });
+      return;
+    }
+    notificationsStore.add(user.id, {
+      type: domain,
+      title: sourceLabel ? `Saved: ${sourceLabel}` : "Saved AI report",
+      message: result.length > 200 ? `${result.slice(0, 200)}…` : result,
+    });
+    setSaved(true);
+    toast.success("Report saved", { description: "Available in your notifications drawer." });
+    setTimeout(() => setSaved(false), 1800);
+  };
+
+
   if (loading) {
     return (
       <motion.div
@@ -123,6 +179,40 @@ export default function MockAIResult({ loading, result, severity, actions }: Moc
             </ul>
           </div>
         )}
+
+        <div className="mt-5 pt-4 border-t border-white/[0.06] flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopy}
+            className={cn(
+              "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium ring-1 transition-colors",
+              copied
+                ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30"
+                : "bg-white/[0.04] text-slate-300 ring-white/10 hover:bg-cyan-500/10 hover:text-cyan-300 hover:ring-cyan-500/30",
+            )}
+            aria-label="Copy AI response"
+          >
+            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? "Copied" : "Copy"}
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className={cn(
+              "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium ring-1 transition-colors",
+              saved
+                ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30"
+                : "bg-white/[0.04] text-slate-300 ring-white/10 hover:bg-violet-500/10 hover:text-violet-300 hover:ring-violet-500/30",
+            )}
+            aria-label="Save AI report"
+          >
+            {saved ? <Check className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+            {saved ? "Saved" : "Save report"}
+          </button>
+          <span className="ml-auto text-[10px] uppercase tracking-[0.18em] text-slate-500">
+            {sourceLabel || "AI finding"}
+          </span>
+        </div>
       </div>
     </motion.div>
   );

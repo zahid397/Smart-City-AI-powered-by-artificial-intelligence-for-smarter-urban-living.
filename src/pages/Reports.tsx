@@ -1,11 +1,13 @@
 import { useEffect, useState, useCallback } from "react";
-import { FileWarning, MapPin, FileText, Inbox, Loader2 } from "lucide-react";
+import { FileWarning, MapPin, FileText, Inbox, Loader2, Trash2 } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import ReportForm from "@/components/ReportForm";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { useNavigate } from "react-router-dom";
 
 const filters = ["All", "Road Damage", "Waste Management", "Waterlogging", "Safety Hazard"];
 
@@ -26,6 +28,7 @@ const categoryColor: Record<string, string> = {
 
 interface DBReport {
   id: string;
+  user_id: string;
   title: string;
   category: string;
   location: string;
@@ -37,16 +40,19 @@ interface DBReport {
 }
 
 export default function Reports() {
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
   const [reports, setReports] = useState<DBReport[]>([]);
   const [filter, setFilter] = useState("All");
   const [sort, setSort] = useState<"latest" | "priority">("latest");
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const fetchReports = useCallback(async () => {
     setLoading(true);
     const { data, error } = await supabase
       .from("city_reports")
-      .select("id, title, category, location, priority, description, status, created_at, ai_response")
+      .select("id, user_id, title, category, location, priority, description, status, created_at, ai_response")
       .order("created_at", { ascending: false });
     if (error) {
       toast.error("Failed to load reports");
@@ -55,6 +61,33 @@ export default function Reports() {
     }
     setLoading(false);
   }, []);
+
+  const handleDelete = async (r: DBReport) => {
+    if (authLoading) {
+      toast.message("Checking your session…");
+      return;
+    }
+    if (!user) {
+      toast.error("Sign in required to delete reports", {
+        action: { label: "Sign in", onClick: () => navigate("/auth") },
+      });
+      return;
+    }
+    if (r.user_id !== user.id) {
+      toast.error("You can only delete your own reports");
+      return;
+    }
+    if (!window.confirm(`Delete "${r.title}"? This can't be undone.`)) return;
+    setDeletingId(r.id);
+    const { error } = await supabase.from("city_reports").delete().eq("id", r.id);
+    setDeletingId(null);
+    if (error) {
+      toast.error(error.message || "Couldn't delete report");
+      return;
+    }
+    setReports((prev) => prev.filter((p) => p.id !== r.id));
+    toast.success("Report deleted");
+  };
 
   useEffect(() => {
     fetchReports();
@@ -173,6 +206,18 @@ export default function Reports() {
                       <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary">
                         <FileText className="h-3 w-3 mr-1" /> {r.status}
                       </Badge>
+                      {user && r.user_id === user.id && (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(r)}
+                          disabled={deletingId === r.id}
+                          className="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md text-rose-300 hover:bg-rose-500/10 ring-1 ring-rose-500/20 hover:ring-rose-500/40 disabled:opacity-50"
+                          aria-label={`Delete report ${r.title}`}
+                        >
+                          {deletingId === r.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
+                          Delete
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))
