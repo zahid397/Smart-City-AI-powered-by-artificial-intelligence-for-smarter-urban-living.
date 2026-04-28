@@ -7,7 +7,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   Legend, PieChart, Pie, Cell,
 } from "recharts";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
 import DashboardCard from "@/components/DashboardCard";
 import AlertCard from "@/components/AlertCard";
@@ -35,6 +35,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 export default function Dashboard() {
+  const navigate = useNavigate();
   const [dismissed, setDismissed] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem(DISMISSED_KEY) || "[]"); } catch { return []; }
   });
@@ -198,6 +199,40 @@ export default function Dashboard() {
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+        {/* Smart Hospital Placement card */}
+        <div className="bg-white/5 backdrop-blur border border-white/10 rounded-2xl p-6 hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(6,182,212,0.12)] transition-all duration-300">
+          <div className="flex items-center justify-between mb-4">
+            <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-2.5">
+              <Building2 className="h-5 w-5 text-cyan-400" />
+            </div>
+            <span className="bg-cyan-500/20 text-cyan-400 text-xs font-semibold rounded-full px-3 py-1">New</span>
+          </div>
+          <h3 className="text-white font-bold text-lg">Smart Hospital Placement</h3>
+          <p className="text-white/60 text-sm mt-1">AI-assisted recommendation for healthcare facility planning</p>
+          <div className="grid grid-cols-3 gap-3 my-4">
+            <div>
+              <p className="text-cyan-400 font-bold text-lg">6 Areas</p>
+              <p className="text-white/40 text-xs">analyzed</p>
+            </div>
+            <div>
+              <p className="text-blue-400 font-bold text-lg">6 Factors</p>
+              <p className="text-white/40 text-xs">considered</p>
+            </div>
+            <div>
+              <p className="text-green-400 font-bold text-lg">Rule-Based</p>
+              <p className="text-white/40 text-xs">scoring</p>
+            </div>
+          </div>
+          <div className="flex items-center justify-between pt-2 border-t border-white/5">
+            <span className="text-white/40 text-xs">Mock Data • 2025</span>
+            <button
+              onClick={() => navigate('/placement')}
+              className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 border border-cyan-500/30 rounded-lg px-4 py-2 text-sm font-semibold transition-all"
+            >
+              Analyze Area →
+            </button>
           </div>
         </div>
       </div>

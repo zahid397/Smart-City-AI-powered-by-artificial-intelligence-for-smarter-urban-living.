@@ -14,11 +14,12 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
-const links = [
+const links: Array<{ to: string; label: string; icon: typeof LayoutDashboard; badge?: string }> = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/health", label: "Health Assistant", icon: Heart },
   { to: "/environment", label: "Environment", icon: Globe },
   { to: "/reports", label: "City Reports", icon: Building2 },
+  { to: "/placement", label: "Smart Planning", icon: Building2, badge: "New" },
   { to: "/emergency", label: "Emergency", icon: AlertTriangle },
 ];
 
@@ -86,7 +87,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           <p className="px-3 pt-2 pb-2 text-[10px] uppercase tracking-[0.2em] text-slate-600">
             Command Center
           </p>
-          {links.map(({ to, label, icon: Icon }) => (
+          {links.map(({ to, label, icon: Icon, badge }) => (
             <NavLink
               key={to}
               to={to}
@@ -109,7 +110,12 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                     )}
                   />
                   <span>{label}</span>
-                  {isActive && (
+                  {badge && (
+                    <span className="ml-auto text-[9px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-400 rounded-full px-1.5 py-0.5">
+                      {badge}
+                    </span>
+                  )}
+                  {isActive && !badge && (
                     <span className="absolute right-3 h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
                   )}
                 </>

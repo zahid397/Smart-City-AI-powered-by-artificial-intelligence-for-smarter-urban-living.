@@ -13,6 +13,7 @@ import Environment from "./pages/Environment.tsx";
 import Reports from "./pages/Reports.tsx";
 import Emergency from "./pages/Emergency.tsx";
 import Auth from "./pages/Auth.tsx";
+import HospitalPlacementPage from "./pages/HospitalPlacementPage.tsx";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const App = () => (
             <Route path="/environment" element={<ProtectedRoute><Environment /></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
             <Route path="/emergency" element={<ProtectedRoute><Emergency /></ProtectedRoute>} />
+            <Route path="/placement" element={<ProtectedRoute><HospitalPlacementPage /></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
