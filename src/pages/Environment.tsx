@@ -13,6 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { airQuality, floodRisk, airQualityTrend, alerts as initialAlerts } from "@/data/mockData";
 import { analyzeWithAI } from "@/utils/aiClient";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { notificationsStore } from "@/utils/notificationsStore";
 
 const safetyTips = [
   { icon: Shield, title: "N95 Mask", desc: "Wear N95 or KF94 masks outdoors when AQI exceeds 100." },
