@@ -99,6 +99,17 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="glass-card p-6 space-y-4">
+      {!authLoading && !user && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 flex items-start justify-between gap-3">
+          <div className="text-xs text-amber-200">
+            <p className="font-semibold mb-0.5">Sign in to file a report</p>
+            <p className="text-amber-200/80">Reports are tied to your account so you can edit and delete them later.</p>
+          </div>
+          <Button type="button" size="sm" variant="outline" className="border-amber-500/40 text-amber-200 hover:bg-amber-500/10" onClick={() => navigate("/auth")}>
+            Sign in
+          </Button>
+        </div>
+      )}
       <div>
         <Label htmlFor="title" className="text-xs uppercase tracking-wider text-muted-foreground">
           Issue Title
