@@ -179,6 +179,40 @@ export default function MockAIResult({ loading, result, severity, actions, domai
             </ul>
           </div>
         )}
+
+        <div className="mt-5 pt-4 border-t border-white/[0.06] flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopy}
+            className={cn(
+              "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium ring-1 transition-colors",
+              copied
+                ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30"
+                : "bg-white/[0.04] text-slate-300 ring-white/10 hover:bg-cyan-500/10 hover:text-cyan-300 hover:ring-cyan-500/30",
+            )}
+            aria-label="Copy AI response"
+          >
+            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? "Copied" : "Copy"}
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className={cn(
+              "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium ring-1 transition-colors",
+              saved
+                ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30"
+                : "bg-white/[0.04] text-slate-300 ring-white/10 hover:bg-violet-500/10 hover:text-violet-300 hover:ring-violet-500/30",
+            )}
+            aria-label="Save AI report"
+          >
+            {saved ? <Check className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+            {saved ? "Saved" : "Save report"}
+          </button>
+          <span className="ml-auto text-[10px] uppercase tracking-[0.18em] text-slate-500">
+            {sourceLabel || "AI finding"}
+          </span>
+        </div>
       </div>
     </motion.div>
   );
