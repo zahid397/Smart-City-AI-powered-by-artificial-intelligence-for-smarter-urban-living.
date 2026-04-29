@@ -177,7 +177,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
   ];
 
   return (
-    <div className="space-y-5">
+    <div id="analysis-section" className="space-y-5 scroll-mt-20">
       {/* Mode toggle */}
       <div className="inline-flex p-1 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold">
         <button
@@ -208,6 +208,11 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
               onChange={(e) => handleAreaChange(e.target.value)}
               className="w-full appearance-none bg-white/5 backdrop-blur border border-white/10 rounded-xl px-4 py-3 pr-10 text-white text-sm font-medium focus:outline-none focus:border-cyan-500/50 transition-colors"
             >
+              {isControlled && !selectedAreaId && (
+                <option value="" disabled className="bg-[#020817] text-white/50">
+                  Select an area first
+                </option>
+              )}
               {AREAS.map((a) => (
                 <option key={a.id} value={a.id} className="bg-[#020817] text-white">
                   {a.name} — {a.population} residents
@@ -216,7 +221,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
             </select>
             <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
           </div>
-          <p className="text-xs text-white/40 mt-2">{area.description}</p>
+          {hasSelectedArea && <p className="text-xs text-white/40 mt-2">{area.description}</p>}
           <p className="text-[11px] text-cyan-400/70 mt-1">Select a Dhaka neighborhood to begin AI-assisted analysis</p>
         </div>
       ) : (
