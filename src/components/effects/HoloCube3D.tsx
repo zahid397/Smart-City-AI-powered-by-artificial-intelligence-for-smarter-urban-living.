@@ -1,0 +1,149 @@
+import { useEffect, useRef } from 'react';
+
+interface Props {
+  className?: string;
+  size?: number;
+  /** Auto-rotate speed in deg/s */
+  speed?: number;
+}
+
+/**
+ * HoloCube3D — pure CSS 3D rotating holographic cube with orbiting rings,
+ * floating particles, and glowing scanlines. No three.js, no WebGL.
+ * Designed to feel like a sci-fi/game HUD element.
+ */
+export default function HoloCube3D({ className = '', size = 220, speed = 18 }: Props) {
+  const sceneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = sceneRef.current;
+    if (!el) return;
+    let rx = -22;
+    let ry = 0;
+    let raf = 0;
+    let last = performance.now();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const tick = (now: number) => {
+      const dt = (now - last) / 1000;
+      last = now;
+      if (!reduce) {
+        ry += speed * dt;
+        rx = -22 + Math.sin(now / 1800) * 6;
+      }
+      el.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [speed]);
+
+  const half = size / 2;
+  const faces = [
+    { t: `translateZ(${half}px)`, label: 'AI' },
+    { t: `rotateY(180deg) translateZ(${half}px)`, label: 'GEO' },
+    { t: `rotateY(90deg) translateZ(${half}px)`, label: 'MED' },
+    { t: `rotateY(-90deg) translateZ(${half}px)`, label: 'SYS' },
+    { t: `rotateX(90deg) translateZ(${half}px)`, label: 'NET' },
+    { t: `rotateX(-90deg) translateZ(${half}px)`, label: 'CORE' },
+  ];
+
+  return (
+    <div
+      className={`relative grid place-items-center overflow-hidden ${className}`}
+      style={{ perspective: '1200px' }}
+      aria-hidden="true"
+    >
+      {/* Glow halo */}
+      <div
+        className="absolute rounded-full blur-3xl opacity-60"
+        style={{
+          width: size * 1.5,
+          height: size * 1.5,
+          background: 'radial-gradient(circle, rgba(6,182,212,0.35) 0%, rgba(59,130,246,0.15) 40%, transparent 70%)',
+        }}
+      />
+
+      {/* Orbiting rings */}
+      <div
+        className="absolute rounded-full border border-cyan-400/30"
+        style={{ width: size * 1.35, height: size * 1.35, animation: 'holo-spin 14s linear infinite' }}
+      />
+      <div
+        className="absolute rounded-full border border-blue-400/20"
+        style={{ width: size * 1.65, height: size * 1.65, animation: 'holo-spin-rev 22s linear infinite' }}
+      />
+      <div
+        className="absolute rounded-full border border-cyan-300/10"
+        style={{ width: size * 1.95, height: size * 1.95, animation: 'holo-spin 36s linear infinite' }}
+      />
+
+      {/* The 3D cube */}
+      <div
+        ref={sceneRef}
+        className="relative will-change-transform"
+        style={{ width: size, height: size, transformStyle: 'preserve-3d' }}
+      >
+        {faces.map((f, i) => (
+          <div
+            key={i}
+            className="absolute inset-0 flex items-center justify-center text-cyan-300 font-bold tracking-[0.4em] text-xs"
+            style={{
+              transform: f.t,
+              background:
+                'linear-gradient(135deg, rgba(6,182,212,0.18) 0%, rgba(59,130,246,0.10) 50%, rgba(139,92,246,0.14) 100%)',
+              border: '1px solid rgba(6,182,212,0.45)',
+              boxShadow:
+                'inset 0 0 30px rgba(6,182,212,0.25), 0 0 25px rgba(6,182,212,0.15)',
+              backdropFilter: 'blur(2px)',
+            }}
+          >
+            {/* grid pattern */}
+            <div
+              className="absolute inset-0 opacity-30"
+              style={{
+                backgroundImage:
+                  'linear-gradient(rgba(6,182,212,0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.4) 1px, transparent 1px)',
+                backgroundSize: '20px 20px',
+              }}
+            />
+            {/* scanline */}
+            <div
+              className="absolute left-0 right-0 h-px bg-cyan-300/70"
+              style={{ animation: `holo-scan ${2 + i * 0.25}s linear infinite`, boxShadow: '0 0 8px #06B6D4' }}
+            />
+            <span className="relative drop-shadow-[0_0_6px_rgba(6,182,212,0.9)]">{f.label}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Floating sparks */}
+      {Array.from({ length: 14 }).map((_, i) => (
+        <span
+          key={i}
+          className="absolute h-1 w-1 rounded-full bg-cyan-300"
+          style={{
+            top: `${10 + (i * 37) % 80}%`,
+            left: `${(i * 53) % 90 + 5}%`,
+            animation: `holo-float ${3 + (i % 5)}s ease-in-out ${i * 0.2}s infinite`,
+            boxShadow: '0 0 8px #06B6D4',
+            opacity: 0.7,
+          }}
+        />
+      ))}
+
+      <style>{`
+        @keyframes holo-spin { to { transform: rotate(360deg); } }
+        @keyframes holo-spin-rev { to { transform: rotate(-360deg); } }
+        @keyframes holo-scan { 0% { top: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+        @keyframes holo-float {
+          0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; }
+          50% { transform: translateY(-18px) scale(1.4); opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          [aria-hidden="true"] * { animation: none !important; }
+        }
+      `}</style>
+    </div>
+  );
+}
