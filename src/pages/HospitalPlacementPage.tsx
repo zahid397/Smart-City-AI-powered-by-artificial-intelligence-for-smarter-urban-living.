@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft, Building2, Info, AlertTriangle, ChevronDown, MapPin, Hospital, Droplets,
@@ -592,7 +592,7 @@ function LocationSelector({
   );
 }
 
-function StatCard({ icon, label, value, valueClass }: { icon: React.ReactNode; label: string; value: string; valueClass?: string }) {
+function StatCard({ icon, label, value, valueClass }: { icon: ReactNode; label: string; value: string; valueClass?: string }) {
   return (
     <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-cyan-500/30 transition-colors">
       <div className="flex items-center gap-2 mb-2">
