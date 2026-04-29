@@ -1,11 +1,16 @@
-import { Phone, MapPin, Star, Bed, Siren } from "lucide-react";
+import { Phone, MapPin, Star, Bed, Siren, Navigation } from "lucide-react";
 import { Hospital } from "@/data/mockData";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 interface HospitalCardProps {
   hospital: Hospital;
+  /** Optional: when provided, "Direction" opens turn-by-turn from this point */
+  userLocation?: { lat: number; lng: number } | null;
+  /** Optional: focus this hospital on the parent map */
+  onShowOnMap?: (hospital: Hospital) => void;
 }
 
 const typeColor = {
@@ -14,7 +19,38 @@ const typeColor = {
   Clinic: "bg-success/15 text-success border-success/30",
 };
 
-export default function HospitalCard({ hospital }: HospitalCardProps) {
+export default function HospitalCard({ hospital, userLocation, onShowOnMap }: HospitalCardProps) {
+  const handleCall = () => {
+    // tel: links don't navigate on desktop browsers — fall back to a copy/toast
+    const tel = hospital.phone.replace(/\s+/g, "");
+    try {
+      window.location.href = `tel:${tel}`;
+    } catch {
+      // ignore
+    }
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(tel).catch(() => undefined);
+      toast.success(`Calling ${hospital.name}`, {
+        description: `${tel} copied to clipboard`,
+      });
+    }
+  };
+
+  const handleDirections = () => {
+    const dest = `${hospital.lat},${hospital.lng}`;
+    let url: string;
+    if (userLocation) {
+      url = `https://www.google.com/maps/dir/?api=1&origin=${userLocation.lat},${userLocation.lng}&destination=${dest}&travelmode=driving`;
+    } else {
+      // No origin → Google Maps uses the user's current location automatically
+      url = `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
+    toast.success("Opening Google Maps", {
+      description: `Directions to ${hospital.name}`,
+    });
+  };
+
   return (
     <div className="glass-card glass-card-hover p-5 animate-fade-in-up">
       <div className="flex items-start justify-between gap-3 mb-3">
@@ -29,7 +65,11 @@ export default function HospitalCard({ hospital }: HospitalCardProps) {
                 <Siren className="h-3 w-3" /> 24/7 Emergency
               </Badge>
             )}
+            <Badge variant="outline" className="border-white/10 text-muted-foreground">
+              {hospital.district}
+            </Badge>
           </div>
+          <p className="text-xs text-muted-foreground mt-2 line-clamp-1">{hospital.address}</p>
         </div>
       </div>
 
@@ -57,15 +97,36 @@ export default function HospitalCard({ hospital }: HospitalCardProps) {
         </div>
       </div>
 
-      <div className="flex gap-2">
-        <a href={`tel:${hospital.phone}`} className="flex-1">
-          <Button className="w-full bg-gradient-primary text-primary-foreground gap-2">
-            <Phone className="h-4 w-4" /> Call Now
-          </Button>
-        </a>
-        <Button variant="outline" className="flex-1 gap-2 border-white/10">
-          <MapPin className="h-4 w-4" /> Direction
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          onClick={handleCall}
+          className="flex-1 min-w-[7rem] bg-gradient-primary text-primary-foreground gap-2"
+          aria-label={`Call ${hospital.name}`}
+        >
+          <Phone className="h-4 w-4" /> Call Now
         </Button>
+        <Button
+          type="button"
+          onClick={handleDirections}
+          variant="outline"
+          className="flex-1 min-w-[7rem] gap-2 border-white/10 hover:border-cyan-500/40 hover:text-cyan-300"
+          aria-label={`Get directions to ${hospital.name}`}
+        >
+          <Navigation className="h-4 w-4" /> Direction
+        </Button>
+        {onShowOnMap && (
+          <Button
+            type="button"
+            onClick={() => onShowOnMap(hospital)}
+            variant="ghost"
+            size="sm"
+            className="text-xs text-cyan-300 hover:bg-cyan-500/10 px-2"
+            aria-label={`Show ${hospital.name} on map`}
+          >
+            Show on map
+          </Button>
+        )}
       </div>
     </div>
   );
