@@ -316,7 +316,33 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
             </div>
           </div>
 
-          {/* D2 — Bar chart */}
+          {/* D1b — Actions */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-cyan-500/30 text-white text-xs font-semibold transition-colors"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Copy to clipboard
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-white text-xs font-bold transition-colors disabled:opacity-60"
+              title={!user && !authLoading ? 'Sign in required' : 'Save to your reports'}
+            >
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+              {saving ? 'Saving…' : 'Save report'}
+            </button>
+          </div>
+          {!authLoading && !user && (
+            <p className="text-[11px] text-amber-300/80 -mt-2">
+              Sign in to save this recommendation to your reports.
+            </p>
+          )}
+
           <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
             <h4 className="text-sm font-semibold text-white mb-3">Factor Analysis Breakdown</h4>
             <ResponsiveContainer width="100%" height={220}>
