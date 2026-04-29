@@ -44,7 +44,7 @@ const FactorTooltip = ({ active, payload }: any) => {
 
 export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChange }: Props) {
   const [internalId, setInternalId] = useState<string>(AREAS[0].id);
-  const activeId = selectedAreaId ?? internalId;
+  const activeId = selectedAreaId === null ? '' : selectedAreaId ?? internalId;
   const presetArea = AREAS.find((a) => a.id === activeId) ?? AREAS[0];
   const [customMode, setCustomMode] = useState(false);
   const [customArea, setCustomArea] = useState<AreaFactors>(() => ({ ...presetArea, id: 'custom', name: 'Custom Area', description: 'User-defined inputs for ad-hoc placement analysis.' }));
@@ -55,10 +55,11 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
 
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const hasSelectedArea = customMode || Boolean(selectedAreaId ?? internalId);
+  const isControlled = selectedAreaId !== undefined;
+  const hasSelectedArea = customMode || (isControlled ? Boolean(selectedAreaId) : Boolean(internalId));
 
   useEffect(() => {
-    if (!customMode && result) {
+    if (!customMode && result && hasSelectedArea) {
       const r = analyzePlacement(area);
       setResult(r);
       onResult?.(area, r);
@@ -76,6 +77,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
   };
 
   const handleAnalyze = () => {
+    if (!hasSelectedArea) return;
     setLoading(true);
     setResult(null);
     setTimeout(() => {
