@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Building2, ChevronDown, AlertTriangle, CheckCircle, Info, BarChart3, Loader2,
   Users, Navigation, Droplets, Wind, Copy, Save, Sliders,
@@ -13,7 +13,7 @@ import { notificationsStore } from '@/utils/notificationsStore';
 
 interface Props {
   onResult?: (area: AreaFactors, result: PlacementResult) => void;
-  selectedAreaId?: string;
+  selectedAreaId?: string | null;
   onAreaChange?: (id: string) => void;
 }
 
