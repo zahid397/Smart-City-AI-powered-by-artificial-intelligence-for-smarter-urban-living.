@@ -101,7 +101,7 @@ export default function HospitalPlacementPage() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [methodOpen, setMethodOpen] = useState(false);
 
-  type LocState = 'idle' | 'requesting' | 'granted' | 'denied' | 'unsupported';
+  type LocState = 'idle' | 'requesting' | 'granted' | 'manual' | 'denied' | 'unsupported';
   const [locState, setLocState] = useState<LocState>('idle');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [manualLocation, setManualLocation] = useState('');
@@ -152,7 +152,9 @@ export default function HospitalPlacementPage() {
       return;
     }
     setSelectedId(matched.id);
+    if (AREA_COORDS[matched.id]) setCoords(AREA_COORDS[matched.id]);
     setNearest({ area: matched, km: 0 });
+    setLocState('manual');
     toast.success('Manual location applied', {
       description: `Smart planning switched to ${matched.name} for AI recommendation help.`,
     });
