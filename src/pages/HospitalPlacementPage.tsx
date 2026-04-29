@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft, Building2, Info, AlertTriangle, ChevronDown, MapPin, Hospital, Droplets,
-  LocateFixed, Loader2, ShieldAlert, CheckCircle2,
+  LocateFixed, Loader2, ShieldAlert, CheckCircle2, Sparkles, Globe2,
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import HospitalPlacement from '@/components/HospitalPlacement';
 import { AREAS, type AreaFactors, type PlacementResult } from '@/data/hospitalPlacementData';
+import { HoloCube3D } from '@/components/effects';
 import { toast } from 'sonner';
 
 interface HistoryEntry {
@@ -23,6 +24,40 @@ const WEIGHTS = [
   { label: 'Air Pollution', weight: 8, positive: false },
 ];
 
+// Approx centroids for each preset area in Dhaka — used to suggest the nearest area
+// when the user's geolocation succeeds.
+const AREA_COORDS: Record<string, { lat: number; lng: number }> = {
+  mirpur: { lat: 23.8223, lng: 90.3654 },
+  badda: { lat: 23.7806, lng: 90.4253 },
+  demra: { lat: 23.7104, lng: 90.4674 },
+  shyamoli: { lat: 23.7747, lng: 90.3636 },
+  dhanmondi: { lat: 23.7461, lng: 90.3742 },
+  uttara: { lat: 23.8759, lng: 90.3795 },
+};
+
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const R = 6371;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const x =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+function nearestArea(point: { lat: number; lng: number }) {
+  let best = AREAS[0];
+  let bestKm = Infinity;
+  for (const a of AREAS) {
+    const c = AREA_COORDS[a.id];
+    if (!c) continue;
+    const km = haversineKm(point, c);
+    if (km < bestKm) { bestKm = km; best = a; }
+  }
+  return { area: best, km: bestKm };
+}
+
 export default function HospitalPlacementPage() {
   const [selectedId, setSelectedId] = useState<string>(AREAS[0].id);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -32,13 +67,14 @@ export default function HospitalPlacementPage() {
   const [locState, setLocState] = useState<LocState>('idle');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [manualLocation, setManualLocation] = useState('');
+  const [nearest, setNearest] = useState<{ area: AreaFactors; km: number } | null>(null);
+  const [ipLoading, setIpLoading] = useState(false);
 
   useEffect(() => {
     if (!('geolocation' in navigator)) {
       setLocState('unsupported');
       return;
     }
-    // Probe permission state if supported (non-blocking, no prompt)
     const anyNav = navigator as any;
     if (anyNav.permissions?.query) {
       anyNav.permissions
@@ -46,31 +82,75 @@ export default function HospitalPlacementPage() {
         .then((p: PermissionStatus) => {
           if (p.state === 'denied') setLocState('denied');
           else if (p.state === 'granted') setLocState('granted');
+          // Re-evaluate when the user changes the permission later
+          p.onchange = () => {
+            if (p.state === 'denied') setLocState('denied');
+            else if (p.state === 'granted') setLocState('granted');
+            else setLocState('idle');
+          };
         })
         .catch(() => {});
     }
   }, []);
+
+  const applyCoords = (lat: number, lng: number, source: 'gps' | 'ip') => {
+    setCoords({ lat, lng });
+    setLocState('granted');
+    const n = nearestArea({ lat, lng });
+    setNearest(n);
+    setSelectedId(n.area.id);
+    toast.success(
+      source === 'gps' ? 'Location detected' : 'Approximate location detected',
+      { description: `Nearest preset area: ${n.area.name} (~${n.km.toFixed(1)} km). Switched analysis to it.` },
+    );
+  };
 
   const requestLocation = () => {
     if (!('geolocation' in navigator)) {
       setLocState('unsupported');
       return;
     }
+    // If page is not on https/localhost, geolocation will silently fail in most browsers
+    if (typeof window !== 'undefined' && window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
+      toast.error('Location requires HTTPS', {
+        description: 'Open the published HTTPS URL or use the manual / IP fallback below.',
+      });
+    }
     setLocState('requesting');
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setLocState('granted');
-        toast.success('Location detected', { description: 'Used for context only — analysis still uses the selected area.' });
-      },
+      (pos) => applyCoords(pos.coords.latitude, pos.coords.longitude, 'gps'),
       (err) => {
-        setLocState('denied');
+        setLocState(err.code === err.PERMISSION_DENIED ? 'denied' : 'denied');
         toast.error("Couldn't get your location", {
-          description: err?.message || 'You can still use the tool by selecting an area or entering a location manually.',
+          description:
+            err.code === err.PERMISSION_DENIED
+              ? 'Permission was denied. Use "Detect by IP" or pick an area manually.'
+              : err?.message || 'Try again, use IP detection, or pick an area manually.',
         });
       },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300_000 },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60_000 },
     );
+  };
+
+  const detectByIP = async () => {
+    setIpLoading(true);
+    try {
+      // Free, no key, CORS-enabled
+      const res = await fetch('https://ipapi.co/json/');
+      if (!res.ok) throw new Error('IP lookup failed');
+      const data = await res.json();
+      const lat = Number(data.latitude);
+      const lng = Number(data.longitude);
+      if (!isFinite(lat) || !isFinite(lng)) throw new Error('Invalid IP location');
+      if (data.city) setManualLocation(`${data.city}${data.region ? ', ' + data.region : ''}`);
+      applyCoords(lat, lng, 'ip');
+    } catch (e: any) {
+      toast.error('IP-based location failed', {
+        description: 'Pick a Dhaka area manually below to continue.',
+      });
+    } finally {
+      setIpLoading(false);
+    }
   };
 
   const selectedArea = AREAS.find((a) => a.id === selectedId) ?? AREAS[0];
@@ -117,6 +197,40 @@ export default function HospitalPlacementPage() {
           </div>
         </div>
 
+        {/* 3D Holo Hero */}
+        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-[#020817] via-[#06121F] to-[#020817]">
+          <div className="absolute inset-0 opacity-30 pointer-events-none"
+            style={{
+              backgroundImage:
+                'linear-gradient(rgba(6,182,212,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.18) 1px, transparent 1px)',
+              backgroundSize: '40px 40px',
+              maskImage: 'radial-gradient(circle at 50% 50%, black 30%, transparent 80%)',
+            }}
+          />
+          <div className="relative grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-center p-6">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-3 py-1 mb-3">
+                <Sparkles className="h-3 w-3" /> Live AI Engine
+              </div>
+              <h2 className="text-xl md:text-2xl font-bold text-white leading-tight">
+                Holographic Placement Intelligence
+              </h2>
+              <p className="text-sm text-white/60 mt-2 max-w-md">
+                Real-time multi-factor analysis across population, mobility, environment and healthcare
+                coverage — visualized as a rotating decision core.
+              </p>
+              <div className="flex flex-wrap gap-2 mt-4">
+                {['Population', 'Mobility', 'Climate', 'Coverage'].map((t) => (
+                  <span key={t} className="text-[10px] uppercase tracking-wider text-cyan-200/80 bg-white/5 border border-white/10 rounded-md px-2 py-1">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <HoloCube3D size={200} className="h-[260px] w-[260px] md:h-[280px] md:w-[280px]" />
+          </div>
+        </div>
+
         {/* Info banner */}
         <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-2xl p-5">
           <div className="flex items-start gap-3 mb-3">
@@ -156,7 +270,11 @@ export default function HospitalPlacementPage() {
           manualLocation={manualLocation}
           onManualChange={setManualLocation}
           onRequest={requestLocation}
+          onDetectByIP={detectByIP}
+          ipLoading={ipLoading}
+          nearest={nearest}
         />
+
 
         {/* Two column */}
         <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6">
@@ -305,22 +423,34 @@ interface LocationCardProps {
   manualLocation: string;
   onManualChange: (v: string) => void;
   onRequest: () => void;
+  onDetectByIP: () => void;
+  ipLoading: boolean;
+  nearest: { area: AreaFactors; km: number } | null;
 }
 
-function LocationPermissionCard({ state, coords, manualLocation, onManualChange, onRequest }: LocationCardProps) {
+function LocationPermissionCard({
+  state, coords, manualLocation, onManualChange, onRequest, onDetectByIP, ipLoading, nearest,
+}: LocationCardProps) {
   const variants = {
-    idle: { color: 'cyan', icon: <LocateFixed className="h-5 w-5 text-cyan-400" />, title: 'Use your location for context', desc: 'Optional — helps tag this analysis with where you are. Selected area still drives the score.' },
-    requesting: { color: 'cyan', icon: <Loader2 className="h-5 w-5 text-cyan-400 animate-spin" />, title: 'Requesting your location…', desc: 'Please respond to the browser permission prompt.' },
-    granted: { color: 'green', icon: <CheckCircle2 className="h-5 w-5 text-green-400" />, title: 'Location granted', desc: coords ? `Detected ~${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)} (used as context only).` : 'Location available.' },
-    denied: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Location permission denied', desc: 'No problem — you can still pick an area below or type a location manually. Re-enable location in your browser site settings to retry.' },
-    unsupported: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Geolocation not supported', desc: 'Your browser does not expose location APIs. Pick a Dhaka neighborhood below or enter a location manually.' },
+    idle: { color: 'cyan', icon: <LocateFixed className="h-5 w-5 text-cyan-400" />, title: 'Find nearest medical area for you', desc: 'Allow location to auto-suggest the closest Dhaka neighborhood for hospital placement analysis.' },
+    requesting: { color: 'cyan', icon: <Loader2 className="h-5 w-5 text-cyan-400 animate-spin" />, title: 'Requesting your location…', desc: 'Please respond to the browser permission prompt at the top of your screen.' },
+    granted: {
+      color: 'green',
+      icon: <CheckCircle2 className="h-5 w-5 text-green-400" />,
+      title: nearest ? `Nearest area: ${nearest.area.name}` : 'Location granted',
+      desc: coords
+        ? `Detected ~${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)}${nearest ? ` · ${nearest.km.toFixed(1)} km from ${nearest.area.name}` : ''}.`
+        : 'Location available.',
+    },
+    denied: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Location permission denied', desc: 'No problem — use IP-based detection, type a location, or pick an area below. To re-enable: tap the lock icon in the address bar → Site settings → Location → Allow.' },
+    unsupported: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Geolocation not supported', desc: 'Use IP-based detection or pick a Dhaka neighborhood manually below.' },
   } as const;
   const v = variants[state];
   const ring =
     v.color === 'green' ? 'border-green-500/30 bg-green-500/5'
     : v.color === 'amber' ? 'border-amber-500/30 bg-amber-500/5'
     : 'border-cyan-500/20 bg-cyan-500/5';
-  const showFallback = state === 'denied' || state === 'unsupported';
+  const showFallback = state === 'denied' || state === 'unsupported' || state === 'idle';
 
   return (
     <div className={`rounded-2xl border p-5 ${ring}`}>
@@ -332,18 +462,41 @@ function LocationPermissionCard({ state, coords, manualLocation, onManualChange,
             <p className="text-xs text-white/60 mt-0.5">{v.desc}</p>
           </div>
         </div>
-        {state !== 'unsupported' && (
+        <div className="flex flex-wrap gap-2 shrink-0">
+          {state !== 'unsupported' && (
+            <button
+              type="button"
+              onClick={onRequest}
+              disabled={state === 'requesting'}
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-60"
+            >
+              {state === 'requesting' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
+              {state === 'granted' ? 'Re-locate' : state === 'denied' ? 'Try again' : 'Use my location'}
+            </button>
+          )}
           <button
             type="button"
-            onClick={onRequest}
-            disabled={state === 'requesting'}
-            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-60"
+            onClick={onDetectByIP}
+            disabled={ipLoading}
+            className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-200 disabled:opacity-60"
+            title="Detect approximate location from your IP address — no permission needed"
           >
-            {state === 'requesting' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
-            {state === 'granted' ? 'Re-locate' : state === 'denied' ? 'Try again' : 'Use my location'}
+            {ipLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Globe2 className="h-3.5 w-3.5" />}
+            Detect by IP
           </button>
-        )}
+        </div>
       </div>
+
+      {state === 'denied' && (
+        <div className="mt-4 pt-4 border-t border-white/10 text-[11px] text-white/60 leading-relaxed">
+          <p className="text-white/80 font-semibold mb-1">How to re-enable location:</p>
+          <ul className="list-disc pl-4 space-y-0.5">
+            <li><span className="text-cyan-300">Chrome / Edge:</span> click the 🔒 icon left of the URL → Site settings → Location → Allow → reload.</li>
+            <li><span className="text-cyan-300">Android:</span> Chrome menu ⋮ → Settings → Site settings → Location → find this site → Allow.</li>
+            <li><span className="text-cyan-300">iOS Safari:</span> Settings app → Safari → Location → Ask / Allow.</li>
+          </ul>
+        </div>
+      )}
 
       {showFallback && (
         <div className="mt-4 pt-4 border-t border-white/10">
