@@ -423,22 +423,34 @@ interface LocationCardProps {
   manualLocation: string;
   onManualChange: (v: string) => void;
   onRequest: () => void;
+  onDetectByIP: () => void;
+  ipLoading: boolean;
+  nearest: { area: AreaFactors; km: number } | null;
 }
 
-function LocationPermissionCard({ state, coords, manualLocation, onManualChange, onRequest }: LocationCardProps) {
+function LocationPermissionCard({
+  state, coords, manualLocation, onManualChange, onRequest, onDetectByIP, ipLoading, nearest,
+}: LocationCardProps) {
   const variants = {
-    idle: { color: 'cyan', icon: <LocateFixed className="h-5 w-5 text-cyan-400" />, title: 'Use your location for context', desc: 'Optional — helps tag this analysis with where you are. Selected area still drives the score.' },
-    requesting: { color: 'cyan', icon: <Loader2 className="h-5 w-5 text-cyan-400 animate-spin" />, title: 'Requesting your location…', desc: 'Please respond to the browser permission prompt.' },
-    granted: { color: 'green', icon: <CheckCircle2 className="h-5 w-5 text-green-400" />, title: 'Location granted', desc: coords ? `Detected ~${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)} (used as context only).` : 'Location available.' },
-    denied: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Location permission denied', desc: 'No problem — you can still pick an area below or type a location manually. Re-enable location in your browser site settings to retry.' },
-    unsupported: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Geolocation not supported', desc: 'Your browser does not expose location APIs. Pick a Dhaka neighborhood below or enter a location manually.' },
+    idle: { color: 'cyan', icon: <LocateFixed className="h-5 w-5 text-cyan-400" />, title: 'Find nearest medical area for you', desc: 'Allow location to auto-suggest the closest Dhaka neighborhood for hospital placement analysis.' },
+    requesting: { color: 'cyan', icon: <Loader2 className="h-5 w-5 text-cyan-400 animate-spin" />, title: 'Requesting your location…', desc: 'Please respond to the browser permission prompt at the top of your screen.' },
+    granted: {
+      color: 'green',
+      icon: <CheckCircle2 className="h-5 w-5 text-green-400" />,
+      title: nearest ? `Nearest area: ${nearest.area.name}` : 'Location granted',
+      desc: coords
+        ? `Detected ~${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)}${nearest ? ` · ${nearest.km.toFixed(1)} km from ${nearest.area.name}` : ''}.`
+        : 'Location available.',
+    },
+    denied: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Location permission denied', desc: 'No problem — use IP-based detection, type a location, or pick an area below. To re-enable: tap the lock icon in the address bar → Site settings → Location → Allow.' },
+    unsupported: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Geolocation not supported', desc: 'Use IP-based detection or pick a Dhaka neighborhood manually below.' },
   } as const;
   const v = variants[state];
   const ring =
     v.color === 'green' ? 'border-green-500/30 bg-green-500/5'
     : v.color === 'amber' ? 'border-amber-500/30 bg-amber-500/5'
     : 'border-cyan-500/20 bg-cyan-500/5';
-  const showFallback = state === 'denied' || state === 'unsupported';
+  const showFallback = state === 'denied' || state === 'unsupported' || state === 'idle';
 
   return (
     <div className={`rounded-2xl border p-5 ${ring}`}>
@@ -450,18 +462,41 @@ function LocationPermissionCard({ state, coords, manualLocation, onManualChange,
             <p className="text-xs text-white/60 mt-0.5">{v.desc}</p>
           </div>
         </div>
-        {state !== 'unsupported' && (
+        <div className="flex flex-wrap gap-2 shrink-0">
+          {state !== 'unsupported' && (
+            <button
+              type="button"
+              onClick={onRequest}
+              disabled={state === 'requesting'}
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-60"
+            >
+              {state === 'requesting' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
+              {state === 'granted' ? 'Re-locate' : state === 'denied' ? 'Try again' : 'Use my location'}
+            </button>
+          )}
           <button
             type="button"
-            onClick={onRequest}
-            disabled={state === 'requesting'}
-            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-60"
+            onClick={onDetectByIP}
+            disabled={ipLoading}
+            className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-200 disabled:opacity-60"
+            title="Detect approximate location from your IP address — no permission needed"
           >
-            {state === 'requesting' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
-            {state === 'granted' ? 'Re-locate' : state === 'denied' ? 'Try again' : 'Use my location'}
+            {ipLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Globe2 className="h-3.5 w-3.5" />}
+            Detect by IP
           </button>
-        )}
+        </div>
       </div>
+
+      {state === 'denied' && (
+        <div className="mt-4 pt-4 border-t border-white/10 text-[11px] text-white/60 leading-relaxed">
+          <p className="text-white/80 font-semibold mb-1">How to re-enable location:</p>
+          <ul className="list-disc pl-4 space-y-0.5">
+            <li><span className="text-cyan-300">Chrome / Edge:</span> click the 🔒 icon left of the URL → Site settings → Location → Allow → reload.</li>
+            <li><span className="text-cyan-300">Android:</span> Chrome menu ⋮ → Settings → Site settings → Location → find this site → Allow.</li>
+            <li><span className="text-cyan-300">iOS Safari:</span> Settings app → Safari → Location → Ask / Allow.</li>
+          </ul>
+        </div>
+      )}
 
       {showFallback && (
         <div className="mt-4 pt-4 border-t border-white/10">
