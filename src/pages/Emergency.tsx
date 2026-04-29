@@ -1,13 +1,18 @@
-import { useState } from "react";
-import { Siren, Activity, Heart, Droplets } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Siren, Heart, Droplets, MapPin, LocateFixed, Loader2 } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import EmergencyBanner from "@/components/EmergencyBanner";
 import HospitalCard from "@/components/HospitalCard";
-import { hospitals, emergencyContacts } from "@/data/mockData";
+import HospitalsMap from "@/components/HospitalsMap";
+import { hospitals, emergencyContacts, Hospital } from "@/data/mockData";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 const filters = ["All", "Government", "Private", "Emergency Only"] as const;
 type Filter = typeof filters[number];
+
+const districts = ["All Districts", ...Array.from(new Set(hospitals.map((h) => h.district)))];
 
 const medicalSteps = [
   "Stay calm and assess the situation",
@@ -32,15 +37,67 @@ const colorMap: Record<string, string> = {
   success: "from-success/20 to-success/5 text-success",
 };
 
+// Haversine — km between two lat/lng pairs
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const R = 6371;
+  const toRad = (x: number) => (x * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const lat1 = toRad(a.lat);
+  const lat2 = toRad(b.lat);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
 export default function Emergency() {
   const [filter, setFilter] = useState<Filter>("All");
+  const [district, setDistrict] = useState<string>("All Districts");
+  const [selected, setSelected] = useState<Hospital | null>(null);
+  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
 
-  const filtered =
-    filter === "All"
-      ? hospitals
-      : filter === "Emergency Only"
-      ? hospitals.filter((h) => h.emergency)
-      : hospitals.filter((h) => h.type === filter);
+  const filtered = useMemo(() => {
+    let list = hospitals;
+    if (district !== "All Districts") list = list.filter((h) => h.district === district);
+    if (filter === "Government") list = list.filter((h) => h.type === "Government");
+    else if (filter === "Private") list = list.filter((h) => h.type === "Private");
+    else if (filter === "Emergency Only") list = list.filter((h) => h.emergency);
+
+    // If we know the user's location, override distance & sort by it
+    if (userLocation) {
+      list = list
+        .map((h) => {
+          const km = haversineKm(userLocation, { lat: h.lat, lng: h.lng });
+          return { ...h, distance: `${km.toFixed(1)} km` };
+        })
+        .sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance));
+    }
+    return list;
+  }, [filter, district, userLocation]);
+
+  const requestLocation = () => {
+    if (!("geolocation" in navigator)) {
+      toast.error("Geolocation not supported in this browser");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setLocating(false);
+        toast.success("Location detected", {
+          description: "Hospitals are now sorted by distance from you.",
+        });
+      },
+      (err) => {
+        setLocating(false);
+        toast.error("Couldn't get your location", {
+          description: err.message || "Permission denied or unavailable",
+        });
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60_000 },
+    );
+  };
 
   return (
     <DashboardLayout title="Emergency Help">
@@ -49,10 +106,20 @@ export default function Emergency() {
           <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-destructive/20 to-destructive/5 text-destructive flex items-center justify-center animate-pulse-glow">
             <Siren className="h-5 w-5" />
           </div>
-          <div>
+          <div className="flex-1">
             <h1 className="text-2xl font-bold">Emergency Help</h1>
             <p className="text-sm text-muted-foreground">Hotlines, hospitals, and life-saving guides</p>
           </div>
+          <Button
+            type="button"
+            onClick={requestLocation}
+            disabled={locating}
+            variant="outline"
+            className="border-cyan-500/30 hover:border-cyan-400 hover:bg-cyan-500/10 text-cyan-300 gap-2"
+          >
+            {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
+            {userLocation ? "Re-locate" : "Use my location"}
+          </Button>
         </div>
 
         <EmergencyBanner />
@@ -67,7 +134,7 @@ export default function Emergency() {
                 href={`tel:${c.number}`}
                 className={cn(
                   "glass-card glass-card-hover p-5 bg-gradient-to-br animate-fade-in-up",
-                  colorMap[c.color]
+                  colorMap[c.color],
                 )}
                 style={{ animationDelay: `${i * 80}ms` }}
               >
@@ -81,20 +148,48 @@ export default function Emergency() {
           </div>
         </div>
 
+        {/* Live map */}
+        <HospitalsMap
+          hospitals={filtered}
+          selected={selected}
+          userLocation={userLocation}
+          height={360}
+        />
+
         {/* Hospitals */}
         <div>
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-            <h3 className="font-semibold">Nearby Hospitals</h3>
+            <h3 className="font-semibold flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-cyan-400" />
+              Nearby Hospitals
+              <span className="text-xs font-normal text-muted-foreground">
+                ({filtered.length} found{userLocation ? " · sorted by distance" : ""})
+              </span>
+            </h3>
             <div className="flex flex-wrap items-center gap-2">
+              {/* District selector */}
+              <select
+                value={district}
+                onChange={(e) => setDistrict(e.target.value)}
+                className="px-3 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-background text-slate-200 hover:border-white/20 focus:outline-none focus:border-cyan-500/50"
+                aria-label="Filter by district"
+              >
+                {districts.map((d) => (
+                  <option key={d} value={d} className="bg-background">
+                    {d}
+                  </option>
+                ))}
+              </select>
               {filters.map((f) => (
                 <button
                   key={f}
+                  type="button"
                   onClick={() => setFilter(f)}
                   className={cn(
                     "px-3 py-1.5 rounded-full text-xs font-medium border transition-all",
                     filter === f
                       ? "bg-gradient-primary text-primary-foreground border-transparent"
-                      : "border-white/10 text-muted-foreground hover:border-white/20"
+                      : "border-white/10 text-muted-foreground hover:border-white/20",
                   )}
                 >
                   {f}
@@ -103,11 +198,29 @@ export default function Emergency() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filtered.map((h) => (
-              <HospitalCard key={h.id} hospital={h} />
-            ))}
-          </div>
+          {filtered.length === 0 ? (
+            <div className="glass-card p-10 text-center text-muted-foreground text-sm">
+              No hospitals match your filters. Try widening your search.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filtered.map((h) => (
+                <HospitalCard
+                  key={h.id}
+                  hospital={h}
+                  userLocation={userLocation}
+                  onShowOnMap={(hh) => {
+                    setSelected(hh);
+                    // Scroll the map into view
+                    document.querySelector('iframe[title="Hospitals map"]')?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "center",
+                    });
+                  }}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Checklists */}
@@ -144,7 +257,7 @@ function Checklist({ icon: Icon, color, title, steps }: any) {
           <li key={i} className="flex items-start gap-3 text-sm">
             <span className={cn(
               "h-6 w-6 shrink-0 rounded-full flex items-center justify-center text-xs font-bold bg-gradient-to-br",
-              colorMap[color]
+              colorMap[color],
             )}>
               {i + 1}
             </span>
