@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft, Building2, Info, AlertTriangle, ChevronDown, MapPin, Hospital, Droplets,
-  LocateFixed, Loader2, ShieldAlert, CheckCircle2,
+  LocateFixed, Loader2, ShieldAlert, CheckCircle2, Sparkles, Globe2,
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import HospitalPlacement from '@/components/HospitalPlacement';
 import { AREAS, type AreaFactors, type PlacementResult } from '@/data/hospitalPlacementData';
+import { HoloCube3D } from '@/components/effects';
 import { toast } from 'sonner';
 
 interface HistoryEntry {
