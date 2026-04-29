@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft, Building2, Info, AlertTriangle, ChevronDown, MapPin, Hospital, Droplets,
-  LocateFixed, Loader2, ShieldAlert, CheckCircle2, Sparkles, Globe2,
+  LocateFixed, Loader2, ShieldAlert, CheckCircle2, Sparkles, Globe2, Search,
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import HospitalPlacement from '@/components/HospitalPlacement';
@@ -33,7 +33,45 @@ const AREA_COORDS: Record<string, { lat: number; lng: number }> = {
   shyamoli: { lat: 23.7747, lng: 90.3636 },
   dhanmondi: { lat: 23.7461, lng: 90.3742 },
   uttara: { lat: 23.8759, lng: 90.3795 },
+  gazipur: { lat: 23.9999, lng: 90.4203 },
+  narayanganj: { lat: 23.6238, lng: 90.5000 },
+  savar: { lat: 23.8583, lng: 90.2667 },
+  chattogram: { lat: 22.3569, lng: 91.7832 },
+  sylhet: { lat: 24.8949, lng: 91.8687 },
+  rajshahi: { lat: 24.3745, lng: 88.6042 },
+  khulna: { lat: 22.8456, lng: 89.5403 },
+  barishal: { lat: 22.7010, lng: 90.3535 },
+  rangpur: { lat: 25.7439, lng: 89.2752 },
+  mymensingh: { lat: 24.7471, lng: 90.4203 },
 };
+
+const LOCATION_KEYWORDS: Record<string, string[]> = {
+  mirpur: ['mirpur', 'mirpur 10', 'mirpur-10', 'pallabi', 'kazipara', 'shewrapara'],
+  badda: ['badda', 'middle badda', 'uttar badda', 'bashundhara', 'vatara', 'rampura'],
+  demra: ['demra', 'jatrabari', 'shanir akhra', 'matuail', 'sarulia'],
+  shyamoli: ['shyamoli', 'mohammadpur', 'adabor', 'kallyanpur', 'gabtoli'],
+  dhanmondi: ['dhanmondi', 'kalabagan', 'zigatola', 'new market', 'lalmatia'],
+  uttara: ['uttara', 'airport', 'dakshinkhan', 'turag', 'diabari'],
+  gazipur: ['gazipur', 'tongi', 'joydebpur', 'kaliakair'],
+  narayanganj: ['narayanganj', 'siddhirganj', 'fatullah', 'sonargaon'],
+  savar: ['savar', 'ashulia', 'dhamrai', 'jahangirnagar'],
+  chattogram: ['chattogram', 'chittagong', 'ctg', 'agrabad', 'pahartali'],
+  sylhet: ['sylhet', 'sreemangal', 'moulvibazar', 'beanibazar'],
+  rajshahi: ['rajshahi', 'boalia', 'paba', 'natore'],
+  khulna: ['khulna', 'sonadanga', 'daulatpur', 'bagerhat'],
+  barishal: ['barishal', 'barisal', 'bakerganj', 'jhalokathi'],
+  rangpur: ['rangpur', 'dinajpur', 'saidpur', 'kurigram'],
+  mymensingh: ['mymensingh', 'jamalpur', 'netrokona', 'trishal'],
+};
+
+function matchManualArea(input: string) {
+  const q = input.trim().toLowerCase();
+  if (!q) return null;
+  const direct = AREAS.find((a) => q.includes(a.name.toLowerCase()));
+  if (direct) return direct;
+  const match = Object.entries(LOCATION_KEYWORDS).find(([, words]) => words.some((word) => q.includes(word)));
+  return match ? AREAS.find((a) => a.id === match[0]) ?? null : null;
+}
 
 function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const R = 6371;
