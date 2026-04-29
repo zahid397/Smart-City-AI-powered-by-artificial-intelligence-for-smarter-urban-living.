@@ -7,7 +7,6 @@ import {
 import DashboardLayout from '@/components/DashboardLayout';
 import HospitalPlacement from '@/components/HospitalPlacement';
 import {
-  AREA_COORDS,
   AREAS,
   matchCoordsToArea,
   type AreaFactors,
