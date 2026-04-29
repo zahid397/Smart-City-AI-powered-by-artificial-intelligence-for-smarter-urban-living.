@@ -619,9 +619,6 @@ function GpsSearchBar({
   );
 }
 
-function StatCardPlaceholder() { return null; }
-function _StatCardOriginal({ icon, label, value, valueClass }: { icon: React.ReactNode; label: string; value: string; valueClass?: string }) {
-
 function StatCard({ icon, label, value, valueClass }: { icon: React.ReactNode; label: string; value: string; valueClass?: string }) {
   return (
     <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-cyan-500/30 transition-colors">
