@@ -474,7 +474,7 @@ function StatCard({ icon, label, value, valueClass }: { icon: React.ReactNode; l
 }
 
 interface LocationCardProps {
-  state: 'idle' | 'requesting' | 'granted' | 'denied' | 'unsupported';
+  state: 'idle' | 'requesting' | 'granted' | 'manual' | 'denied' | 'unsupported';
   coords: { lat: number; lng: number } | null;
   manualLocation: string;
   onManualChange: (v: string) => void;
@@ -499,6 +499,14 @@ function LocationPermissionCard({
         ? `Detected ~${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)}${nearest ? ` · ${nearest.km.toFixed(1)} km from ${nearest.area.name}` : ''}.`
         : 'Location available.',
     },
+    manual: {
+      color: 'green',
+      icon: <CheckCircle2 className="h-5 w-5 text-green-400" />,
+      title: nearest ? `AI location set: ${nearest.area.name}` : 'Manual location applied',
+      desc: nearest
+        ? `GPS was blocked, so Smart Planning is using ${nearest.area.name} as the medical center planning profile.`
+        : 'GPS was blocked, but the manual fallback is active for AI recommendations.',
+    },
     denied: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Location permission denied', desc: 'No problem — use IP-based detection, type a location, or pick an area below. To re-enable: tap the lock icon in the address bar → Site settings → Location → Allow.' },
     unsupported: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Geolocation not supported', desc: 'Use IP-based detection or pick a Dhaka neighborhood manually below.' },
   } as const;
@@ -507,7 +515,7 @@ function LocationPermissionCard({
     v.color === 'green' ? 'border-green-500/30 bg-green-500/5'
     : v.color === 'amber' ? 'border-amber-500/30 bg-amber-500/5'
     : 'border-cyan-500/20 bg-cyan-500/5';
-  const showFallback = state === 'denied' || state === 'unsupported' || state === 'idle';
+  const showFallback = state === 'denied' || state === 'unsupported' || state === 'idle' || state === 'manual';
 
   return (
     <div className={`rounded-2xl border p-5 ${ring}`}>
@@ -528,7 +536,7 @@ function LocationPermissionCard({
               className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-60"
             >
               {state === 'requesting' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
-              {state === 'granted' ? 'Re-locate' : state === 'denied' ? 'Try again' : 'Use my location'}
+              {state === 'granted' || state === 'manual' ? 'Re-locate' : state === 'denied' ? 'Try again' : 'Use my location'}
             </button>
           )}
           <button
