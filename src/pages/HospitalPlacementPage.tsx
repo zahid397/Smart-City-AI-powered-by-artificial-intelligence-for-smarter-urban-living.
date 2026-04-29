@@ -149,6 +149,15 @@ export default function HospitalPlacementPage() {
           </div>
         </div>
 
+        {/* Location permission card */}
+        <LocationPermissionCard
+          state={locState}
+          coords={coords}
+          manualLocation={manualLocation}
+          onManualChange={setManualLocation}
+          onRequest={requestLocation}
+        />
+
         {/* Two column */}
         <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6">
           {/* Left */}
