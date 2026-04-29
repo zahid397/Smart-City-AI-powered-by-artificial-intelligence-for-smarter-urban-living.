@@ -24,6 +24,40 @@ const WEIGHTS = [
   { label: 'Air Pollution', weight: 8, positive: false },
 ];
 
+// Approx centroids for each preset area in Dhaka — used to suggest the nearest area
+// when the user's geolocation succeeds.
+const AREA_COORDS: Record<string, { lat: number; lng: number }> = {
+  mirpur: { lat: 23.8223, lng: 90.3654 },
+  badda: { lat: 23.7806, lng: 90.4253 },
+  demra: { lat: 23.7104, lng: 90.4674 },
+  shyamoli: { lat: 23.7747, lng: 90.3636 },
+  dhanmondi: { lat: 23.7461, lng: 90.3742 },
+  uttara: { lat: 23.8759, lng: 90.3795 },
+};
+
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const R = 6371;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const x =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+function nearestArea(point: { lat: number; lng: number }) {
+  let best = AREAS[0];
+  let bestKm = Infinity;
+  for (const a of AREAS) {
+    const c = AREA_COORDS[a.id];
+    if (!c) continue;
+    const km = haversineKm(point, c);
+    if (km < bestKm) { bestKm = km; best = a; }
+  }
+  return { area: best, km: bestKm };
+}
+
 export default function HospitalPlacementPage() {
   const [selectedId, setSelectedId] = useState<string>(AREAS[0].id);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
@@ -33,13 +67,14 @@ export default function HospitalPlacementPage() {
   const [locState, setLocState] = useState<LocState>('idle');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [manualLocation, setManualLocation] = useState('');
+  const [nearest, setNearest] = useState<{ area: AreaFactors; km: number } | null>(null);
+  const [ipLoading, setIpLoading] = useState(false);
 
   useEffect(() => {
     if (!('geolocation' in navigator)) {
       setLocState('unsupported');
       return;
     }
-    // Probe permission state if supported (non-blocking, no prompt)
     const anyNav = navigator as any;
     if (anyNav.permissions?.query) {
       anyNav.permissions
@@ -47,31 +82,75 @@ export default function HospitalPlacementPage() {
         .then((p: PermissionStatus) => {
           if (p.state === 'denied') setLocState('denied');
           else if (p.state === 'granted') setLocState('granted');
+          // Re-evaluate when the user changes the permission later
+          p.onchange = () => {
+            if (p.state === 'denied') setLocState('denied');
+            else if (p.state === 'granted') setLocState('granted');
+            else setLocState('idle');
+          };
         })
         .catch(() => {});
     }
   }, []);
+
+  const applyCoords = (lat: number, lng: number, source: 'gps' | 'ip') => {
+    setCoords({ lat, lng });
+    setLocState('granted');
+    const n = nearestArea({ lat, lng });
+    setNearest(n);
+    setSelectedId(n.area.id);
+    toast.success(
+      source === 'gps' ? 'Location detected' : 'Approximate location detected',
+      { description: `Nearest preset area: ${n.area.name} (~${n.km.toFixed(1)} km). Switched analysis to it.` },
+    );
+  };
 
   const requestLocation = () => {
     if (!('geolocation' in navigator)) {
       setLocState('unsupported');
       return;
     }
+    // If page is not on https/localhost, geolocation will silently fail in most browsers
+    if (typeof window !== 'undefined' && window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
+      toast.error('Location requires HTTPS', {
+        description: 'Open the published HTTPS URL or use the manual / IP fallback below.',
+      });
+    }
     setLocState('requesting');
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setLocState('granted');
-        toast.success('Location detected', { description: 'Used for context only — analysis still uses the selected area.' });
-      },
+      (pos) => applyCoords(pos.coords.latitude, pos.coords.longitude, 'gps'),
       (err) => {
-        setLocState('denied');
+        setLocState(err.code === err.PERMISSION_DENIED ? 'denied' : 'denied');
         toast.error("Couldn't get your location", {
-          description: err?.message || 'You can still use the tool by selecting an area or entering a location manually.',
+          description:
+            err.code === err.PERMISSION_DENIED
+              ? 'Permission was denied. Use "Detect by IP" or pick an area manually.'
+              : err?.message || 'Try again, use IP detection, or pick an area manually.',
         });
       },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300_000 },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60_000 },
     );
+  };
+
+  const detectByIP = async () => {
+    setIpLoading(true);
+    try {
+      // Free, no key, CORS-enabled
+      const res = await fetch('https://ipapi.co/json/');
+      if (!res.ok) throw new Error('IP lookup failed');
+      const data = await res.json();
+      const lat = Number(data.latitude);
+      const lng = Number(data.longitude);
+      if (!isFinite(lat) || !isFinite(lng)) throw new Error('Invalid IP location');
+      if (data.city) setManualLocation(`${data.city}${data.region ? ', ' + data.region : ''}`);
+      applyCoords(lat, lng, 'ip');
+    } catch (e: any) {
+      toast.error('IP-based location failed', {
+        description: 'Pick a Dhaka area manually below to continue.',
+      });
+    } finally {
+      setIpLoading(false);
+    }
   };
 
   const selectedArea = AREAS.find((a) => a.id === selectedId) ?? AREAS[0];
