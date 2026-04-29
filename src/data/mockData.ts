@@ -42,15 +42,60 @@ export interface Hospital {
   emergency: boolean;
   beds: number;
   rating: number;
+  /** District / city the hospital is located in */
+  district: string;
+  /** Latitude (WGS84) — used for map and Directions */
+  lat: number;
+  /** Longitude (WGS84) */
+  lng: number;
+  /** Human-readable address */
+  address: string;
 }
 
 export const hospitals: Hospital[] = [
-  { id: "h1", name: "Dhaka Medical College Hospital", type: "Government", distance: "1.2 km", phone: "+880255165088", emergency: true, beds: 24, rating: 4.3 },
-  { id: "h2", name: "Square Hospitals Ltd.", type: "Private", distance: "2.8 km", phone: "+88029658800", emergency: true, beds: 18, rating: 4.7 },
-  { id: "h3", name: "United Hospital Ltd.", type: "Private", distance: "4.1 km", phone: "+88028836000", emergency: true, beds: 32, rating: 4.6 },
-  { id: "h4", name: "Sir Salimullah Medical College", type: "Government", distance: "3.5 km", phone: "+88027319002", emergency: true, beds: 12, rating: 4.1 },
-  { id: "h5", name: "Popular Diagnostic Centre", type: "Clinic", distance: "0.9 km", phone: "+88029669301", emergency: false, beds: 6, rating: 4.4 },
-  { id: "h6", name: "Apollo Hospitals Dhaka", type: "Private", distance: "6.3 km", phone: "+88028401661", emergency: true, beds: 28, rating: 4.8 },
+  // ─── Dhaka ───
+  { id: "h1", name: "Dhaka Medical College Hospital", type: "Government", distance: "1.2 km", phone: "+880255165088", emergency: true, beds: 24, rating: 4.3,
+    district: "Dhaka", lat: 23.7257, lng: 90.3975, address: "Bakshi Bazar, Dhaka 1000" },
+  { id: "h2", name: "Square Hospitals Ltd.", type: "Private", distance: "2.8 km", phone: "+88029658800", emergency: true, beds: 18, rating: 4.7,
+    district: "Dhaka", lat: 23.7521, lng: 90.3782, address: "18/F West Panthapath, Dhaka 1205" },
+  { id: "h3", name: "United Hospital Ltd.", type: "Private", distance: "4.1 km", phone: "+88028836000", emergency: true, beds: 32, rating: 4.6,
+    district: "Dhaka", lat: 23.8041, lng: 90.4152, address: "Plot 15, Road 71, Gulshan, Dhaka 1212" },
+  { id: "h4", name: "Sir Salimullah Medical College", type: "Government", distance: "3.5 km", phone: "+88027319002", emergency: true, beds: 12, rating: 4.1,
+    district: "Dhaka", lat: 23.7104, lng: 90.4074, address: "Mitford Rd, Dhaka 1100" },
+  { id: "h5", name: "Popular Diagnostic Centre", type: "Clinic", distance: "0.9 km", phone: "+88029669301", emergency: false, beds: 6, rating: 4.4,
+    district: "Dhaka", lat: 23.7461, lng: 90.3742, address: "House 16, Road 2, Dhanmondi, Dhaka 1205" },
+  { id: "h6", name: "Apollo Hospitals Dhaka (Evercare)", type: "Private", distance: "6.3 km", phone: "+88028401661", emergency: true, beds: 28, rating: 4.8,
+    district: "Dhaka", lat: 23.8129, lng: 90.4267, address: "Plot 81, Block E, Bashundhara R/A, Dhaka 1229" },
+  { id: "h7", name: "BIRDEM General Hospital", type: "Private", distance: "2.1 km", phone: "+88029661551", emergency: true, beds: 20, rating: 4.5,
+    district: "Dhaka", lat: 23.7384, lng: 90.3915, address: "122 Kazi Nazrul Islam Ave, Shahbagh, Dhaka 1000" },
+  { id: "h8", name: "Holy Family Red Crescent Hospital", type: "Private", distance: "3.0 km", phone: "+88029351722", emergency: true, beds: 15, rating: 4.2,
+    district: "Dhaka", lat: 23.7458, lng: 90.4045, address: "1 Eskaton Garden Rd, Dhaka 1217" },
+
+  // ─── Chattogram ───
+  { id: "h9", name: "Chittagong Medical College Hospital", type: "Government", distance: "—", phone: "+880312502057", emergency: true, beds: 30, rating: 4.2,
+    district: "Chattogram", lat: 22.3596, lng: 91.8316, address: "K B Fazlul Kader Rd, Chattogram 4203" },
+  { id: "h10", name: "Chevron Clinical Laboratory", type: "Clinic", distance: "—", phone: "+880312856613", emergency: false, beds: 8, rating: 4.3,
+    district: "Chattogram", lat: 22.3569, lng: 91.8137, address: "GEC Circle, Chattogram" },
+  { id: "h11", name: "Imperial Hospital Ltd.", type: "Private", distance: "—", phone: "+880961126000", emergency: true, beds: 22, rating: 4.6,
+    district: "Chattogram", lat: 22.3766, lng: 91.8135, address: "Zakir Hossain Rd, Pahartali, Chattogram" },
+
+  // ─── Sylhet ───
+  { id: "h12", name: "Sylhet MAG Osmani Medical College Hospital", type: "Government", distance: "—", phone: "+880821713667", emergency: true, beds: 18, rating: 4.0,
+    district: "Sylhet", lat: 24.9042, lng: 91.8328, address: "Medical Rd, Sylhet 3100" },
+  { id: "h13", name: "Mount Adora Hospital", type: "Private", distance: "—", phone: "+880821719090", emergency: true, beds: 14, rating: 4.4,
+    district: "Sylhet", lat: 24.8949, lng: 91.8687, address: "Akhalia, Sylhet 3100" },
+
+  // ─── Rajshahi ───
+  { id: "h14", name: "Rajshahi Medical College Hospital", type: "Government", distance: "—", phone: "+880721772150", emergency: true, beds: 20, rating: 4.1,
+    district: "Rajshahi", lat: 24.3686, lng: 88.6024, address: "Laxmipur, Rajshahi 6000" },
+  { id: "h15", name: "Islami Bank Medical College Hospital", type: "Private", distance: "—", phone: "+880721750038", emergency: true, beds: 12, rating: 4.2,
+    district: "Rajshahi", lat: 24.3744, lng: 88.6042, address: "Naodapara, Rajshahi" },
+
+  // ─── Khulna ───
+  { id: "h16", name: "Khulna Medical College Hospital", type: "Government", distance: "—", phone: "+880417212146", emergency: true, beds: 16, rating: 4.0,
+    district: "Khulna", lat: 22.8081, lng: 89.5403, address: "Boyra Main Rd, Khulna 9000" },
+  { id: "h17", name: "Gazi Medical College Hospital", type: "Private", distance: "—", phone: "+880417253000", emergency: true, beds: 18, rating: 4.3,
+    district: "Khulna", lat: 22.8193, lng: 89.5547, address: "Khulna 9100" },
 ];
 
 export interface Alert {
