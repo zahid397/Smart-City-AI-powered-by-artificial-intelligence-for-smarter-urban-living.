@@ -53,7 +53,7 @@ export default function Reports() {
     setLoading(true);
     const { data, error } = await supabase
       .from("city_reports")
-      .select("id, user_id, title, category, location, priority, description, status, created_at, ai_response")
+      .select("id, user_id, title, category, location, priority, description, status, created_at, ai_response, photo_url")
       .order("created_at", { ascending: false });
     if (error) {
       toast.error("Failed to load reports");
