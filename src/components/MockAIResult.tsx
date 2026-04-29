@@ -112,44 +112,47 @@ export default function MockAIResult({ loading, result, severity, actions, domai
   const s = severity ? severityStyles[severity] : null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className="neon-card neon-card-hover p-6 relative overflow-hidden"
-    >
-      <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-purple-500/5 pointer-events-none" />
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
-      <div className="relative">
-        <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-500 to-purple-500 flex items-center justify-center glow-cyan">
-              <Sparkles className="h-5 w-5 text-white" />
+    <EnergyPulseRing trigger={!!result} color="#06B6D4">
+      <motion.div
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+        className="neon-card neon-card-hover glass-reflect p-6 relative overflow-hidden rounded-2xl border border-white/[0.08]"
+      >
+        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-purple-500/5 pointer-events-none" />
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
+        <div className="relative">
+          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-500 to-purple-500 flex items-center justify-center glow-cyan">
+                <Sparkles className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <p className="font-semibold gradient-heading">SmartLife AI Analysis</p>
+                <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500 flex items-center gap-1.5">
+                  <ShieldCheck className="h-3 w-3" /> verified · gemini powered
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="font-semibold gradient-heading">SmartLife AI Analysis</p>
-              <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500 flex items-center gap-1.5">
-                <ShieldCheck className="h-3 w-3" /> verified · gemini powered
-              </p>
-            </div>
+            {s && (
+              <Badge
+                className={cn(
+                  "border-0 font-bold tracking-[0.2em] text-[10px] px-3 py-1 ring-1",
+                  s.bg,
+                  s.text,
+                  s.ring,
+                )}
+              >
+                ● {s.label}
+              </Badge>
+            )}
           </div>
-          {s && (
-            <Badge
-              className={cn(
-                "border-0 font-bold tracking-[0.2em] text-[10px] px-3 py-1 ring-1",
-                s.bg,
-                s.text,
-                s.ring
-              )}
-            >
-              ● {s.label}
-            </Badge>
-          )}
-        </div>
 
-        <div className="rounded-xl bg-black/30 border border-white/[0.06] p-4 mb-4">
-          <p className="text-sm leading-relaxed text-slate-200">{result}</p>
-        </div>
+          <div className="rounded-xl bg-black/30 border border-white/[0.06] p-4 mb-4">
+            <p className="text-sm leading-relaxed text-slate-200">
+              <TypewriterText text={result} speed={14} showCursor={false} />
+            </p>
+          </div>
 
         {actions && actions.length > 0 && (
           <div>
