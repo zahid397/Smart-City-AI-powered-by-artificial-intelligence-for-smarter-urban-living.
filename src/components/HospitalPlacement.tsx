@@ -55,11 +55,19 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
 
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const hasSelectedArea = customMode || Boolean(selectedAreaId ?? internalId);
+
+  useEffect(() => {
+    if (!customMode && result) {
+      const r = analyzePlacement(area);
+      setResult(r);
+      onResult?.(area, r);
+    }
+  }, [activeId]);
 
   const handleAreaChange = (id: string) => {
     if (onAreaChange) onAreaChange(id);
     else setInternalId(id);
-    setResult(null);
   };
 
   const updateCustom = (k: keyof AreaFactors, v: number) => {
