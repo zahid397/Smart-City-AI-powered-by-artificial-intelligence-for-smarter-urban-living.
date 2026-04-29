@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft, Building2, Info, AlertTriangle, ChevronDown, MapPin, Hospital, Droplets,
-  LocateFixed, Loader2, ShieldAlert, CheckCircle2, Sparkles, Globe2,
+  LocateFixed, Loader2, ShieldAlert, CheckCircle2, Sparkles, Globe2, Search,
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import HospitalPlacement from '@/components/HospitalPlacement';
@@ -33,7 +33,45 @@ const AREA_COORDS: Record<string, { lat: number; lng: number }> = {
   shyamoli: { lat: 23.7747, lng: 90.3636 },
   dhanmondi: { lat: 23.7461, lng: 90.3742 },
   uttara: { lat: 23.8759, lng: 90.3795 },
+  gazipur: { lat: 23.9999, lng: 90.4203 },
+  narayanganj: { lat: 23.6238, lng: 90.5000 },
+  savar: { lat: 23.8583, lng: 90.2667 },
+  chattogram: { lat: 22.3569, lng: 91.7832 },
+  sylhet: { lat: 24.8949, lng: 91.8687 },
+  rajshahi: { lat: 24.3745, lng: 88.6042 },
+  khulna: { lat: 22.8456, lng: 89.5403 },
+  barishal: { lat: 22.7010, lng: 90.3535 },
+  rangpur: { lat: 25.7439, lng: 89.2752 },
+  mymensingh: { lat: 24.7471, lng: 90.4203 },
 };
+
+const LOCATION_KEYWORDS: Record<string, string[]> = {
+  mirpur: ['mirpur', 'mirpur 10', 'mirpur-10', 'pallabi', 'kazipara', 'shewrapara'],
+  badda: ['badda', 'middle badda', 'uttar badda', 'bashundhara', 'vatara', 'rampura'],
+  demra: ['demra', 'jatrabari', 'shanir akhra', 'matuail', 'sarulia'],
+  shyamoli: ['shyamoli', 'mohammadpur', 'adabor', 'kallyanpur', 'gabtoli'],
+  dhanmondi: ['dhanmondi', 'kalabagan', 'zigatola', 'new market', 'lalmatia'],
+  uttara: ['uttara', 'airport', 'dakshinkhan', 'turag', 'diabari'],
+  gazipur: ['gazipur', 'tongi', 'joydebpur', 'kaliakair'],
+  narayanganj: ['narayanganj', 'siddhirganj', 'fatullah', 'sonargaon'],
+  savar: ['savar', 'ashulia', 'dhamrai', 'jahangirnagar'],
+  chattogram: ['chattogram', 'chittagong', 'ctg', 'agrabad', 'pahartali'],
+  sylhet: ['sylhet', 'sreemangal', 'moulvibazar', 'beanibazar'],
+  rajshahi: ['rajshahi', 'boalia', 'paba', 'natore'],
+  khulna: ['khulna', 'sonadanga', 'daulatpur', 'bagerhat'],
+  barishal: ['barishal', 'barisal', 'bakerganj', 'jhalokathi'],
+  rangpur: ['rangpur', 'dinajpur', 'saidpur', 'kurigram'],
+  mymensingh: ['mymensingh', 'jamalpur', 'netrokona', 'trishal'],
+};
+
+function matchManualArea(input: string) {
+  const q = input.trim().toLowerCase();
+  if (!q) return null;
+  const direct = AREAS.find((a) => q.includes(a.name.toLowerCase()));
+  if (direct) return direct;
+  const match = Object.entries(LOCATION_KEYWORDS).find(([, words]) => words.some((word) => q.includes(word)));
+  return match ? AREAS.find((a) => a.id === match[0]) ?? null : null;
+}
 
 function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const R = 6371;
@@ -63,7 +101,7 @@ export default function HospitalPlacementPage() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [methodOpen, setMethodOpen] = useState(false);
 
-  type LocState = 'idle' | 'requesting' | 'granted' | 'denied' | 'unsupported';
+  type LocState = 'idle' | 'requesting' | 'granted' | 'manual' | 'denied' | 'unsupported';
   const [locState, setLocState] = useState<LocState>('idle');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [manualLocation, setManualLocation] = useState('');
@@ -103,6 +141,23 @@ export default function HospitalPlacementPage() {
       source === 'gps' ? 'Location detected' : 'Approximate location detected',
       { description: `Nearest preset area: ${n.area.name} (~${n.km.toFixed(1)} km). Switched analysis to it.` },
     );
+  };
+
+  const applyManualLocation = (value = manualLocation) => {
+    const matched = matchManualArea(value);
+    if (!matched) {
+      toast.error('Location not matched', {
+        description: 'Try a known area or district like Mirpur, Gazipur, Narayanganj, Chattogram, Sylhet, Rajshahi, Khulna, Barishal, Rangpur, or Mymensingh.',
+      });
+      return;
+    }
+    setSelectedId(matched.id);
+    if (AREA_COORDS[matched.id]) setCoords(AREA_COORDS[matched.id]);
+    setNearest({ area: matched, km: 0 });
+    setLocState('manual');
+    toast.success('Manual location applied', {
+      description: `Smart planning switched to ${matched.name} for AI recommendation help.`,
+    });
   };
 
   const requestLocation = () => {
@@ -271,6 +326,7 @@ export default function HospitalPlacementPage() {
           onManualChange={setManualLocation}
           onRequest={requestLocation}
           onDetectByIP={detectByIP}
+          onApplyManual={applyManualLocation}
           ipLoading={ipLoading}
           nearest={nearest}
         />
@@ -418,18 +474,19 @@ function StatCard({ icon, label, value, valueClass }: { icon: React.ReactNode; l
 }
 
 interface LocationCardProps {
-  state: 'idle' | 'requesting' | 'granted' | 'denied' | 'unsupported';
+  state: 'idle' | 'requesting' | 'granted' | 'manual' | 'denied' | 'unsupported';
   coords: { lat: number; lng: number } | null;
   manualLocation: string;
   onManualChange: (v: string) => void;
   onRequest: () => void;
   onDetectByIP: () => void;
+  onApplyManual: (value?: string) => void;
   ipLoading: boolean;
   nearest: { area: AreaFactors; km: number } | null;
 }
 
 function LocationPermissionCard({
-  state, coords, manualLocation, onManualChange, onRequest, onDetectByIP, ipLoading, nearest,
+  state, coords, manualLocation, onManualChange, onRequest, onDetectByIP, onApplyManual, ipLoading, nearest,
 }: LocationCardProps) {
   const variants = {
     idle: { color: 'cyan', icon: <LocateFixed className="h-5 w-5 text-cyan-400" />, title: 'Find nearest medical area for you', desc: 'Allow location to auto-suggest the closest Dhaka neighborhood for hospital placement analysis.' },
@@ -442,6 +499,14 @@ function LocationPermissionCard({
         ? `Detected ~${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)}${nearest ? ` · ${nearest.km.toFixed(1)} km from ${nearest.area.name}` : ''}.`
         : 'Location available.',
     },
+    manual: {
+      color: 'green',
+      icon: <CheckCircle2 className="h-5 w-5 text-green-400" />,
+      title: nearest ? `AI location set: ${nearest.area.name}` : 'Manual location applied',
+      desc: nearest
+        ? `GPS was blocked, so Smart Planning is using ${nearest.area.name} as the medical center planning profile.`
+        : 'GPS was blocked, but the manual fallback is active for AI recommendations.',
+    },
     denied: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Location permission denied', desc: 'No problem — use IP-based detection, type a location, or pick an area below. To re-enable: tap the lock icon in the address bar → Site settings → Location → Allow.' },
     unsupported: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Geolocation not supported', desc: 'Use IP-based detection or pick a Dhaka neighborhood manually below.' },
   } as const;
@@ -450,7 +515,7 @@ function LocationPermissionCard({
     v.color === 'green' ? 'border-green-500/30 bg-green-500/5'
     : v.color === 'amber' ? 'border-amber-500/30 bg-amber-500/5'
     : 'border-cyan-500/20 bg-cyan-500/5';
-  const showFallback = state === 'denied' || state === 'unsupported' || state === 'idle';
+  const showFallback = state === 'denied' || state === 'unsupported' || state === 'idle' || state === 'manual';
 
   return (
     <div className={`rounded-2xl border p-5 ${ring}`}>
@@ -471,7 +536,7 @@ function LocationPermissionCard({
               className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-60"
             >
               {state === 'requesting' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
-              {state === 'granted' ? 'Re-locate' : state === 'denied' ? 'Try again' : 'Use my location'}
+              {state === 'granted' || state === 'manual' ? 'Re-locate' : state === 'denied' ? 'Try again' : 'Use my location'}
             </button>
           )}
           <button
@@ -507,11 +572,38 @@ function LocationPermissionCard({
             type="text"
             value={manualLocation}
             onChange={(e) => onManualChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') onApplyManual();
+            }}
             placeholder="e.g. Mirpur 10, Dhaka"
             className="w-full rounded-xl bg-white/5 border border-white/10 focus:border-cyan-500/50 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none"
           />
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => onApplyManual()}
+              disabled={!manualLocation.trim()}
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-50"
+            >
+              <Search className="h-3.5 w-3.5" />
+              Help AI with this location
+            </button>
+            {AREAS.slice(0, 6).map((area) => (
+              <button
+                key={area.id}
+                type="button"
+                onClick={() => {
+                  onManualChange(area.name);
+                  onApplyManual(area.name);
+                }}
+                className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/70 hover:border-cyan-500/30 hover:text-cyan-200"
+              >
+                {area.name}
+              </button>
+            ))}
+          </div>
           <p className="text-[10px] text-white/40 mt-1.5">
-            This is only used as a label. Pick a preset area or use Custom Inputs below to drive the analysis.
+            GPS blocked? Type any supported Bangladesh area/district and the AI will switch to the closest planning profile.
           </p>
         </div>
       )}
