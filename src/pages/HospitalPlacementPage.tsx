@@ -571,7 +571,7 @@ function LocationPermissionCard({
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={onApplyManual}
+              onClick={() => onApplyManual()}
               disabled={!manualLocation.trim()}
               className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-50"
             >
