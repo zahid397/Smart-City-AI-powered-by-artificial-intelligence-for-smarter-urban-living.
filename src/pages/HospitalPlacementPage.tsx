@@ -143,6 +143,21 @@ export default function HospitalPlacementPage() {
     );
   };
 
+  const applyManualLocation = () => {
+    const matched = matchManualArea(manualLocation);
+    if (!matched) {
+      toast.error('Location not matched', {
+        description: 'Try a known area or district like Mirpur, Gazipur, Narayanganj, Chattogram, Sylhet, Rajshahi, Khulna, Barishal, Rangpur, or Mymensingh.',
+      });
+      return;
+    }
+    setSelectedId(matched.id);
+    setNearest({ area: matched, km: 0 });
+    toast.success('Manual location applied', {
+      description: `Smart planning switched to ${matched.name} for AI recommendation help.`,
+    });
+  };
+
   const requestLocation = () => {
     if (!('geolocation' in navigator)) {
       setLocState('unsupported');
@@ -309,6 +324,7 @@ export default function HospitalPlacementPage() {
           onManualChange={setManualLocation}
           onRequest={requestLocation}
           onDetectByIP={detectByIP}
+          onApplyManual={applyManualLocation}
           ipLoading={ipLoading}
           nearest={nearest}
         />
