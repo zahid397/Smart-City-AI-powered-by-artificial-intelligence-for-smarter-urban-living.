@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { MapPin, Send, Image as ImageIcon, Loader2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { MapPin, Send, Image as ImageIcon, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +34,32 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [aiResponse, setAiResponse] = useState<string | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image too large", { description: "Max 5 MB." });
+      return;
+    }
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+  };
+
+  const clearPhoto = () => {
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
+    setPhotoFile(null);
+    setPhotoPreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   const requireAuth = (action: string): boolean => {
     if (authLoading) {
@@ -70,11 +96,26 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
     setLoading(true);
     setAiResponse(null);
     try {
-      // 1. Get AI triage
+      // 1. Upload photo (if attached)
+      let photo_url: string | null = null;
+      if (photoFile) {
+        setUploadingPhoto(true);
+        const ext = photoFile.name.split(".").pop()?.toLowerCase() || "jpg";
+        const path = `${user!.id}/${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("report-photos")
+          .upload(path, photoFile, { contentType: photoFile.type, upsert: false });
+        setUploadingPhoto(false);
+        if (upErr) throw new Error(`Photo upload failed: ${upErr.message}`);
+        const { data: pub } = supabase.storage.from("report-photos").getPublicUrl(path);
+        photo_url = pub.publicUrl;
+      }
+
+      // 2. Get AI triage
       const aiText = `Title: ${title}\nCategory: ${category}\nLocation: ${location}\nPriority: ${priority}\nDescription: ${description}`;
       const ai = await analyzeWithAI("city", aiText);
 
-      // 2. Insert into DB (RLS also enforces user_id = auth.uid())
+      // 3. Insert into DB (RLS also enforces user_id = auth.uid())
       const { error } = await supabase.from("city_reports").insert({
         user_id: user!.id,
         title,
@@ -84,6 +125,7 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
         description,
         status: "Under Review",
         ai_response: ai.message,
+        photo_url,
       });
       if (error) throw error;
 
@@ -97,6 +139,7 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
       setTitle("");
       setLocation("");
       setDescription("");
+      clearPhoto();
       onSubmitted();
     } catch (e: any) {
       toast.error(e?.message || "Failed to submit report");
@@ -216,9 +259,39 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed border-white/10 text-muted-foreground hover:border-primary/30 hover:text-primary transition-colors cursor-pointer">
-        <ImageIcon className="h-4 w-4" />
-        <span className="text-sm">Attach Photo (optional)</span>
+      <div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handlePhotoSelect}
+          className="hidden"
+        />
+        {photoPreview ? (
+          <div className="relative rounded-xl overflow-hidden border border-white/10 bg-background/40">
+            <img src={photoPreview} alt="Selected report photo preview" className="w-full max-h-56 object-cover" />
+            <button
+              type="button"
+              onClick={clearPhoto}
+              className="absolute top-2 right-2 h-8 w-8 rounded-full bg-background/80 backdrop-blur border border-white/20 flex items-center justify-center text-white hover:bg-destructive/80 transition-colors"
+              aria-label="Remove photo"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <div className="absolute bottom-2 left-2 text-xs px-2 py-1 rounded-md bg-background/80 backdrop-blur border border-white/10 text-white truncate max-w-[70%]">
+              {photoFile?.name}
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="w-full flex items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed border-white/10 text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-colors"
+          >
+            <ImageIcon className="h-4 w-4" />
+            <span className="text-sm">Attach Photo (optional)</span>
+          </button>
+        )}
       </div>
 
       <Button
@@ -228,7 +301,7 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
       >
         {loading ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" /> AI is analyzing...
+            <Loader2 className="h-4 w-4 animate-spin" /> {uploadingPhoto ? "Uploading photo…" : "AI is analyzing..."}
           </>
         ) : (
           <>
