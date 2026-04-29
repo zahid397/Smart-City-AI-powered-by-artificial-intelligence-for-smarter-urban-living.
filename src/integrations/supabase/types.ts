@@ -22,6 +22,7 @@ export type Database = {
           description: string
           id: string
           location: string
+          photo_url: string | null
           priority: string
           status: string
           title: string
@@ -35,6 +36,7 @@ export type Database = {
           description: string
           id?: string
           location: string
+          photo_url?: string | null
           priority?: string
           status?: string
           title: string
@@ -48,6 +50,7 @@ export type Database = {
           description?: string
           id?: string
           location?: string
+          photo_url?: string | null
           priority?: string
           status?: string
           title?: string
