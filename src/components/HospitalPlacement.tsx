@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import {
   Building2, ChevronDown, AlertTriangle, CheckCircle, Info, BarChart3, Loader2,
-  Users, Navigation, Droplets, Wind,
+  Users, Navigation, Droplets, Wind, Copy, Save, Sliders,
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { AREAS, analyzePlacement, type AreaFactors, type PlacementResult } from '@/data/hospitalPlacementData';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
+import { notificationsStore } from '@/utils/notificationsStore';
 
 interface Props {
   onResult?: (area: AreaFactors, result: PlacementResult) => void;
@@ -40,13 +45,25 @@ const FactorTooltip = ({ active, payload }: any) => {
 export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChange }: Props) {
   const [internalId, setInternalId] = useState<string>(AREAS[0].id);
   const activeId = selectedAreaId ?? internalId;
-  const area = AREAS.find((a) => a.id === activeId) ?? AREAS[0];
+  const presetArea = AREAS.find((a) => a.id === activeId) ?? AREAS[0];
+  const [customMode, setCustomMode] = useState(false);
+  const [customArea, setCustomArea] = useState<AreaFactors>(() => ({ ...presetArea, id: 'custom', name: 'Custom Area', description: 'User-defined inputs for ad-hoc placement analysis.' }));
+  const area = customMode ? customArea : presetArea;
   const [result, setResult] = useState<PlacementResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
 
   const handleAreaChange = (id: string) => {
     if (onAreaChange) onAreaChange(id);
     else setInternalId(id);
+    setResult(null);
+  };
+
+  const updateCustom = (k: keyof AreaFactors, v: number) => {
+    setCustomArea((c) => ({ ...c, [k]: v }));
     setResult(null);
   };
 
@@ -58,7 +75,81 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
       setResult(r);
       setLoading(false);
       onResult?.(area, r);
-    }, 1500);
+    }, 1200);
+  };
+
+  const buildReportText = (r: PlacementResult) => {
+    const lines = [
+      `Smart Hospital Placement Recommendation`,
+      `Area: ${area.name}`,
+      `Score: ${r.score}/100 — ${r.recommendation}`,
+      ``,
+      `Inputs:`,
+      `• Population density: ${area.populationDensity}/100`,
+      `• Road accessibility: ${area.roadAccessibility}/100`,
+      `• Flood risk: ${area.floodRisk}/100`,
+      `• Air pollution: ${area.airPollution}/100`,
+      `• Existing hospital coverage: ${area.existingHospitalCoverage}%`,
+      `• Water quality: ${area.waterQuality}/100`,
+      ``,
+      `Summary: ${r.explanation}`,
+      ``,
+      `Supporting factors:`,
+      ...r.reasons.map((x) => `  - ${x}`),
+      ``,
+      `Risks:`,
+      ...r.risks.map((x) => `  - ${x}`),
+    ];
+    return lines.join('\n');
+  };
+
+  const handleCopy = async () => {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(buildReportText(result));
+      toast.success('Recommendation copied to clipboard');
+    } catch {
+      toast.error('Could not access clipboard');
+    }
+  };
+
+  const handleSave = async () => {
+    if (!result) return;
+    if (authLoading) {
+      toast.message('Checking your session…');
+      return;
+    }
+    if (!user) {
+      toast.error('Sign in required to save report', {
+        description: 'Reports are tied to your account.',
+        action: { label: 'Sign in', onClick: () => navigate('/auth') },
+      });
+      return;
+    }
+    setSaving(true);
+    try {
+      const { error } = await supabase.from('city_reports').insert({
+        user_id: user.id,
+        title: `Hospital placement: ${area.name}`,
+        category: 'Smart Planning',
+        location: area.name,
+        priority: result.score >= 75 ? 'High' : result.score >= 55 ? 'Medium' : 'Low',
+        description: buildReportText(result),
+        status: 'Under Review',
+        ai_response: `${result.recommendation} (score ${result.score}/100). ${result.explanation}`,
+      });
+      if (error) throw error;
+      toast.success('Saved to your reports');
+      notificationsStore.add(user.id, {
+        type: 'city',
+        title: `Placement saved: ${area.name}`,
+        message: `${result.recommendation} — score ${result.score}/100`,
+      });
+    } catch (e: any) {
+      toast.error(e?.message || 'Failed to save report');
+    } finally {
+      setSaving(false);
+    }
   };
 
   // Score ring math
@@ -77,28 +168,76 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
 
   return (
     <div className="space-y-5">
-      {/* Section A — Selector */}
-      <div>
-        <label className="text-xs uppercase tracking-[0.2em] text-white/60 font-semibold mb-2 block">
-          Select Area for Analysis
-        </label>
-        <div className="relative">
-          <select
-            value={activeId}
-            onChange={(e) => handleAreaChange(e.target.value)}
-            className="w-full appearance-none bg-white/5 backdrop-blur border border-white/10 rounded-xl px-4 py-3 pr-10 text-white text-sm font-medium focus:outline-none focus:border-cyan-500/50 transition-colors"
-          >
-            {AREAS.map((a) => (
-              <option key={a.id} value={a.id} className="bg-[#020817] text-white">
-                {a.name} — {a.population} residents
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
-        </div>
-        <p className="text-xs text-white/40 mt-2">{area.description}</p>
-        <p className="text-[11px] text-cyan-400/70 mt-1">Select a Dhaka neighborhood to begin AI-assisted analysis</p>
+      {/* Mode toggle */}
+      <div className="inline-flex p-1 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold">
+        <button
+          type="button"
+          onClick={() => { setCustomMode(false); setResult(null); }}
+          className={`px-3 py-1.5 rounded-lg transition-colors ${!customMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-white/60 hover:text-white'}`}
+        >
+          Preset Areas
+        </button>
+        <button
+          type="button"
+          onClick={() => { setCustomMode(true); setResult(null); setCustomArea({ ...presetArea, id: 'custom', name: 'Custom Area', description: 'User-defined inputs for ad-hoc placement analysis.' }); }}
+          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${customMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-white/60 hover:text-white'}`}
+        >
+          <Sliders className="h-3 w-3" /> Custom Inputs
+        </button>
       </div>
+
+      {/* Section A — Selector or custom inputs */}
+      {!customMode ? (
+        <div>
+          <label className="text-xs uppercase tracking-[0.2em] text-white/60 font-semibold mb-2 block">
+            Select Area for Analysis
+          </label>
+          <div className="relative">
+            <select
+              value={activeId}
+              onChange={(e) => handleAreaChange(e.target.value)}
+              className="w-full appearance-none bg-white/5 backdrop-blur border border-white/10 rounded-xl px-4 py-3 pr-10 text-white text-sm font-medium focus:outline-none focus:border-cyan-500/50 transition-colors"
+            >
+              {AREAS.map((a) => (
+                <option key={a.id} value={a.id} className="bg-[#020817] text-white">
+                  {a.name} — {a.population} residents
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
+          </div>
+          <p className="text-xs text-white/40 mt-2">{area.description}</p>
+          <p className="text-[11px] text-cyan-400/70 mt-1">Select a Dhaka neighborhood to begin AI-assisted analysis</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-[11px] text-cyan-400/70">Adjust the inputs below to model a hypothetical area.</p>
+          {[
+            { key: 'populationDensity' as const, label: 'Population Density', hint: '0 = sparse · 100 = very dense' },
+            { key: 'roadAccessibility' as const, label: 'Road Accessibility', hint: '0 = poor · 100 = excellent' },
+            { key: 'floodRisk' as const, label: 'Flood Risk', hint: '0 = none · 100 = severe' },
+            { key: 'airPollution' as const, label: 'Air Pollution', hint: '0 = clean · 100 = hazardous' },
+            { key: 'existingHospitalCoverage' as const, label: 'Existing Hospital Coverage (%)', hint: '0% = none · 100% = saturated' },
+            { key: 'waterQuality' as const, label: 'Water Quality', hint: '0 = poor · 100 = excellent' },
+          ].map((s) => (
+            <div key={s.key}>
+              <div className="flex items-center justify-between text-xs mb-1">
+                <label className="text-white/70 font-medium">{s.label}</label>
+                <span className="text-cyan-300 font-bold tabular-nums">{customArea[s.key] as number}</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={customArea[s.key] as number}
+                onChange={(e) => updateCustom(s.key, Number(e.target.value))}
+                className="w-full accent-cyan-400"
+              />
+              <p className="text-[10px] text-white/40">{s.hint}</p>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Section B — Factor cards */}
       <div className="grid grid-cols-2 gap-3">
@@ -177,7 +316,33 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
             </div>
           </div>
 
-          {/* D2 — Bar chart */}
+          {/* D1b — Actions */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-cyan-500/30 text-white text-xs font-semibold transition-colors"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Copy to clipboard
+            </button>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-white text-xs font-bold transition-colors disabled:opacity-60"
+              title={!user && !authLoading ? 'Sign in required' : 'Save to your reports'}
+            >
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+              {saving ? 'Saving…' : 'Save report'}
+            </button>
+          </div>
+          {!authLoading && !user && (
+            <p className="text-[11px] text-amber-300/80 -mt-2">
+              Sign in to save this recommendation to your reports.
+            </p>
+          )}
+
           <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
             <h4 className="text-sm font-semibold text-white mb-3">Factor Analysis Breakdown</h4>
             <ResponsiveContainer width="100%" height={220}>

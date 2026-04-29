@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft, Building2, Info, AlertTriangle, ChevronDown, MapPin, Hospital, Droplets,
+  LocateFixed, Loader2, ShieldAlert, CheckCircle2,
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import HospitalPlacement from '@/components/HospitalPlacement';
 import { AREAS, type AreaFactors, type PlacementResult } from '@/data/hospitalPlacementData';
+import { toast } from 'sonner';
 
 interface HistoryEntry {
   area: AreaFactors;
@@ -25,6 +27,51 @@ export default function HospitalPlacementPage() {
   const [selectedId, setSelectedId] = useState<string>(AREAS[0].id);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [methodOpen, setMethodOpen] = useState(false);
+
+  type LocState = 'idle' | 'requesting' | 'granted' | 'denied' | 'unsupported';
+  const [locState, setLocState] = useState<LocState>('idle');
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [manualLocation, setManualLocation] = useState('');
+
+  useEffect(() => {
+    if (!('geolocation' in navigator)) {
+      setLocState('unsupported');
+      return;
+    }
+    // Probe permission state if supported (non-blocking, no prompt)
+    const anyNav = navigator as any;
+    if (anyNav.permissions?.query) {
+      anyNav.permissions
+        .query({ name: 'geolocation' })
+        .then((p: PermissionStatus) => {
+          if (p.state === 'denied') setLocState('denied');
+          else if (p.state === 'granted') setLocState('granted');
+        })
+        .catch(() => {});
+    }
+  }, []);
+
+  const requestLocation = () => {
+    if (!('geolocation' in navigator)) {
+      setLocState('unsupported');
+      return;
+    }
+    setLocState('requesting');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setLocState('granted');
+        toast.success('Location detected', { description: 'Used for context only — analysis still uses the selected area.' });
+      },
+      (err) => {
+        setLocState('denied');
+        toast.error("Couldn't get your location", {
+          description: err?.message || 'You can still use the tool by selecting an area or entering a location manually.',
+        });
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300_000 },
+    );
+  };
 
   const selectedArea = AREAS.find((a) => a.id === selectedId) ?? AREAS[0];
   const current = history.find((h) => h.area.id === selectedId);
@@ -101,6 +148,15 @@ export default function HospitalPlacementPage() {
             ))}
           </div>
         </div>
+
+        {/* Location permission card */}
+        <LocationPermissionCard
+          state={locState}
+          coords={coords}
+          manualLocation={manualLocation}
+          onManualChange={setManualLocation}
+          onRequest={requestLocation}
+        />
 
         {/* Two column */}
         <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6">
@@ -239,6 +295,73 @@ function StatCard({ icon, label, value, valueClass }: { icon: React.ReactNode; l
         <span className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">{label}</span>
       </div>
       <p className={`text-lg font-bold ${valueClass ?? 'text-white'}`}>{value}</p>
+    </div>
+  );
+}
+
+interface LocationCardProps {
+  state: 'idle' | 'requesting' | 'granted' | 'denied' | 'unsupported';
+  coords: { lat: number; lng: number } | null;
+  manualLocation: string;
+  onManualChange: (v: string) => void;
+  onRequest: () => void;
+}
+
+function LocationPermissionCard({ state, coords, manualLocation, onManualChange, onRequest }: LocationCardProps) {
+  const variants = {
+    idle: { color: 'cyan', icon: <LocateFixed className="h-5 w-5 text-cyan-400" />, title: 'Use your location for context', desc: 'Optional — helps tag this analysis with where you are. Selected area still drives the score.' },
+    requesting: { color: 'cyan', icon: <Loader2 className="h-5 w-5 text-cyan-400 animate-spin" />, title: 'Requesting your location…', desc: 'Please respond to the browser permission prompt.' },
+    granted: { color: 'green', icon: <CheckCircle2 className="h-5 w-5 text-green-400" />, title: 'Location granted', desc: coords ? `Detected ~${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)} (used as context only).` : 'Location available.' },
+    denied: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Location permission denied', desc: 'No problem — you can still pick an area below or type a location manually. Re-enable location in your browser site settings to retry.' },
+    unsupported: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Geolocation not supported', desc: 'Your browser does not expose location APIs. Pick a Dhaka neighborhood below or enter a location manually.' },
+  } as const;
+  const v = variants[state];
+  const ring =
+    v.color === 'green' ? 'border-green-500/30 bg-green-500/5'
+    : v.color === 'amber' ? 'border-amber-500/30 bg-amber-500/5'
+    : 'border-cyan-500/20 bg-cyan-500/5';
+  const showFallback = state === 'denied' || state === 'unsupported';
+
+  return (
+    <div className={`rounded-2xl border p-5 ${ring}`}>
+      <div className="flex flex-col md:flex-row md:items-center gap-4">
+        <div className="flex items-start gap-3 flex-1">
+          <div className="bg-white/5 border border-white/10 rounded-xl p-2.5 shrink-0">{v.icon}</div>
+          <div>
+            <h3 className="font-bold text-white text-sm">{v.title}</h3>
+            <p className="text-xs text-white/60 mt-0.5">{v.desc}</p>
+          </div>
+        </div>
+        {state !== 'unsupported' && (
+          <button
+            type="button"
+            onClick={onRequest}
+            disabled={state === 'requesting'}
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-60"
+          >
+            {state === 'requesting' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
+            {state === 'granted' ? 'Re-locate' : state === 'denied' ? 'Try again' : 'Use my location'}
+          </button>
+        )}
+      </div>
+
+      {showFallback && (
+        <div className="mt-4 pt-4 border-t border-white/10">
+          <label className="text-[11px] uppercase tracking-wider text-white/50 font-semibold mb-1.5 block">
+            Manual location (fallback)
+          </label>
+          <input
+            type="text"
+            value={manualLocation}
+            onChange={(e) => onManualChange(e.target.value)}
+            placeholder="e.g. Mirpur 10, Dhaka"
+            className="w-full rounded-xl bg-white/5 border border-white/10 focus:border-cyan-500/50 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none"
+          />
+          <p className="text-[10px] text-white/40 mt-1.5">
+            This is only used as a label. Pick a preset area or use Custom Inputs below to drive the analysis.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
