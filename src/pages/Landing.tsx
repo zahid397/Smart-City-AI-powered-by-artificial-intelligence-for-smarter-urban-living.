@@ -61,6 +61,13 @@ export default function Landing() {
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       <AmbientBackground />
 
+      {/* Cinematic layered effects */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <QuantumGrid className="absolute inset-0 opacity-60" nodeCount={28} animated={true} />
+        <ParticleVortex className="absolute inset-0 opacity-50" particleCount={55} />
+        <ScanLineOverlay opacity={0.025} speed={8} />
+      </div>
+
       {/* NAV */}
       <nav className="relative z-20 mx-auto max-w-7xl px-4 lg:px-8 py-5 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
