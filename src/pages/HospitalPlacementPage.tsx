@@ -318,6 +318,19 @@ export default function HospitalPlacementPage() {
           </div>
         </div>
 
+        {/* GPS-powered search bar */}
+        <GpsSearchBar
+          value={manualLocation}
+          onChange={setManualLocation}
+          onSearch={applyManualLocation}
+          onUseGps={requestLocation}
+          onUseIp={detectByIP}
+          locState={locState}
+          ipLoading={ipLoading}
+          nearest={nearest}
+          coords={coords}
+        />
+
         {/* Location permission card */}
         <LocationPermissionCard
           state={locState}
