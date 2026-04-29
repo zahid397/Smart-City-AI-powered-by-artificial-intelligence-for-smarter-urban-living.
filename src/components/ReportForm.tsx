@@ -259,9 +259,39 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed border-white/10 text-muted-foreground hover:border-primary/30 hover:text-primary transition-colors cursor-pointer">
-        <ImageIcon className="h-4 w-4" />
-        <span className="text-sm">Attach Photo (optional)</span>
+      <div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handlePhotoSelect}
+          className="hidden"
+        />
+        {photoPreview ? (
+          <div className="relative rounded-xl overflow-hidden border border-white/10 bg-background/40">
+            <img src={photoPreview} alt="Selected report photo preview" className="w-full max-h-56 object-cover" />
+            <button
+              type="button"
+              onClick={clearPhoto}
+              className="absolute top-2 right-2 h-8 w-8 rounded-full bg-background/80 backdrop-blur border border-white/20 flex items-center justify-center text-white hover:bg-destructive/80 transition-colors"
+              aria-label="Remove photo"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <div className="absolute bottom-2 left-2 text-xs px-2 py-1 rounded-md bg-background/80 backdrop-blur border border-white/10 text-white truncate max-w-[70%]">
+              {photoFile?.name}
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="w-full flex items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed border-white/10 text-muted-foreground hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-colors"
+          >
+            <ImageIcon className="h-4 w-4" />
+            <span className="text-sm">Attach Photo (optional)</span>
+          </button>
+        )}
       </div>
 
       <Button
