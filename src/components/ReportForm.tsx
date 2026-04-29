@@ -53,9 +53,17 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!requireAuth("submit a report")) return;
-    if (!title.trim() || !location.trim() || description.trim().length < 50) {
-      toast.error("Please complete all fields", {
-        description: "Description must be at least 50 characters.",
+    if (!title.trim()) {
+      toast.error("Title is required", { description: "Give your report a short, clear title." });
+      return;
+    }
+    if (!location.trim()) {
+      toast.error("Location is required", { description: "e.g. Mirpur 10, Dhaka" });
+      return;
+    }
+    if (description.trim().length < 50) {
+      toast.error("Description too short", {
+        description: `Add ${50 - description.trim().length} more character(s) — minimum 50 for AI analysis.`,
       });
       return;
     }
@@ -180,17 +188,32 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
       </div>
 
       <div>
-        <Label htmlFor="desc" className="text-xs uppercase tracking-wider text-muted-foreground">
-          Description ({description.length}/50 min)
-        </Label>
+        <div className="flex items-center justify-between mb-1.5">
+          <Label htmlFor="desc" className="text-xs uppercase tracking-wider text-muted-foreground">
+            Description
+          </Label>
+          <span className={`text-[11px] font-semibold tabular-nums ${
+            description.trim().length >= 50 ? "text-success" : "text-amber-400"
+          }`}>
+            {description.trim().length}/50 min
+          </span>
+        </div>
         <Textarea
           id="desc"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Describe the issue in detail..."
+          placeholder="Describe the issue in detail (at least 50 characters so the AI can analyze it properly)…"
           rows={4}
-          className="mt-1.5 bg-background/40 border-white/10 resize-none"
+          className="bg-background/40 border-white/10 resize-none"
         />
+        <div className="mt-1.5 h-1 w-full rounded-full bg-white/5 overflow-hidden">
+          <div
+            className={`h-full rounded-full transition-all ${
+              description.trim().length >= 50 ? "bg-success" : "bg-amber-400"
+            }`}
+            style={{ width: `${Math.min(100, (description.trim().length / 50) * 100)}%` }}
+          />
+        </div>
       </div>
 
       <div className="flex items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed border-white/10 text-muted-foreground hover:border-primary/30 hover:text-primary transition-colors cursor-pointer">
