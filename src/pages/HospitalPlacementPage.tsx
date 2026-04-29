@@ -143,8 +143,8 @@ export default function HospitalPlacementPage() {
     );
   };
 
-  const applyManualLocation = () => {
-    const matched = matchManualArea(manualLocation);
+  const applyManualLocation = (value = manualLocation) => {
+    const matched = matchManualArea(value);
     if (!matched) {
       toast.error('Location not matched', {
         description: 'Try a known area or district like Mirpur, Gazipur, Narayanganj, Chattogram, Sylhet, Rajshahi, Khulna, Barishal, Rangpur, or Mymensingh.',
@@ -478,7 +478,7 @@ interface LocationCardProps {
   onManualChange: (v: string) => void;
   onRequest: () => void;
   onDetectByIP: () => void;
-  onApplyManual: () => void;
+  onApplyManual: (value?: string) => void;
   ipLoading: boolean;
   nearest: { area: AreaFactors; km: number } | null;
 }
@@ -584,7 +584,7 @@ function LocationPermissionCard({
                 type="button"
                 onClick={() => {
                   onManualChange(area.name);
-                  requestAnimationFrame(onApplyManual);
+                  onApplyManual(area.name);
                 }}
                 className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/70 hover:border-cyan-500/30 hover:text-cyan-200"
               >
