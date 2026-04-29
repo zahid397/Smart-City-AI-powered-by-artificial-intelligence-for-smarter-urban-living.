@@ -28,6 +28,51 @@ export default function HospitalPlacementPage() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [methodOpen, setMethodOpen] = useState(false);
 
+  type LocState = 'idle' | 'requesting' | 'granted' | 'denied' | 'unsupported';
+  const [locState, setLocState] = useState<LocState>('idle');
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [manualLocation, setManualLocation] = useState('');
+
+  useEffect(() => {
+    if (!('geolocation' in navigator)) {
+      setLocState('unsupported');
+      return;
+    }
+    // Probe permission state if supported (non-blocking, no prompt)
+    const anyNav = navigator as any;
+    if (anyNav.permissions?.query) {
+      anyNav.permissions
+        .query({ name: 'geolocation' })
+        .then((p: PermissionStatus) => {
+          if (p.state === 'denied') setLocState('denied');
+          else if (p.state === 'granted') setLocState('granted');
+        })
+        .catch(() => {});
+    }
+  }, []);
+
+  const requestLocation = () => {
+    if (!('geolocation' in navigator)) {
+      setLocState('unsupported');
+      return;
+    }
+    setLocState('requesting');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setLocState('granted');
+        toast.success('Location detected', { description: 'Used for context only — analysis still uses the selected area.' });
+      },
+      (err) => {
+        setLocState('denied');
+        toast.error("Couldn't get your location", {
+          description: err?.message || 'You can still use the tool by selecting an area or entering a location manually.',
+        });
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300_000 },
+    );
+  };
+
   const selectedArea = AREAS.find((a) => a.id === selectedId) ?? AREAS[0];
   const current = history.find((h) => h.area.id === selectedId);
 
