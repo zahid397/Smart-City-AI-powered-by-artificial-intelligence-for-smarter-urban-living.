@@ -1,19 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft, Building2, Info, AlertTriangle, ChevronDown, MapPin, Hospital, Droplets,
-  LocateFixed, Loader2, ShieldAlert, CheckCircle2, Sparkles, Globe2, Search,
+  Loader2, Sparkles, Globe, Search, BarChart3,
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
 import HospitalPlacement from '@/components/HospitalPlacement';
-import { AREAS, type AreaFactors, type PlacementResult } from '@/data/hospitalPlacementData';
+import {
+  AREA_COORDS,
+  AREAS,
+  matchCoordsToArea,
+  type AreaFactors,
+  type PlacementResult,
+} from '@/data/hospitalPlacementData';
 import { HoloCube3D } from '@/components/effects';
-import { toast } from 'sonner';
 
 interface HistoryEntry {
   area: AreaFactors;
   result: PlacementResult;
 }
+
+type LocationStatus = 'idle' | 'gps-loading' | 'ip-loading' | 'resolved' | 'manual';
 
 const WEIGHTS = [
   { label: 'Population Density', weight: 25, positive: true },
@@ -23,27 +30,6 @@ const WEIGHTS = [
   { label: 'Water Quality', weight: 10, positive: true },
   { label: 'Air Pollution', weight: 8, positive: false },
 ];
-
-// Approx centroids for each preset area in Dhaka — used to suggest the nearest area
-// when the user's geolocation succeeds.
-const AREA_COORDS: Record<string, { lat: number; lng: number }> = {
-  mirpur: { lat: 23.8223, lng: 90.3654 },
-  badda: { lat: 23.7806, lng: 90.4253 },
-  demra: { lat: 23.7104, lng: 90.4674 },
-  shyamoli: { lat: 23.7747, lng: 90.3636 },
-  dhanmondi: { lat: 23.7461, lng: 90.3742 },
-  uttara: { lat: 23.8759, lng: 90.3795 },
-  gazipur: { lat: 23.9999, lng: 90.4203 },
-  narayanganj: { lat: 23.6238, lng: 90.5000 },
-  savar: { lat: 23.8583, lng: 90.2667 },
-  chattogram: { lat: 22.3569, lng: 91.7832 },
-  sylhet: { lat: 24.8949, lng: 91.8687 },
-  rajshahi: { lat: 24.3745, lng: 88.6042 },
-  khulna: { lat: 22.8456, lng: 89.5403 },
-  barishal: { lat: 22.7010, lng: 90.3535 },
-  rangpur: { lat: 25.7439, lng: 89.2752 },
-  mymensingh: { lat: 24.7471, lng: 90.4203 },
-};
 
 const LOCATION_KEYWORDS: Record<string, string[]> = {
   mirpur: ['mirpur', 'mirpur 10', 'mirpur-10', 'pallabi', 'kazipara', 'shewrapara'],
@@ -64,168 +50,129 @@ const LOCATION_KEYWORDS: Record<string, string[]> = {
   mymensingh: ['mymensingh', 'jamalpur', 'netrokona', 'trishal'],
 };
 
-function matchManualArea(input: string) {
+function matchManualArea(input: string): AreaFactors | null {
   const q = input.trim().toLowerCase();
   if (!q) return null;
-  const direct = AREAS.find((a) => q.includes(a.name.toLowerCase()));
+  const direct = AREAS.find((area) => q.includes(area.name.toLowerCase()) || area.name.toLowerCase().includes(q));
   if (direct) return direct;
-  const match = Object.entries(LOCATION_KEYWORDS).find(([, words]) => words.some((word) => q.includes(word)));
-  return match ? AREAS.find((a) => a.id === match[0]) ?? null : null;
+  const keywordMatch = Object.entries(LOCATION_KEYWORDS).find(([, words]) =>
+    words.some((word) => q.includes(word) || word.includes(q)),
+  );
+  return keywordMatch ? AREAS.find((area) => area.id === keywordMatch[0]) ?? null : null;
 }
 
-function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
-  const R = 6371;
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const x =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(x));
-}
-
-function nearestArea(point: { lat: number; lng: number }) {
-  let best = AREAS[0];
-  let bestKm = Infinity;
-  for (const a of AREAS) {
-    const c = AREA_COORDS[a.id];
-    if (!c) continue;
-    const km = haversineKm(point, c);
-    if (km < bestKm) { bestKm = km; best = a; }
-  }
-  return { area: best, km: bestKm };
+function scrollToAnalysis() {
+  setTimeout(() => {
+    document.getElementById('analysis-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
 }
 
 export default function HospitalPlacementPage() {
-  const [selectedId, setSelectedId] = useState<string>(AREAS[0].id);
+  const [selectedArea, setSelectedArea] = useState<string | null>(null);
+  const [locationStatus, setLocationStatus] = useState<LocationStatus>('idle');
+  const [detectedArea, setDetectedArea] = useState<string | null>(null);
+  const [manualLocation, setManualLocation] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [methodOpen, setMethodOpen] = useState(false);
 
-  type LocState = 'idle' | 'requesting' | 'granted' | 'manual' | 'denied' | 'unsupported';
-  const [locState, setLocState] = useState<LocState>('idle');
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [manualLocation, setManualLocation] = useState('');
-  const [nearest, setNearest] = useState<{ area: AreaFactors; km: number } | null>(null);
-  const [ipLoading, setIpLoading] = useState(false);
+  const selectedAreaData = selectedArea ? AREAS.find((area) => area.id === selectedArea) ?? null : null;
 
-  useEffect(() => {
-    if (!('geolocation' in navigator)) {
-      setLocState('unsupported');
-      return;
-    }
-    const anyNav = navigator as any;
-    if (anyNav.permissions?.query) {
-      anyNav.permissions
-        .query({ name: 'geolocation' })
-        .then((p: PermissionStatus) => {
-          if (p.state === 'denied') setLocState('denied');
-          else if (p.state === 'granted') setLocState('granted');
-          // Re-evaluate when the user changes the permission later
-          p.onchange = () => {
-            if (p.state === 'denied') setLocState('denied');
-            else if (p.state === 'granted') setLocState('granted');
-            else setLocState('idle');
-          };
-        })
-        .catch(() => {});
-    }
-  }, []);
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(null), 3200);
+  };
 
-  const applyCoords = (lat: number, lng: number, source: 'gps' | 'ip') => {
-    setCoords({ lat, lng });
-    setLocState('granted');
-    const n = nearestArea({ lat, lng });
-    setNearest(n);
-    setSelectedId(n.area.id);
-    toast.success(
-      source === 'gps' ? 'Location detected' : 'Approximate location detected',
-      { description: `Nearest preset area: ${n.area.name} (~${n.km.toFixed(1)} km). Switched analysis to it.` },
-    );
+  const handleAreaSelect = (areaId: string) => {
+    const area = AREAS.find((item) => item.id === areaId);
+    setSelectedArea(areaId);
+    setLocationStatus('manual');
+    setDetectedArea(null);
+    if (area) setManualLocation(area.name);
+    scrollToAnalysis();
   };
 
   const applyManualLocation = (value = manualLocation) => {
     const matched = matchManualArea(value);
     if (!matched) {
-      toast.error('Location not matched', {
-        description: 'Try a known area or district like Mirpur, Gazipur, Narayanganj, Chattogram, Sylhet, Rajshahi, Khulna, Barishal, Rangpur, or Mymensingh.',
-      });
+      showToast('Please pick a supported area below');
       return;
     }
-    setSelectedId(matched.id);
-    if (AREA_COORDS[matched.id]) setCoords(AREA_COORDS[matched.id]);
-    setNearest({ area: matched, km: 0 });
-    setLocState('manual');
-    toast.success('Manual location applied', {
-      description: `Smart planning switched to ${matched.name} for AI recommendation help.`,
-    });
+    handleAreaSelect(matched.id);
   };
 
-  const requestLocation = () => {
+  const handleGPS = async () => {
     if (!('geolocation' in navigator)) {
-      setLocState('unsupported');
+      setLocationStatus('idle');
+      showToast('GPS unavailable — please pick your area below');
       return;
     }
-    // If page is not on https/localhost, geolocation will silently fail in most browsers
-    if (typeof window !== 'undefined' && window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
-      toast.error('Location requires HTTPS', {
-        description: 'Open the published HTTPS URL or use the manual / IP fallback below.',
-      });
+
+    setLocationStatus('gps-loading');
+    try {
+      const pos = await new Promise<GeolocationPosition>((resolve, reject) =>
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          timeout: 8000,
+          enableHighAccuracy: false,
+          maximumAge: 60_000,
+        }),
+      );
+      const areaId = matchCoordsToArea(pos.coords.latitude, pos.coords.longitude);
+      const area = AREAS.find((item) => item.id === areaId);
+      setSelectedArea(areaId);
+      setDetectedArea(areaId);
+      setLocationStatus('resolved');
+      if (area) setManualLocation(area.name);
+      scrollToAnalysis();
+    } catch {
+      setLocationStatus('idle');
+      showToast('GPS unavailable — please pick your area below');
     }
-    setLocState('requesting');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => applyCoords(pos.coords.latitude, pos.coords.longitude, 'gps'),
-      (err) => {
-        setLocState(err.code === err.PERMISSION_DENIED ? 'denied' : 'denied');
-        toast.error("Couldn't get your location", {
-          description:
-            err.code === err.PERMISSION_DENIED
-              ? 'Permission was denied. Use "Detect by IP" or pick an area manually.'
-              : err?.message || 'Try again, use IP detection, or pick an area manually.',
-        });
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60_000 },
-    );
   };
 
-  const detectByIP = async () => {
-    setIpLoading(true);
+  const handleIP = async () => {
+    setLocationStatus('ip-loading');
     try {
-      // Free, no key, CORS-enabled
       const res = await fetch('https://ipapi.co/json/');
-      if (!res.ok) throw new Error('IP lookup failed');
+      if (!res.ok) throw new Error('IP lookup unavailable');
       const data = await res.json();
+      const city = String(data.city || '').toLowerCase();
       const lat = Number(data.latitude);
       const lng = Number(data.longitude);
-      if (!isFinite(lat) || !isFinite(lng)) throw new Error('Invalid IP location');
-      if (data.city) setManualLocation(`${data.city}${data.region ? ', ' + data.region : ''}`);
-      applyCoords(lat, lng, 'ip');
-    } catch (e: any) {
-      toast.error('IP-based location failed', {
-        description: 'Pick a Dhaka area manually below to continue.',
-      });
-    } finally {
-      setIpLoading(false);
+      const cityMatch = matchManualArea(city);
+      const areaId = cityMatch?.id ?? (Number.isFinite(lat) && Number.isFinite(lng) ? matchCoordsToArea(lat, lng) : null);
+
+      if (areaId) {
+        const area = AREAS.find((item) => item.id === areaId);
+        setSelectedArea(areaId);
+        setDetectedArea(areaId);
+        setLocationStatus('resolved');
+        if (area) setManualLocation(area.name);
+        scrollToAnalysis();
+      } else {
+        setLocationStatus('idle');
+        showToast('Location estimated — please confirm your area below');
+      }
+    } catch {
+      setLocationStatus('idle');
+      showToast('IP detection unavailable — please pick an area below');
     }
   };
-
-  const selectedArea = AREAS.find((a) => a.id === selectedId) ?? AREAS[0];
-  const current = history.find((h) => h.area.id === selectedId);
 
   const handleResult = (area: AreaFactors, result: PlacementResult) => {
     setHistory((prev) => {
-      const filtered = prev.filter((h) => h.area.id !== area.id);
+      const filtered = prev.filter((entry) => entry.area.id !== area.id);
       return [{ area, result }, ...filtered].slice(0, 3);
     });
   };
 
   const floodColor =
-    selectedArea.floodZone === 'High' ? 'text-red-400' :
-    selectedArea.floodZone === 'Moderate' ? 'text-amber-400' : 'text-green-400';
+    selectedAreaData?.floodZone === 'High' ? 'text-red-400' :
+    selectedAreaData?.floodZone === 'Moderate' ? 'text-amber-400' : 'text-green-400';
 
   return (
     <DashboardLayout title="Smart Hospital Placement">
       <div className="space-y-6">
-        {/* Header */}
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div>
             <Link
@@ -252,9 +199,9 @@ export default function HospitalPlacementPage() {
           </div>
         </div>
 
-        {/* 3D Holo Hero */}
         <div className="relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-[#020817] via-[#06121F] to-[#020817]">
-          <div className="absolute inset-0 opacity-30 pointer-events-none"
+          <div
+            className="absolute inset-0 opacity-30 pointer-events-none"
             style={{
               backgroundImage:
                 'linear-gradient(rgba(6,182,212,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.18) 1px, transparent 1px)',
@@ -275,9 +222,9 @@ export default function HospitalPlacementPage() {
                 coverage — visualized as a rotating decision core.
               </p>
               <div className="flex flex-wrap gap-2 mt-4">
-                {['Population', 'Mobility', 'Climate', 'Coverage'].map((t) => (
-                  <span key={t} className="text-[10px] uppercase tracking-wider text-cyan-200/80 bg-white/5 border border-white/10 rounded-md px-2 py-1">
-                    {t}
+                {['Population', 'Mobility', 'Climate', 'Coverage'].map((label) => (
+                  <span key={label} className="text-[10px] uppercase tracking-wider text-cyan-200/80 bg-white/5 border border-white/10 rounded-md px-2 py-1">
+                    {label}
                   </span>
                 ))}
               </div>
@@ -286,7 +233,18 @@ export default function HospitalPlacementPage() {
           </div>
         </div>
 
-        {/* Info banner */}
+        <LocationSelector
+          value={manualLocation}
+          onChange={setManualLocation}
+          onManualSearch={applyManualLocation}
+          onAreaSelect={handleAreaSelect}
+          onUseGps={handleGPS}
+          onUseIp={handleIP}
+          locationStatus={locationStatus}
+          detectedArea={detectedArea}
+          selectedArea={selectedArea}
+        />
+
         <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-2xl p-5">
           <div className="flex items-start gap-3 mb-3">
             <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-2.5 shrink-0">
@@ -301,53 +259,24 @@ export default function HospitalPlacementPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             {[
-              { n: '1', t: 'Select Area', d: 'choose a Dhaka neighborhood' },
+              { n: '1', t: 'Select Area', d: 'choose a neighborhood or district' },
               { n: '2', t: 'Review Factors', d: 'see environmental + demographic data' },
               { n: '3', t: 'Get Recommendation', d: 'AI scoring with explanation' },
-            ].map((s) => (
-              <div key={s.n} className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+            ].map((step) => (
+              <div key={step.n} className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
                 <span className="h-6 w-6 shrink-0 rounded-full bg-cyan-500/20 text-cyan-400 text-xs font-bold flex items-center justify-center">
-                  {s.n}
+                  {step.n}
                 </span>
                 <div>
-                  <p className="text-xs font-semibold text-white">{s.t}</p>
-                  <p className="text-[10px] text-white/50">{s.d}</p>
+                  <p className="text-xs font-semibold text-white">{step.t}</p>
+                  <p className="text-[10px] text-white/50">{step.d}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* GPS-powered search bar */}
-        <GpsSearchBar
-          value={manualLocation}
-          onChange={setManualLocation}
-          onSearch={applyManualLocation}
-          onUseGps={requestLocation}
-          onUseIp={detectByIP}
-          locState={locState}
-          ipLoading={ipLoading}
-          nearest={nearest}
-          coords={coords}
-        />
-
-        {/* Location permission card */}
-        <LocationPermissionCard
-          state={locState}
-          coords={coords}
-          manualLocation={manualLocation}
-          onManualChange={setManualLocation}
-          onRequest={requestLocation}
-          onDetectByIP={detectByIP}
-          onApplyManual={applyManualLocation}
-          ipLoading={ipLoading}
-          nearest={nearest}
-        />
-
-
-        {/* Two column */}
         <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6">
-          {/* Left */}
           <div className="lg:sticky lg:top-20 lg:self-start">
             <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6">
               <h2 className="text-sm font-bold text-white mb-4 flex items-center gap-2">
@@ -357,24 +286,27 @@ export default function HospitalPlacementPage() {
                 Area Selection & Factors
               </h2>
               <HospitalPlacement
-                selectedAreaId={selectedId}
-                onAreaChange={setSelectedId}
+                selectedAreaId={selectedArea}
+                onAreaChange={handleAreaSelect}
                 onResult={handleResult}
               />
             </div>
           </div>
 
-          {/* Right */}
           <div className="space-y-6">
-            {/* Quick stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <StatCard icon={<MapPin className="h-4 w-4 text-cyan-400" />} label="Population" value={selectedArea.population} />
-              <StatCard icon={<Hospital className="h-4 w-4 text-cyan-400" />} label="Hospitals Nearby" value={String(selectedArea.hospitalCount)} />
-              <StatCard icon={<MapPin className="h-4 w-4 text-cyan-400" />} label="Nearest Hospital" value={`${selectedArea.nearestHospitalKm} km`} />
-              <StatCard icon={<Droplets className={`h-4 w-4 ${floodColor}`} />} label="Flood Zone" value={selectedArea.floodZone} valueClass={floodColor} />
-            </div>
+            {selectedAreaData ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <StatCard icon={<MapPin className="h-4 w-4 text-cyan-400" />} label="Population" value={selectedAreaData.population} />
+                <StatCard icon={<Hospital className="h-4 w-4 text-cyan-400" />} label="Hospitals Nearby" value={String(selectedAreaData.hospitalCount)} />
+                <StatCard icon={<MapPin className="h-4 w-4 text-cyan-400" />} label="Nearest Hospital" value={`${selectedAreaData.nearestHospitalKm} km`} />
+                <StatCard icon={<Droplets className={`h-4 w-4 ${floodColor}`} />} label="Flood Zone" value={selectedAreaData.floodZone} valueClass={floodColor} />
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/50">
+                Select any area above to preview population, hospital access, and flood-zone factors.
+              </div>
+            )}
 
-            {/* History */}
             <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6">
               <h2 className="text-sm font-bold text-white mb-4">Placement Score History</h2>
               {history.length === 0 ? (
@@ -392,19 +324,16 @@ export default function HospitalPlacementPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {history.map((h) => {
-                        const active = h.area.id === selectedId;
+                      {history.map((entry) => {
+                        const active = entry.area.id === selectedArea;
                         return (
-                          <tr
-                            key={h.area.id}
-                            className={`border-b border-white/5 ${active ? 'bg-cyan-500/5' : ''}`}
-                          >
+                          <tr key={entry.area.id} className={`border-b border-white/5 ${active ? 'bg-cyan-500/5' : ''}`}>
                             <td className="py-3 text-white font-medium">
                               {active && <span className="text-cyan-400 mr-1">▸</span>}
-                              {h.area.name}
+                              {entry.area.name}
                             </td>
-                            <td className="py-3 font-bold" style={{ color: h.result.color }}>{h.result.score}</td>
-                            <td className="py-3 text-xs text-white/70">{h.result.recommendation}</td>
+                            <td className="py-3 font-bold" style={{ color: entry.result.color }}>{entry.result.score}</td>
+                            <td className="py-3 text-xs text-white/70">{entry.result.recommendation}</td>
                           </tr>
                         );
                       })}
@@ -414,10 +343,9 @@ export default function HospitalPlacementPage() {
               )}
             </div>
 
-            {/* Methodology accordion */}
             <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl">
               <button
-                onClick={() => setMethodOpen((v) => !v)}
+                onClick={() => setMethodOpen((value) => !value)}
                 className="w-full p-6 flex items-center justify-between"
               >
                 <h2 className="text-sm font-bold text-white">Methodology</h2>
@@ -429,18 +357,18 @@ export default function HospitalPlacementPage() {
                     Score = (PopDensity × 25%) + (RoadAccess × 20%) + (HealthcareGap × 25%) + (WaterQuality × 10%) − (FloodRisk × 12%) − (AirPollution × 8%)
                   </div>
                   <div className="space-y-2">
-                    {WEIGHTS.map((w) => (
-                      <div key={w.label}>
+                    {WEIGHTS.map((weight) => (
+                      <div key={weight.label}>
                         <div className="flex items-center justify-between text-xs mb-1">
-                          <span className="text-white/70">{w.label}</span>
-                          <span className={`font-bold ${w.positive ? 'text-cyan-400' : 'text-red-400'}`}>
-                            {w.positive ? '+' : '−'}{w.weight}%
+                          <span className="text-white/70">{weight.label}</span>
+                          <span className={`font-bold ${weight.positive ? 'text-cyan-400' : 'text-red-400'}`}>
+                            {weight.positive ? '+' : '−'}{weight.weight}%
                           </span>
                         </div>
                         <div className="h-2 bg-white/5 rounded-full overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${w.positive ? 'bg-cyan-500' : 'bg-red-500'}`}
-                            style={{ width: `${w.weight * 4}%` }}
+                            className={`h-full rounded-full ${weight.positive ? 'bg-cyan-500' : 'bg-red-500'}`}
+                            style={{ width: `${weight.weight * 4}%` }}
                           />
                         </div>
                       </div>
@@ -452,7 +380,6 @@ export default function HospitalPlacementPage() {
           </div>
         </div>
 
-        {/* Bottom disclaimer */}
         <div className="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-6">
           <div className="flex items-start gap-3">
             <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 shrink-0">
@@ -470,150 +397,197 @@ export default function HospitalPlacementPage() {
           </div>
         </div>
       </div>
+
+      {toast && (
+        <div
+          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1a2035] border border-white/15 shadow-xl text-white/80 text-sm font-medium max-w-[calc(100vw-2rem)]"
+          style={{ animation: 'fadeInUp 0.3s ease' }}
+        >
+          <Info className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+          <span className="whitespace-nowrap">{toast}</span>
+        </div>
+      )}
     </DashboardLayout>
   );
 }
 
-interface GpsSearchBarProps {
+interface LocationSelectorProps {
   value: string;
-  onChange: (v: string) => void;
-  onSearch: (v?: string) => void;
+  onChange: (value: string) => void;
+  onManualSearch: (value?: string) => void;
+  onAreaSelect: (areaId: string) => void;
   onUseGps: () => void;
   onUseIp: () => void;
-  locState: 'idle' | 'requesting' | 'granted' | 'manual' | 'denied' | 'unsupported';
-  ipLoading: boolean;
-  nearest: { area: AreaFactors; km: number } | null;
-  coords: { lat: number; lng: number } | null;
+  locationStatus: LocationStatus;
+  detectedArea: string | null;
+  selectedArea: string | null;
 }
 
-function GpsSearchBar({
-  value, onChange, onSearch, onUseGps, onUseIp, locState, ipLoading, nearest, coords,
-}: GpsSearchBarProps) {
+function LocationSelector({
+  value,
+  onChange,
+  onManualSearch,
+  onAreaSelect,
+  onUseGps,
+  onUseIp,
+  locationStatus,
+  detectedArea,
+  selectedArea,
+}: LocationSelectorProps) {
   const [focused, setFocused] = useState(false);
-  const q = value.trim().toLowerCase();
-  const suggestions = q
-    ? AREAS.filter((a) => {
-        if (a.name.toLowerCase().includes(q)) return true;
-        const kw = LOCATION_KEYWORDS[a.id] ?? [];
-        return kw.some((k) => k.includes(q) || q.includes(k));
+  const query = value.trim().toLowerCase();
+  const suggestions = query
+    ? AREAS.filter((area) => {
+        if (area.name.toLowerCase().includes(query)) return true;
+        const keywords = LOCATION_KEYWORDS[area.id] ?? [];
+        return keywords.some((keyword) => keyword.includes(query) || query.includes(keyword));
       }).slice(0, 6)
     : [];
-
-  const gpsBusy = locState === 'requesting';
-  const gpsActive = locState === 'granted';
+  const detectedName = detectedArea ? AREAS.find((area) => area.id === detectedArea)?.name : null;
 
   return (
-    <div className="bg-gradient-to-br from-cyan-500/10 via-blue-500/5 to-transparent border border-cyan-500/20 rounded-2xl p-4 md:p-5">
-      <div className="flex items-center gap-2 mb-2">
-        <Search className="h-4 w-4 text-cyan-400" />
-        <h3 className="text-sm font-bold text-white">GPS Search</h3>
-        {gpsActive && nearest && (
-          <span className="ml-auto text-[10px] uppercase tracking-wider text-green-300 bg-green-500/10 border border-green-500/30 rounded-full px-2 py-0.5">
-            ● Locked: {nearest.area.name}
-          </span>
+    <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur p-5 space-y-4">
+      <div className="flex items-center gap-3">
+        <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/20">
+          <MapPin className="w-4 h-4 text-cyan-400" />
+        </div>
+        <div>
+          <h3 className="text-white font-semibold text-sm">Select Analysis Area</h3>
+          <p className="text-white/50 text-xs">Choose a Dhaka neighborhood to analyze</p>
+        </div>
+        {locationStatus === 'resolved' && detectedName && (
+          <div className="ml-auto hidden sm:flex items-center gap-1.5 bg-green-500/10 border border-green-500/20 rounded-full px-3 py-1">
+            <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+            <span className="text-green-400 text-xs font-medium">Auto-detected</span>
+          </div>
         )}
       </div>
-      <p className="text-[11px] text-white/50 mb-3">
-        Search any Dhaka area or district, or use GPS to auto-detect the nearest medical planning zone.
-      </p>
+
+      {locationStatus === 'resolved' && detectedName && (
+        <div className="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/20 rounded-full px-3 py-1.5 text-green-400 text-xs font-medium">
+          📍 Location detected: {detectedName}
+        </div>
+      )}
+
+      <div>
+        <p className="text-white/40 text-[10px] font-semibold tracking-[0.15em] uppercase mb-2.5">
+          Select Your Area
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {AREAS.map((area) => (
+            <button
+              key={area.id}
+              type="button"
+              onClick={() => onAreaSelect(area.id)}
+              className={`px-3.5 py-1.5 rounded-full text-sm font-medium border transition-all duration-200 ${
+                selectedArea === area.id
+                  ? 'bg-cyan-500 text-white border-cyan-400 shadow-[0_0_14px_rgba(6,182,212,0.5)] scale-105 animate-pulse-glow'
+                  : 'bg-white/5 text-white/70 border-white/15 hover:bg-white/10 hover:text-white hover:border-white/25 hover:scale-105'
+              }`}
+            >
+              {area.name}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="relative">
-        <div className="flex flex-col sm:flex-row gap-2">
+        <p className="text-white/35 text-[10px] font-semibold tracking-[0.15em] uppercase mb-2">
+          Search Area Name
+        </p>
+        <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/35 pointer-events-none" />
             <input
               type="text"
               value={value}
-              onChange={(e) => onChange(e.target.value)}
+              onChange={(event) => onChange(event.target.value)}
               onFocus={() => setFocused(true)}
               onBlur={() => setTimeout(() => setFocused(false), 150)}
-              onKeyDown={(e) => { if (e.key === 'Enter') { onSearch(); setFocused(false); } }}
-              placeholder="Search Mirpur, Uttara, Chattogram, Sylhet…"
-              className="w-full rounded-xl bg-black/40 border border-white/10 focus:border-cyan-500/50 pl-9 pr-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  onManualSearch();
+                  setFocused(false);
+                }
+              }}
+              placeholder="Search Mirpur, Uttara, Badda…"
+              className="w-full rounded-xl bg-white/5 border border-white/10 focus:border-cyan-500/50 pl-9 pr-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none"
             />
             {focused && suggestions.length > 0 && (
               <div className="absolute z-20 left-0 right-0 mt-1 bg-[#0b1626] border border-cyan-500/20 rounded-xl shadow-2xl overflow-hidden">
-                {suggestions.map((a) => (
+                {suggestions.map((area) => (
                   <button
-                    key={a.id}
+                    key={area.id}
                     type="button"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => { onChange(a.name); onSearch(a.name); setFocused(false); }}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => {
+                      onChange(area.name);
+                      onAreaSelect(area.id);
+                      setFocused(false);
+                    }}
                     className="w-full flex items-center gap-2 px-3 py-2 text-left text-xs text-white/80 hover:bg-cyan-500/10 hover:text-cyan-200"
                   >
                     <MapPin className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
-                    <span className="font-semibold">{a.name}</span>
-                    <span className="text-white/40 ml-auto">{a.population}</span>
+                    <span className="font-semibold">{area.name}</span>
+                    <span className="text-white/40 ml-auto">{area.population}</span>
                   </button>
                 ))}
               </div>
             )}
           </div>
-
           <button
             type="button"
-            onClick={() => onSearch()}
+            onClick={() => onManualSearch()}
             disabled={!value.trim()}
             className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-50"
           >
             <Search className="h-3.5 w-3.5" />
             Search
           </button>
-
-          <button
-            type="button"
-            onClick={onUseGps}
-            disabled={gpsBusy}
-            className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold border disabled:opacity-60 transition-colors ${
-              gpsActive
-                ? 'border-green-500/40 bg-green-500/10 hover:bg-green-500/20 text-green-200'
-                : 'border-cyan-500/40 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 hover:from-cyan-500/30 hover:to-blue-500/30 text-white'
-            }`}
-            title="Use GPS to find the nearest medical planning area"
-          >
-            {gpsBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
-            {gpsBusy ? 'Locating…' : gpsActive ? 'GPS On' : 'Use GPS'}
-          </button>
-
-          <button
-            type="button"
-            onClick={onUseIp}
-            disabled={ipLoading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-200 disabled:opacity-60"
-            title="Approximate location from IP — no permission required"
-          >
-            {ipLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Globe2 className="h-3.5 w-3.5" />}
-            IP
-          </button>
         </div>
       </div>
 
-      {gpsActive && coords && (
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-white/60">
-          <span className="inline-flex items-center gap-1 bg-white/5 border border-white/10 rounded-full px-2.5 py-1">
-            <MapPin className="h-3 w-3 text-cyan-400" />
-            {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}
-          </span>
-          {nearest && (
-            <span className="inline-flex items-center gap-1 bg-cyan-500/10 border border-cyan-500/20 text-cyan-200 rounded-full px-2.5 py-1">
-              Nearest: <strong>{nearest.area.name}</strong> · {nearest.km.toFixed(1)} km
-            </span>
-          )}
-        </div>
-      )}
-
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        <span className="text-[10px] uppercase tracking-wider text-white/40 self-center mr-1">Quick:</span>
-        {AREAS.slice(0, 8).map((a) => (
+      <div className="border-t border-white/10 pt-3">
+        <p className="text-white/35 text-[10px] font-semibold tracking-[0.15em] uppercase mb-2">
+          Or Auto-Detect (Optional)
+        </p>
+        <div className="flex gap-2">
           <button
-            key={a.id}
             type="button"
-            onClick={() => { onChange(a.name); onSearch(a.name); }}
-            className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-white/70 hover:border-cyan-500/30 hover:text-cyan-200"
+            onClick={onUseGps}
+            disabled={locationStatus === 'gps-loading'}
+            className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 text-sm font-medium hover:bg-white/10 hover:text-white transition-all disabled:opacity-50"
           >
-            {a.name}
+            {locationStatus === 'gps-loading' ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Detecting…
+              </>
+            ) : (
+              <>
+                <MapPin className="w-3.5 h-3.5 text-cyan-400" /> Use GPS
+              </>
+            )}
           </button>
-        ))}
+          <button
+            type="button"
+            onClick={onUseIp}
+            disabled={locationStatus === 'ip-loading'}
+            className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/70 text-sm font-medium hover:bg-white/10 hover:text-white transition-all disabled:opacity-50"
+          >
+            {locationStatus === 'ip-loading' ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Detecting…
+              </>
+            ) : (
+              <>
+                <Globe className="w-3.5 h-3.5 text-blue-400" /> Detect by IP
+              </>
+            )}
+          </button>
+        </div>
+        <p className="text-white/25 text-[10px] text-center mt-2">
+          GPS and IP detection are optional — area buttons above always work
+        </p>
       </div>
     </div>
   );
@@ -627,144 +601,6 @@ function StatCard({ icon, label, value, valueClass }: { icon: React.ReactNode; l
         <span className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">{label}</span>
       </div>
       <p className={`text-lg font-bold ${valueClass ?? 'text-white'}`}>{value}</p>
-    </div>
-  );
-}
-
-interface LocationCardProps {
-  state: 'idle' | 'requesting' | 'granted' | 'manual' | 'denied' | 'unsupported';
-  coords: { lat: number; lng: number } | null;
-  manualLocation: string;
-  onManualChange: (v: string) => void;
-  onRequest: () => void;
-  onDetectByIP: () => void;
-  onApplyManual: (value?: string) => void;
-  ipLoading: boolean;
-  nearest: { area: AreaFactors; km: number } | null;
-}
-
-function LocationPermissionCard({
-  state, coords, manualLocation, onManualChange, onRequest, onDetectByIP, onApplyManual, ipLoading, nearest,
-}: LocationCardProps) {
-  const variants = {
-    idle: { color: 'cyan', icon: <LocateFixed className="h-5 w-5 text-cyan-400" />, title: 'Find nearest medical area for you', desc: 'Allow location to auto-suggest the closest Dhaka neighborhood for hospital placement analysis.' },
-    requesting: { color: 'cyan', icon: <Loader2 className="h-5 w-5 text-cyan-400 animate-spin" />, title: 'Requesting your location…', desc: 'Please respond to the browser permission prompt at the top of your screen.' },
-    granted: {
-      color: 'green',
-      icon: <CheckCircle2 className="h-5 w-5 text-green-400" />,
-      title: nearest ? `Nearest area: ${nearest.area.name}` : 'Location granted',
-      desc: coords
-        ? `Detected ~${coords.lat.toFixed(3)}, ${coords.lng.toFixed(3)}${nearest ? ` · ${nearest.km.toFixed(1)} km from ${nearest.area.name}` : ''}.`
-        : 'Location available.',
-    },
-    manual: {
-      color: 'green',
-      icon: <CheckCircle2 className="h-5 w-5 text-green-400" />,
-      title: nearest ? `AI location set: ${nearest.area.name}` : 'Manual location applied',
-      desc: nearest
-        ? `GPS was blocked, so Smart Planning is using ${nearest.area.name} as the medical center planning profile.`
-        : 'GPS was blocked, but the manual fallback is active for AI recommendations.',
-    },
-    denied: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Location permission denied', desc: 'No problem — use IP-based detection, type a location, or pick an area below. To re-enable: tap the lock icon in the address bar → Site settings → Location → Allow.' },
-    unsupported: { color: 'amber', icon: <ShieldAlert className="h-5 w-5 text-amber-400" />, title: 'Geolocation not supported', desc: 'Use IP-based detection or pick a Dhaka neighborhood manually below.' },
-  } as const;
-  const v = variants[state];
-  const ring =
-    v.color === 'green' ? 'border-green-500/30 bg-green-500/5'
-    : v.color === 'amber' ? 'border-amber-500/30 bg-amber-500/5'
-    : 'border-cyan-500/20 bg-cyan-500/5';
-  const showFallback = state === 'denied' || state === 'unsupported' || state === 'idle' || state === 'manual';
-
-  return (
-    <div className={`rounded-2xl border p-5 ${ring}`}>
-      <div className="flex flex-col md:flex-row md:items-center gap-4">
-        <div className="flex items-start gap-3 flex-1">
-          <div className="bg-white/5 border border-white/10 rounded-xl p-2.5 shrink-0">{v.icon}</div>
-          <div>
-            <h3 className="font-bold text-white text-sm">{v.title}</h3>
-            <p className="text-xs text-white/60 mt-0.5">{v.desc}</p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2 shrink-0">
-          {state !== 'unsupported' && (
-            <button
-              type="button"
-              onClick={onRequest}
-              disabled={state === 'requesting'}
-              className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-60"
-            >
-              {state === 'requesting' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LocateFixed className="h-3.5 w-3.5" />}
-              {state === 'granted' || state === 'manual' ? 'Re-locate' : state === 'denied' ? 'Try again' : 'Use my location'}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onDetectByIP}
-            disabled={ipLoading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-200 disabled:opacity-60"
-            title="Detect approximate location from your IP address — no permission needed"
-          >
-            {ipLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Globe2 className="h-3.5 w-3.5" />}
-            Detect by IP
-          </button>
-        </div>
-      </div>
-
-      {state === 'denied' && (
-        <div className="mt-4 pt-4 border-t border-white/10 text-[11px] text-white/60 leading-relaxed">
-          <p className="text-white/80 font-semibold mb-1">How to re-enable location:</p>
-          <ul className="list-disc pl-4 space-y-0.5">
-            <li><span className="text-cyan-300">Chrome / Edge:</span> click the 🔒 icon left of the URL → Site settings → Location → Allow → reload.</li>
-            <li><span className="text-cyan-300">Android:</span> Chrome menu ⋮ → Settings → Site settings → Location → find this site → Allow.</li>
-            <li><span className="text-cyan-300">iOS Safari:</span> Settings app → Safari → Location → Ask / Allow.</li>
-          </ul>
-        </div>
-      )}
-
-      {showFallback && (
-        <div className="mt-4 pt-4 border-t border-white/10">
-          <label className="text-[11px] uppercase tracking-wider text-white/50 font-semibold mb-1.5 block">
-            Manual location (fallback)
-          </label>
-          <input
-            type="text"
-            value={manualLocation}
-            onChange={(e) => onManualChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') onApplyManual();
-            }}
-            placeholder="e.g. Mirpur 10, Dhaka"
-            className="w-full rounded-xl bg-white/5 border border-white/10 focus:border-cyan-500/50 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none"
-          />
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => onApplyManual()}
-              disabled={!manualLocation.trim()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-50"
-            >
-              <Search className="h-3.5 w-3.5" />
-              Help AI with this location
-            </button>
-            {AREAS.slice(0, 6).map((area) => (
-              <button
-                key={area.id}
-                type="button"
-                onClick={() => {
-                  onManualChange(area.name);
-                  onApplyManual(area.name);
-                }}
-                className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/70 hover:border-cyan-500/30 hover:text-cyan-200"
-              >
-                {area.name}
-              </button>
-            ))}
-          </div>
-          <p className="text-[10px] text-white/40 mt-1.5">
-            GPS blocked? Type any supported Bangladesh area/district and the AI will switch to the closest planning profile.
-          </p>
-        </div>
-      )}
     </div>
   );
 }
