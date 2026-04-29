@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import AmbientBackground from "@/components/AmbientBackground";
 import { Button } from "@/components/ui/button";
+import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText, CinematicOrb } from "@/components/effects";
 
 const HeroScene3D = lazy(() => import("@/components/HeroScene3D"));
 
@@ -60,6 +61,13 @@ export default function Landing() {
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       <AmbientBackground />
 
+      {/* Cinematic layered effects */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <QuantumGrid className="absolute inset-0 opacity-60" nodeCount={28} animated={true} />
+        <ParticleVortex className="absolute inset-0 opacity-50" particleCount={55} />
+        <ScanLineOverlay opacity={0.025} speed={8} />
+      </div>
+
       {/* NAV */}
       <nav className="relative z-20 mx-auto max-w-7xl px-4 lg:px-8 py-5 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
@@ -93,7 +101,9 @@ export default function Landing() {
             <Sparkles className="h-3.5 w-3.5" /> AI-Powered Smart City Platform
           </p>
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight">
-            <span className="gradient-heading">The Future</span>
+            <span className="gradient-heading">
+              <TypewriterText text="The Future" speed={45} showCursor={false} />
+            </span>
             <br />
             <span className="text-slate-100">of Urban</span>{" "}
             <span className="gradient-heading">Intelligence</span>
@@ -138,6 +148,10 @@ export default function Landing() {
 
         {/* 3D scene */}
         <div className="relative h-[420px] md:h-[520px] lg:h-[600px]">
+          {/* Cinematic orb halo behind 3D scene */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-70">
+            <CinematicOrb size={320} color="cyan" intensity={1.05} className="animate-float-slow" />
+          </div>
           <Suspense fallback={
             <div className="h-full w-full flex items-center justify-center">
               <div className="h-32 w-32 rounded-full bg-gradient-to-br from-cyan-500/40 via-blue-500/30 to-purple-500/30 blur-md animate-pulse" />
