@@ -148,6 +148,10 @@ export default function Landing() {
 
         {/* 3D scene */}
         <div className="relative h-[420px] md:h-[520px] lg:h-[600px]">
+          {/* Cinematic orb halo behind 3D scene */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-70">
+            <CinematicOrb size={320} color="cyan" intensity={1.05} className="animate-float-slow" />
+          </div>
           <Suspense fallback={
             <div className="h-full w-full flex items-center justify-center">
               <div className="h-32 w-32 rounded-full bg-gradient-to-br from-cyan-500/40 via-blue-500/30 to-purple-500/30 blur-md animate-pulse" />
