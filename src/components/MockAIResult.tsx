@@ -94,15 +94,7 @@ export default function MockAIResult({ loading, result, severity, actions, domai
             <p className="text-xs text-slate-500">Streaming neural inference…</p>
           </div>
         </div>
-        <div className="flex items-center gap-3 text-slate-400">
-          <Loader2 className="h-4 w-4 animate-spin text-cyan-400" />
-          <span className="text-sm">Analyzing input</span>
-          <span className="flex gap-1 ml-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse animation-delay-200" />
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse animation-delay-400" />
-          </span>
-        </div>
+        <AIThinkingWave label="Streaming neural inference…" size="md" />
         <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-white/5">
           <motion.div
             className="h-full bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400"
