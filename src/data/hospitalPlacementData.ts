@@ -274,6 +274,40 @@ export const AREAS: AreaFactors[] = [
   },
 ];
 
+export const AREA_COORDS: Record<string, { lat: number; lng: number; areaId: string }> = {
+  mirpur: { lat: 23.8223, lng: 90.3654, areaId: 'mirpur' },
+  badda: { lat: 23.7806, lng: 90.4329, areaId: 'badda' },
+  demra: { lat: 23.7245, lng: 90.4705, areaId: 'demra' },
+  shyamoli: { lat: 23.7731, lng: 90.3584, areaId: 'shyamoli' },
+  dhanmondi: { lat: 23.7461, lng: 90.3742, areaId: 'dhanmondi' },
+  uttara: { lat: 23.8759, lng: 90.3795, areaId: 'uttara' },
+  gazipur: { lat: 23.9999, lng: 90.4203, areaId: 'gazipur' },
+  narayanganj: { lat: 23.6238, lng: 90.5000, areaId: 'narayanganj' },
+  savar: { lat: 23.8583, lng: 90.2667, areaId: 'savar' },
+  chattogram: { lat: 22.3569, lng: 91.7832, areaId: 'chattogram' },
+  sylhet: { lat: 24.8949, lng: 91.8687, areaId: 'sylhet' },
+  rajshahi: { lat: 24.3745, lng: 88.6042, areaId: 'rajshahi' },
+  khulna: { lat: 22.8456, lng: 89.5403, areaId: 'khulna' },
+  barishal: { lat: 22.7010, lng: 90.3535, areaId: 'barishal' },
+  rangpur: { lat: 25.7439, lng: 89.2752, areaId: 'rangpur' },
+  mymensingh: { lat: 24.7471, lng: 90.4203, areaId: 'mymensingh' },
+};
+
+export function matchCoordsToArea(lat: number, lng: number): string {
+  let bestMatch = 'mirpur';
+  let minDist = Infinity;
+
+  Object.values(AREA_COORDS).forEach((coord) => {
+    const dist = Math.hypot(lat - coord.lat, lng - coord.lng);
+    if (dist < minDist) {
+      minDist = dist;
+      bestMatch = coord.areaId;
+    }
+  });
+
+  return bestMatch;
+}
+
 export interface PlacementResult {
   score: number;
   recommendation: 'Strongly Recommended' | 'Recommended with Conditions' | 'Needs Further Review' | 'Not Recommended';
