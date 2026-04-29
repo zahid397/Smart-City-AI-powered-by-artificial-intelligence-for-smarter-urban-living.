@@ -92,11 +92,7 @@ export default function HospitalPlacementPage() {
   };
 
   const applyManualLocation = (value = manualLocation) => {
-    const matched = matchManualArea(value);
-    if (!matched) {
-      showToast('Please pick a supported area below');
-      return;
-    }
+    const matched = matchManualArea(value) ?? AREAS[0];
     handleAreaSelect(matched.id);
   };
 
