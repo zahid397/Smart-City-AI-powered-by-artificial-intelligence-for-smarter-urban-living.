@@ -197,6 +197,40 @@ export default function HospitalPlacementPage() {
           </div>
         </div>
 
+        {/* 3D Holo Hero */}
+        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-[#020817] via-[#06121F] to-[#020817]">
+          <div className="absolute inset-0 opacity-30 pointer-events-none"
+            style={{
+              backgroundImage:
+                'linear-gradient(rgba(6,182,212,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.18) 1px, transparent 1px)',
+              backgroundSize: '40px 40px',
+              maskImage: 'radial-gradient(circle at 50% 50%, black 30%, transparent 80%)',
+            }}
+          />
+          <div className="relative grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-center p-6">
+            <div>
+              <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-3 py-1 mb-3">
+                <Sparkles className="h-3 w-3" /> Live AI Engine
+              </div>
+              <h2 className="text-xl md:text-2xl font-bold text-white leading-tight">
+                Holographic Placement Intelligence
+              </h2>
+              <p className="text-sm text-white/60 mt-2 max-w-md">
+                Real-time multi-factor analysis across population, mobility, environment and healthcare
+                coverage — visualized as a rotating decision core.
+              </p>
+              <div className="flex flex-wrap gap-2 mt-4">
+                {['Population', 'Mobility', 'Climate', 'Coverage'].map((t) => (
+                  <span key={t} className="text-[10px] uppercase tracking-wider text-cyan-200/80 bg-white/5 border border-white/10 rounded-md px-2 py-1">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <HoloCube3D size={200} className="h-[260px] w-[260px] md:h-[280px] md:w-[280px]" />
+          </div>
+        </div>
+
         {/* Info banner */}
         <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-2xl p-5">
           <div className="flex items-start gap-3 mb-3">
@@ -236,7 +270,11 @@ export default function HospitalPlacementPage() {
           manualLocation={manualLocation}
           onManualChange={setManualLocation}
           onRequest={requestLocation}
+          onDetectByIP={detectByIP}
+          ipLoading={ipLoading}
+          nearest={nearest}
         />
+
 
         {/* Two column */}
         <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-6">
