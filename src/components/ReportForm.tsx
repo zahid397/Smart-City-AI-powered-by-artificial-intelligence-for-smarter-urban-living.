@@ -96,11 +96,26 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
     setLoading(true);
     setAiResponse(null);
     try {
-      // 1. Get AI triage
+      // 1. Upload photo (if attached)
+      let photo_url: string | null = null;
+      if (photoFile) {
+        setUploadingPhoto(true);
+        const ext = photoFile.name.split(".").pop()?.toLowerCase() || "jpg";
+        const path = `${user!.id}/${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("report-photos")
+          .upload(path, photoFile, { contentType: photoFile.type, upsert: false });
+        setUploadingPhoto(false);
+        if (upErr) throw new Error(`Photo upload failed: ${upErr.message}`);
+        const { data: pub } = supabase.storage.from("report-photos").getPublicUrl(path);
+        photo_url = pub.publicUrl;
+      }
+
+      // 2. Get AI triage
       const aiText = `Title: ${title}\nCategory: ${category}\nLocation: ${location}\nPriority: ${priority}\nDescription: ${description}`;
       const ai = await analyzeWithAI("city", aiText);
 
-      // 2. Insert into DB (RLS also enforces user_id = auth.uid())
+      // 3. Insert into DB (RLS also enforces user_id = auth.uid())
       const { error } = await supabase.from("city_reports").insert({
         user_id: user!.id,
         title,
@@ -110,6 +125,7 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
         description,
         status: "Under Review",
         ai_response: ai.message,
+        photo_url,
       });
       if (error) throw error;
 
@@ -123,6 +139,7 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
       setTitle("");
       setLocation("");
       setDescription("");
+      clearPhoto();
       onSubmitted();
     } catch (e: any) {
       toast.error(e?.message || "Failed to submit report");
