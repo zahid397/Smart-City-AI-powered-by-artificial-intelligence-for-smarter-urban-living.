@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import AmbientBackground from "@/components/AmbientBackground";
 import { Button } from "@/components/ui/button";
+import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText, CinematicOrb } from "@/components/effects";
 
 const HeroScene3D = lazy(() => import("@/components/HeroScene3D"));
 
