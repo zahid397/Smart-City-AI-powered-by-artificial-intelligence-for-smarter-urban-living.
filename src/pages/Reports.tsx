@@ -193,6 +193,11 @@ export default function Reports() {
                     </div>
                     <h4 className="font-semibold mb-1.5">{r.title}</h4>
                     <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{r.description}</p>
+                    {r.photo_url && (
+                      <a href={r.photo_url} target="_blank" rel="noopener noreferrer" className="block mb-3 rounded-lg overflow-hidden border border-white/10 hover:border-primary/40 transition-colors">
+                        <img src={r.photo_url} alt={`Photo for ${r.title}`} loading="lazy" className="w-full max-h-48 object-cover" />
+                      </a>
+                    )}
                     {r.ai_response && (
                       <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 mb-3">
                         <p className="text-[10px] uppercase tracking-wider text-primary font-semibold mb-1">AI Analysis</p>
