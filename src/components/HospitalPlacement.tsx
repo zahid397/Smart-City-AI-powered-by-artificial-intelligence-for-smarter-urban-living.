@@ -168,28 +168,76 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
 
   return (
     <div className="space-y-5">
-      {/* Section A — Selector */}
-      <div>
-        <label className="text-xs uppercase tracking-[0.2em] text-white/60 font-semibold mb-2 block">
-          Select Area for Analysis
-        </label>
-        <div className="relative">
-          <select
-            value={activeId}
-            onChange={(e) => handleAreaChange(e.target.value)}
-            className="w-full appearance-none bg-white/5 backdrop-blur border border-white/10 rounded-xl px-4 py-3 pr-10 text-white text-sm font-medium focus:outline-none focus:border-cyan-500/50 transition-colors"
-          >
-            {AREAS.map((a) => (
-              <option key={a.id} value={a.id} className="bg-[#020817] text-white">
-                {a.name} — {a.population} residents
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
-        </div>
-        <p className="text-xs text-white/40 mt-2">{area.description}</p>
-        <p className="text-[11px] text-cyan-400/70 mt-1">Select a Dhaka neighborhood to begin AI-assisted analysis</p>
+      {/* Mode toggle */}
+      <div className="inline-flex p-1 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold">
+        <button
+          type="button"
+          onClick={() => { setCustomMode(false); setResult(null); }}
+          className={`px-3 py-1.5 rounded-lg transition-colors ${!customMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-white/60 hover:text-white'}`}
+        >
+          Preset Areas
+        </button>
+        <button
+          type="button"
+          onClick={() => { setCustomMode(true); setResult(null); setCustomArea({ ...presetArea, id: 'custom', name: 'Custom Area', description: 'User-defined inputs for ad-hoc placement analysis.' }); }}
+          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${customMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-white/60 hover:text-white'}`}
+        >
+          <Sliders className="h-3 w-3" /> Custom Inputs
+        </button>
       </div>
+
+      {/* Section A — Selector or custom inputs */}
+      {!customMode ? (
+        <div>
+          <label className="text-xs uppercase tracking-[0.2em] text-white/60 font-semibold mb-2 block">
+            Select Area for Analysis
+          </label>
+          <div className="relative">
+            <select
+              value={activeId}
+              onChange={(e) => handleAreaChange(e.target.value)}
+              className="w-full appearance-none bg-white/5 backdrop-blur border border-white/10 rounded-xl px-4 py-3 pr-10 text-white text-sm font-medium focus:outline-none focus:border-cyan-500/50 transition-colors"
+            >
+              {AREAS.map((a) => (
+                <option key={a.id} value={a.id} className="bg-[#020817] text-white">
+                  {a.name} — {a.population} residents
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
+          </div>
+          <p className="text-xs text-white/40 mt-2">{area.description}</p>
+          <p className="text-[11px] text-cyan-400/70 mt-1">Select a Dhaka neighborhood to begin AI-assisted analysis</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-[11px] text-cyan-400/70">Adjust the inputs below to model a hypothetical area.</p>
+          {[
+            { key: 'populationDensity' as const, label: 'Population Density', hint: '0 = sparse · 100 = very dense' },
+            { key: 'roadAccessibility' as const, label: 'Road Accessibility', hint: '0 = poor · 100 = excellent' },
+            { key: 'floodRisk' as const, label: 'Flood Risk', hint: '0 = none · 100 = severe' },
+            { key: 'airPollution' as const, label: 'Air Pollution', hint: '0 = clean · 100 = hazardous' },
+            { key: 'existingHospitalCoverage' as const, label: 'Existing Hospital Coverage (%)', hint: '0% = none · 100% = saturated' },
+            { key: 'waterQuality' as const, label: 'Water Quality', hint: '0 = poor · 100 = excellent' },
+          ].map((s) => (
+            <div key={s.key}>
+              <div className="flex items-center justify-between text-xs mb-1">
+                <label className="text-white/70 font-medium">{s.label}</label>
+                <span className="text-cyan-300 font-bold tabular-nums">{customArea[s.key] as number}</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={customArea[s.key] as number}
+                onChange={(e) => updateCustom(s.key, Number(e.target.value))}
+                className="w-full accent-cyan-400"
+              />
+              <p className="text-[10px] text-white/40">{s.hint}</p>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Section B — Factor cards */}
       <div className="grid grid-cols-2 gap-3">
