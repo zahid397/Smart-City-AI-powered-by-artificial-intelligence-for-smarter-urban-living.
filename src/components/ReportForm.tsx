@@ -53,9 +53,17 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!requireAuth("submit a report")) return;
-    if (!title.trim() || !location.trim() || description.trim().length < 50) {
-      toast.error("Please complete all fields", {
-        description: "Description must be at least 50 characters.",
+    if (!title.trim()) {
+      toast.error("Title is required", { description: "Give your report a short, clear title." });
+      return;
+    }
+    if (!location.trim()) {
+      toast.error("Location is required", { description: "e.g. Mirpur 10, Dhaka" });
+      return;
+    }
+    if (description.trim().length < 50) {
+      toast.error("Description too short", {
+        description: `Add ${50 - description.trim().length} more character(s) — minimum 50 for AI analysis.`,
       });
       return;
     }
