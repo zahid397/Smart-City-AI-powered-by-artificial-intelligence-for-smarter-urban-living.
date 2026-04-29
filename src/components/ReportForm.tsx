@@ -301,7 +301,7 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
       >
         {loading ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" /> AI is analyzing...
+            <Loader2 className="h-4 w-4 animate-spin" /> {uploadingPhoto ? "Uploading photo…" : "AI is analyzing..."}
           </>
         ) : (
           <>
