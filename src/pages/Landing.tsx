@@ -101,7 +101,9 @@ export default function Landing() {
             <Sparkles className="h-3.5 w-3.5" /> AI-Powered Smart City Platform
           </p>
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight">
-            <span className="gradient-heading">The Future</span>
+            <span className="gradient-heading">
+              <TypewriterText text="The Future" speed={45} showCursor={false} />
+            </span>
             <br />
             <span className="text-slate-100">of Urban</span>{" "}
             <span className="gradient-heading">Intelligence</span>
