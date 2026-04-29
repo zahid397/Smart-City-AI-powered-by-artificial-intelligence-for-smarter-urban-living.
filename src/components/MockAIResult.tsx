@@ -1,4 +1,4 @@
-import { Brain, Sparkles, Loader2, ShieldCheck, CheckCircle2, Copy, Check, Bookmark } from "lucide-react";
+import { Brain, Sparkles, ShieldCheck, CheckCircle2, Copy, Check, Bookmark } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { notificationsStore, NotifType } from "@/utils/notificationsStore";
+import { AIThinkingWave, TypewriterText, EnergyPulseRing } from "@/components/effects";
 
 interface MockAIResultProps {
   loading: boolean;
