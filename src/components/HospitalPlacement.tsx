@@ -45,13 +45,25 @@ const FactorTooltip = ({ active, payload }: any) => {
 export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChange }: Props) {
   const [internalId, setInternalId] = useState<string>(AREAS[0].id);
   const activeId = selectedAreaId ?? internalId;
-  const area = AREAS.find((a) => a.id === activeId) ?? AREAS[0];
+  const presetArea = AREAS.find((a) => a.id === activeId) ?? AREAS[0];
+  const [customMode, setCustomMode] = useState(false);
+  const [customArea, setCustomArea] = useState<AreaFactors>(() => ({ ...presetArea, id: 'custom', name: 'Custom Area', description: 'User-defined inputs for ad-hoc placement analysis.' }));
+  const area = customMode ? customArea : presetArea;
   const [result, setResult] = useState<PlacementResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const { user, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
 
   const handleAreaChange = (id: string) => {
     if (onAreaChange) onAreaChange(id);
     else setInternalId(id);
+    setResult(null);
+  };
+
+  const updateCustom = (k: keyof AreaFactors, v: number) => {
+    setCustomArea((c) => ({ ...c, [k]: v }));
     setResult(null);
   };
 
@@ -63,7 +75,81 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
       setResult(r);
       setLoading(false);
       onResult?.(area, r);
-    }, 1500);
+    }, 1200);
+  };
+
+  const buildReportText = (r: PlacementResult) => {
+    const lines = [
+      `Smart Hospital Placement Recommendation`,
+      `Area: ${area.name}`,
+      `Score: ${r.score}/100 — ${r.recommendation}`,
+      ``,
+      `Inputs:`,
+      `• Population density: ${area.populationDensity}/100`,
+      `• Road accessibility: ${area.roadAccessibility}/100`,
+      `• Flood risk: ${area.floodRisk}/100`,
+      `• Air pollution: ${area.airPollution}/100`,
+      `• Existing hospital coverage: ${area.existingHospitalCoverage}%`,
+      `• Water quality: ${area.waterQuality}/100`,
+      ``,
+      `Summary: ${r.explanation}`,
+      ``,
+      `Supporting factors:`,
+      ...r.reasons.map((x) => `  - ${x}`),
+      ``,
+      `Risks:`,
+      ...r.risks.map((x) => `  - ${x}`),
+    ];
+    return lines.join('\n');
+  };
+
+  const handleCopy = async () => {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(buildReportText(result));
+      toast.success('Recommendation copied to clipboard');
+    } catch {
+      toast.error('Could not access clipboard');
+    }
+  };
+
+  const handleSave = async () => {
+    if (!result) return;
+    if (authLoading) {
+      toast.message('Checking your session…');
+      return;
+    }
+    if (!user) {
+      toast.error('Sign in required to save report', {
+        description: 'Reports are tied to your account.',
+        action: { label: 'Sign in', onClick: () => navigate('/auth') },
+      });
+      return;
+    }
+    setSaving(true);
+    try {
+      const { error } = await supabase.from('city_reports').insert({
+        user_id: user.id,
+        title: `Hospital placement: ${area.name}`,
+        category: 'Smart Planning',
+        location: area.name,
+        priority: result.score >= 75 ? 'High' : result.score >= 55 ? 'Medium' : 'Low',
+        description: buildReportText(result),
+        status: 'Under Review',
+        ai_response: `${result.recommendation} (score ${result.score}/100). ${result.explanation}`,
+      });
+      if (error) throw error;
+      toast.success('Saved to your reports');
+      notificationsStore.add(user.id, {
+        type: 'city',
+        title: `Placement saved: ${area.name}`,
+        message: `${result.recommendation} — score ${result.score}/100`,
+      });
+    } catch (e: any) {
+      toast.error(e?.message || 'Failed to save report');
+    } finally {
+      setSaving(false);
+    }
   };
 
   // Score ring math
