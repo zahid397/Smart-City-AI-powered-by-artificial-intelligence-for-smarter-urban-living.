@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Building2, ChevronDown, AlertTriangle, CheckCircle, Info, BarChart3, Loader2,
   Users, Navigation, Droplets, Wind, Copy, Save, Sliders,
@@ -13,7 +13,7 @@ import { notificationsStore } from '@/utils/notificationsStore';
 
 interface Props {
   onResult?: (area: AreaFactors, result: PlacementResult) => void;
-  selectedAreaId?: string;
+  selectedAreaId?: string | null;
   onAreaChange?: (id: string) => void;
 }
 
@@ -44,7 +44,7 @@ const FactorTooltip = ({ active, payload }: any) => {
 
 export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChange }: Props) {
   const [internalId, setInternalId] = useState<string>(AREAS[0].id);
-  const activeId = selectedAreaId ?? internalId;
+  const activeId = selectedAreaId === null ? '' : selectedAreaId ?? internalId;
   const presetArea = AREAS.find((a) => a.id === activeId) ?? AREAS[0];
   const [customMode, setCustomMode] = useState(false);
   const [customArea, setCustomArea] = useState<AreaFactors>(() => ({ ...presetArea, id: 'custom', name: 'Custom Area', description: 'User-defined inputs for ad-hoc placement analysis.' }));
@@ -55,11 +55,20 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
 
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const isControlled = selectedAreaId !== undefined;
+  const hasSelectedArea = customMode || (isControlled ? Boolean(selectedAreaId) : Boolean(internalId));
+
+  useEffect(() => {
+    if (!customMode && result && hasSelectedArea) {
+      const r = analyzePlacement(area);
+      setResult(r);
+      onResult?.(area, r);
+    }
+  }, [activeId]);
 
   const handleAreaChange = (id: string) => {
     if (onAreaChange) onAreaChange(id);
     else setInternalId(id);
-    setResult(null);
   };
 
   const updateCustom = (k: keyof AreaFactors, v: number) => {
@@ -68,6 +77,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
   };
 
   const handleAnalyze = () => {
+    if (!hasSelectedArea) return;
     setLoading(true);
     setResult(null);
     setTimeout(() => {
@@ -167,7 +177,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
   ];
 
   return (
-    <div className="space-y-5">
+    <div id="analysis-section" className="space-y-5 scroll-mt-20">
       {/* Mode toggle */}
       <div className="inline-flex p-1 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold">
         <button
@@ -198,6 +208,11 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
               onChange={(e) => handleAreaChange(e.target.value)}
               className="w-full appearance-none bg-white/5 backdrop-blur border border-white/10 rounded-xl px-4 py-3 pr-10 text-white text-sm font-medium focus:outline-none focus:border-cyan-500/50 transition-colors"
             >
+              {isControlled && !selectedAreaId && (
+                <option value="" disabled className="bg-[#020817] text-white/50">
+                  Select an area first
+                </option>
+              )}
               {AREAS.map((a) => (
                 <option key={a.id} value={a.id} className="bg-[#020817] text-white">
                   {a.name} — {a.population} residents
@@ -206,7 +221,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
             </select>
             <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
           </div>
-          <p className="text-xs text-white/40 mt-2">{area.description}</p>
+          {hasSelectedArea && <p className="text-xs text-white/40 mt-2">{area.description}</p>}
           <p className="text-[11px] text-cyan-400/70 mt-1">Select a Dhaka neighborhood to begin AI-assisted analysis</p>
         </div>
       ) : (
@@ -239,44 +254,78 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
         </div>
       )}
 
-      {/* Section B — Factor cards */}
-      <div className="grid grid-cols-2 gap-3">
-        {factorCards.map((f) => {
-          const Icon = f.icon;
-          return (
-            <div key={f.label} className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-3 hover:border-cyan-500/30 transition-colors">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-lg p-1.5">
-                  <Icon className="h-3.5 w-3.5 text-cyan-400" />
+      {/* Section B — Empty state or factor cards */}
+      {!hasSelectedArea && !customMode ? (
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mx-auto mb-4">
+            <Building2 className="w-6 h-6 text-cyan-400/60" />
+          </div>
+          <h3 className="text-white/60 font-semibold mb-2">No Area Selected</h3>
+          <p className="text-white/35 text-sm leading-relaxed max-w-xs mx-auto">
+            Pick any Dhaka neighborhood above to see its hospital placement suitability analysis.
+          </p>
+          <div className="flex flex-wrap gap-2 justify-center mt-4">
+            {AREAS.slice(0, 3).map((tryArea) => (
+              <button
+                key={tryArea.id}
+                type="button"
+                onClick={() => handleAreaChange(tryArea.id)}
+                className="px-3 py-1.5 rounded-full text-xs bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 hover:bg-cyan-500/20 transition-all"
+              >
+                Try {tryArea.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          {factorCards.map((f) => {
+            const Icon = f.icon;
+            return (
+              <div key={f.label} className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-3 hover:border-cyan-500/30 transition-colors">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-lg p-1.5">
+                    <Icon className="h-3.5 w-3.5 text-cyan-400" />
+                  </div>
+                  <span className="text-[11px] text-white/60 font-medium leading-tight">{f.label}</span>
                 </div>
-                <span className="text-[11px] text-white/60 font-medium leading-tight">{f.label}</span>
+                <div className="flex items-baseline justify-between">
+                  <span className="text-xl font-bold text-white">{f.value}<span className="text-xs text-white/40">{f.suffix}</span></span>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full border ${f.color} font-semibold`}>
+                    {f.value}
+                  </span>
+                </div>
               </div>
-              <div className="flex items-baseline justify-between">
-                <span className="text-xl font-bold text-white">{f.value}<span className="text-xs text-white/40">{f.suffix}</span></span>
-                <span className={`text-[10px] px-2 py-0.5 rounded-full border ${f.color} font-semibold`}>
-                  {f.value}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Section C — Analyze button */}
       <button
         onClick={handleAnalyze}
-        disabled={loading}
-        className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-white font-bold rounded-xl py-3 px-4 flex items-center justify-center gap-2 transition-all duration-300 hover:shadow-[0_0_30px_rgba(6,182,212,0.4)] disabled:opacity-70 disabled:cursor-not-allowed"
+        disabled={!hasSelectedArea || loading}
+        title={!hasSelectedArea ? 'Please select an area first' : ''}
+        className={`w-full py-3.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all ${
+          hasSelectedArea
+            ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white hover:from-cyan-400 hover:to-blue-500 hover:scale-[1.01] shadow-[0_0_30px_rgba(6,182,212,0.3)] disabled:opacity-70'
+            : 'bg-white/5 text-white/30 border border-white/10 cursor-not-allowed'
+        }`}
       >
         {loading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            <span>Analyzing environmental factors…</span>
+            <span>Analyzing…</span>
+          </>
+        ) : !hasSelectedArea ? (
+          <>
+            <BarChart3 className="h-4 w-4" />
+            <span>Select an area to analyze</span>
           </>
         ) : (
           <>
             <BarChart3 className="h-4 w-4" />
-            <span>Analyze Placement Suitability</span>
+            <span>Analyze {area.name}</span>
           </>
         )}
       </button>
