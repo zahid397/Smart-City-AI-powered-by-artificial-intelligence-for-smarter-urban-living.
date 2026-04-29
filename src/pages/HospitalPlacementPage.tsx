@@ -478,12 +478,13 @@ interface LocationCardProps {
   onManualChange: (v: string) => void;
   onRequest: () => void;
   onDetectByIP: () => void;
+  onApplyManual: () => void;
   ipLoading: boolean;
   nearest: { area: AreaFactors; km: number } | null;
 }
 
 function LocationPermissionCard({
-  state, coords, manualLocation, onManualChange, onRequest, onDetectByIP, ipLoading, nearest,
+  state, coords, manualLocation, onManualChange, onRequest, onDetectByIP, onApplyManual, ipLoading, nearest,
 }: LocationCardProps) {
   const variants = {
     idle: { color: 'cyan', icon: <LocateFixed className="h-5 w-5 text-cyan-400" />, title: 'Find nearest medical area for you', desc: 'Allow location to auto-suggest the closest Dhaka neighborhood for hospital placement analysis.' },
@@ -561,11 +562,38 @@ function LocationPermissionCard({
             type="text"
             value={manualLocation}
             onChange={(e) => onManualChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') onApplyManual();
+            }}
             placeholder="e.g. Mirpur 10, Dhaka"
             className="w-full rounded-xl bg-white/5 border border-white/10 focus:border-cyan-500/50 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none"
           />
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onApplyManual}
+              disabled={!manualLocation.trim()}
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-200 disabled:opacity-50"
+            >
+              <Search className="h-3.5 w-3.5" />
+              Help AI with this location
+            </button>
+            {AREAS.slice(0, 6).map((area) => (
+              <button
+                key={area.id}
+                type="button"
+                onClick={() => {
+                  onManualChange(area.name);
+                  requestAnimationFrame(onApplyManual);
+                }}
+                className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/70 hover:border-cyan-500/30 hover:text-cyan-200"
+              >
+                {area.name}
+              </button>
+            ))}
+          </div>
           <p className="text-[10px] text-white/40 mt-1.5">
-            This is only used as a label. Pick a preset area or use Custom Inputs below to drive the analysis.
+            GPS blocked? Type any supported Bangladesh area/district and the AI will switch to the closest planning profile.
           </p>
         </div>
       )}
