@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import {
   Building2, ChevronDown, AlertTriangle, CheckCircle, Info, BarChart3, Loader2,
-  Users, Navigation, Droplets, Wind,
+  Users, Navigation, Droplets, Wind, Copy, Save, Sliders,
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { AREAS, analyzePlacement, type AreaFactors, type PlacementResult } from '@/data/hospitalPlacementData';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
+import { notificationsStore } from '@/utils/notificationsStore';
 
 interface Props {
   onResult?: (area: AreaFactors, result: PlacementResult) => void;
