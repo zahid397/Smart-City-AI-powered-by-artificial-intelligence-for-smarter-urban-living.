@@ -37,6 +37,7 @@ interface DBReport {
   status: string;
   created_at: string;
   ai_response: string | null;
+  photo_url: string | null;
 }
 
 export default function Reports() {
