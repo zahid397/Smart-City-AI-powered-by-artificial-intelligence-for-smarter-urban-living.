@@ -211,5 +211,6 @@ export default function MockAIResult({ loading, result, severity, actions, domai
         </div>
       </div>
     </motion.div>
+    </EnergyPulseRing>
   );
 }
