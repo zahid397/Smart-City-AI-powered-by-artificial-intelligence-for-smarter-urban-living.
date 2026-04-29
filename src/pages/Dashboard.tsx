@@ -67,6 +67,7 @@ export default function Dashboard() {
             trend={{ value: "12%", up: true }}
             color="warning"
             badge={<Badge className="bg-warning/15 text-warning border-0">Unhealthy</Badge>}
+            float="default"
           />
           <DashboardCard
             title="Flood Risk"
@@ -76,6 +77,7 @@ export default function Dashboard() {
             trend={{ value: "5%", up: true }}
             color="secondary"
             badge={<Badge className="bg-secondary/15 text-secondary border-0">Moderate</Badge>}
+            float="slow"
           />
           <DashboardCard
             title="Health Alerts"
@@ -84,6 +86,7 @@ export default function Dashboard() {
             icon={Heart}
             color="destructive"
             badge={<Badge className="bg-destructive/15 text-destructive border-0">Active</Badge>}
+            float="fast"
           />
           <DashboardCard
             title="City Reports"
@@ -93,6 +96,7 @@ export default function Dashboard() {
             trend={{ value: "8%", up: false }}
             color="primary"
             badge={<Badge className="bg-primary/15 text-primary border-0">Tracking</Badge>}
+            float="slow"
           />
         </div>
 
