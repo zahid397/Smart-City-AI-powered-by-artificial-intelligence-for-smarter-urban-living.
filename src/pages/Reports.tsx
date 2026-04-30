@@ -49,6 +49,7 @@ export default function Reports() {
   const [sort, setSort] = useState<"latest" | "priority">("latest");
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pdfId, setPdfId] = useState<string | null>(null);
 
   const fetchReports = useCallback(async () => {
     setLoading(true);
