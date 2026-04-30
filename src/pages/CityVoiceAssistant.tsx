@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
-import { Mic, MicOff, Send, Volume2, VolumeX, Sparkles, Square, Bot, User, Loader2 } from "lucide-react";
+import { Mic, MicOff, Send, Volume2, VolumeX, Sparkles, Square, Bot, User, Loader2, Check, X, Pencil } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import { cn } from "@/lib/utils";
@@ -52,6 +52,12 @@ export default function CityVoiceAssistantPage() {
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
+
+  // Voice transcription preview
+  const [interimText, setInterimText] = useState("");
+  const [finalText, setFinalText] = useState("");
+  const [pendingTranscript, setPendingTranscript] = useState<string | null>(null);
+  const [editingPending, setEditingPending] = useState(false);
 
   const recognitionRef = useRef<SR | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
