@@ -61,9 +61,21 @@ function matchManualArea(input: string): AreaFactors | null {
 }
 
 function scrollToAnalysis() {
-  setTimeout(() => {
-    document.getElementById('analysis-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 100);
+  // Wait for state/layout to settle before scrolling
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const el = document.getElementById('analysis-section');
+      if (!el) return;
+      const headerOffset = 88; // sticky navbar/header buffer
+      const top = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      // Brief highlight pulse for feedback
+      el.classList.add('ring-2', 'ring-cyan-400/40', 'rounded-2xl', 'transition-all');
+      window.setTimeout(() => {
+        el.classList.remove('ring-2', 'ring-cyan-400/40');
+      }, 1400);
+    }, 150);
+  });
 }
 
 export default function HospitalPlacementPage() {
