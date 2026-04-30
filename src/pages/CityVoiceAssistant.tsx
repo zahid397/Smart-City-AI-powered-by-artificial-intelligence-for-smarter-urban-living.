@@ -150,6 +150,28 @@ export default function CityVoiceAssistantPage() {
     setIsListening(false);
   };
 
+  const confirmPending = () => {
+    if (!pendingTranscript) return;
+    const text = pendingTranscript.trim();
+    setPendingTranscript(null);
+    setEditingPending(false);
+    setFinalText("");
+    sendMessage(text);
+  };
+
+  const cancelPending = () => {
+    setPendingTranscript(null);
+    setEditingPending(false);
+    setFinalText("");
+  };
+
+  const editPending = () => {
+    if (!pendingTranscript) return;
+    setInput(pendingTranscript);
+    setPendingTranscript(null);
+    setEditingPending(false);
+  };
+
   const sendMessage = async (raw?: string) => {
     const text = (raw ?? input).trim();
     if (!text || isStreaming) return;
