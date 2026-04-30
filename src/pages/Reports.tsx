@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
-import { FileWarning, MapPin, FileText, Inbox, Loader2, Trash2 } from "lucide-react";
+import { FileWarning, MapPin, FileText, Inbox, Loader2, Trash2, FileDown } from "lucide-react";
+import jsPDF from "jspdf";
 import DashboardLayout from "@/components/DashboardLayout";
 import ReportForm from "@/components/ReportForm";
 import { Badge } from "@/components/ui/badge";
@@ -48,6 +49,7 @@ export default function Reports() {
   const [sort, setSort] = useState<"latest" | "priority">("latest");
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pdfId, setPdfId] = useState<string | null>(null);
 
   const fetchReports = useCallback(async () => {
     setLoading(true);
@@ -108,6 +110,100 @@ export default function Reports() {
     if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
     return d.toLocaleDateString();
   };
+
+  const downloadPDF = async (r: DBReport) => {
+    setPdfId(r.id);
+    try {
+      const doc = new jsPDF({ unit: "pt", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 48;
+      let y = 0;
+
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, pageW, 90, "F");
+      doc.setFillColor(59, 130, 246);
+      doc.rect(0, 86, pageW, 4, "F");
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(20);
+      doc.text("Smart City AI", margin, 42);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(11);
+      doc.setTextColor(186, 230, 253);
+      doc.text("Report Summary", margin, 64);
+
+      doc.setFontSize(9);
+      doc.setTextColor(148, 163, 184);
+      doc.text(`Generated: ${new Date().toLocaleString()}`, pageW - margin, 64, { align: "right" });
+      doc.text(`ID: ${r.id.slice(0, 8)}`, pageW - margin, 42, { align: "right" });
+
+      y = 130;
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      const titleLines = doc.splitTextToSize(r.title, pageW - margin * 2);
+      doc.text(titleLines, margin, y);
+      y += titleLines.length * 22 + 6;
+
+      const chip = (label: string, value: string, x: number) => {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(label.toUpperCase(), x, y);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(11);
+        doc.setTextColor(15, 23, 42);
+        doc.text(value, x, y + 14);
+      };
+      chip("Category", r.category, margin);
+      chip("Priority", r.priority, margin + 160);
+      chip("Status", r.status, margin + 320);
+      y += 38;
+
+      doc.setDrawColor(226, 232, 240);
+      doc.line(margin, y, pageW - margin, y);
+      y += 24;
+
+      const section = (title: string, body: string) => {
+        if (y > pageH - 120) { doc.addPage(); y = margin; }
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10);
+        doc.setTextColor(59, 130, 246);
+        doc.text(title, margin, y);
+        y += 16;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(11);
+        doc.setTextColor(30, 41, 59);
+        const lines = doc.splitTextToSize(body || "-", pageW - margin * 2);
+        doc.text(lines, margin, y);
+        y += lines.length * 15 + 18;
+      };
+
+      section("LOCATION", r.location);
+      section("TIMESTAMP", `${new Date(r.created_at).toLocaleString()}  (${formatTime(r.created_at)})`);
+      section("DESCRIPTION", r.description);
+      if (r.ai_response) section("AI ANALYSIS", r.ai_response);
+
+      doc.setDrawColor(226, 232, 240);
+      doc.line(margin, pageH - 50, pageW - margin, pageH - 50);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(148, 163, 184);
+      doc.text("Smart City AI - Report generated automatically", margin, pageH - 30);
+      doc.text("smartcityai.app", pageW - margin, pageH - 30, { align: "right" });
+
+      doc.save(`report-${r.id.slice(0, 8)}.pdf`);
+      toast.success("PDF downloaded");
+    } catch (e) {
+      toast.error("Failed to generate PDF");
+    } finally {
+      setPdfId(null);
+    }
+  };
+
 
   return (
     <DashboardLayout title="City Reports">
@@ -212,12 +308,22 @@ export default function Reports() {
                       <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary">
                         <FileText className="h-3 w-3 mr-1" /> {r.status}
                       </Badge>
+                      <button
+                        type="button"
+                        onClick={() => downloadPDF(r)}
+                        disabled={pdfId === r.id}
+                        className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-white bg-gradient-to-r from-blue-500 via-cyan-500 to-purple-500 hover:opacity-90 active:scale-95 transition-all shadow-sm shadow-cyan-500/30 disabled:opacity-50"
+                        aria-label={`Download PDF for ${r.title}`}
+                      >
+                        {pdfId === r.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <FileDown className="h-3 w-3" />}
+                        Download PDF
+                      </button>
                       {user && r.user_id === user.id && (
                         <button
                           type="button"
                           onClick={() => handleDelete(r)}
                           disabled={deletingId === r.id}
-                          className="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md text-rose-300 hover:bg-rose-500/10 ring-1 ring-rose-500/20 hover:ring-rose-500/40 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-rose-300 hover:bg-rose-500/10 ring-1 ring-rose-500/20 hover:ring-rose-500/40 disabled:opacity-50"
                           aria-label={`Delete report ${r.title}`}
                         >
                           {deletingId === r.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
