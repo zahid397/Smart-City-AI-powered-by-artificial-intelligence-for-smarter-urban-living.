@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   Wind, Droplets, Heart, Building2, FileWarning, HeartPulse,
-  Siren, MapPin, Activity, ArrowRight,
+  Siren, MapPin, Activity, ArrowRight, Sparkles, Zap,
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -14,6 +14,7 @@ import AlertCard from "@/components/AlertCard";
 import ChartCard from "@/components/ChartCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HoloCube3D } from "@/components/effects";
 import { weeklyRiskChart, reportCategories, alerts as initialAlerts } from "@/data/mockData";
 
 const DISMISSED_KEY = "smartlife_dismissed_alerts";
