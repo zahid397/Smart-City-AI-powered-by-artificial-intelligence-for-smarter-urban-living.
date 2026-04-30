@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
-import { FileWarning, MapPin, FileText, Inbox, Loader2, Trash2 } from "lucide-react";
+import { FileWarning, MapPin, FileText, Inbox, Loader2, Trash2, FileDown } from "lucide-react";
+import jsPDF from "jspdf";
 import DashboardLayout from "@/components/DashboardLayout";
 import ReportForm from "@/components/ReportForm";
 import { Badge } from "@/components/ui/badge";
