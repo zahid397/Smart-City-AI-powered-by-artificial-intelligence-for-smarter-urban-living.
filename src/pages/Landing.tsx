@@ -9,6 +9,7 @@ import AmbientBackground from "@/components/AmbientBackground";
 import { Button } from "@/components/ui/button";
 import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText, CinematicOrb } from "@/components/effects";
 import smartCityHero from "@/assets/smart-city-hero.png";
+import LiveCityPreview from "@/components/LiveCityPreview";
 
 const HeroScene3D = lazy(() => import("@/components/HeroScene3D"));
 
@@ -205,6 +206,9 @@ export default function Landing() {
           />
         </motion.div>
       </section>
+
+      {/* LIVE DASHBOARD PREVIEW */}
+      <LiveCityPreview />
 
 
       {/* PROBLEM */}
