@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Car, Wind, Zap, ShieldCheck, Trash2, Activity, Sparkles, TrendingUp, Cpu,
+  Car, Wind, Zap, ShieldCheck, Trash2, Activity, Sparkles, TrendingUp, Cpu, Download, Loader2,
 } from "lucide-react";
+import { toast } from "sonner";
 
 /**
  * LiveCityPreview — animated, mock "live" smart city dashboard.
@@ -169,6 +170,111 @@ export default function LiveCityPreview() {
   const safety = useTickingValue(128, 110, 160, 3200);
   const waste = useTickingValue(78, 65, 92, 2800);
 
+  const captureRef = useRef<HTMLDivElement>(null);
+  const [exporting, setExporting] = useState(false);
+
+  const exportPDF = async () => {
+    if (!captureRef.current || exporting) return;
+    setExporting(true);
+    try {
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import("html2canvas"),
+        import("jspdf"),
+      ]);
+
+      const node = captureRef.current;
+      const canvas = await html2canvas(node, {
+        backgroundColor: "#020817",
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        windowWidth: node.scrollWidth,
+      });
+
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 28;
+
+      // Header
+      pdf.setFillColor(2, 8, 23);
+      pdf.rect(0, 0, pageW, pageH, "F");
+      pdf.setTextColor(6, 182, 212);
+      pdf.setFontSize(9);
+      pdf.text("SMARTLIFE AI · LIVE CITY REPORT", margin, 28);
+      pdf.setTextColor(226, 232, 240);
+      pdf.setFontSize(16);
+      pdf.text("Smart City Dashboard Snapshot", margin, 50);
+      pdf.setTextColor(148, 163, 184);
+      pdf.setFontSize(9);
+      pdf.text(`Generated: ${new Date().toLocaleString()}`, margin, 66);
+
+      // Snapshot image (fit to width, scale)
+      const imgW = pageW - margin * 2;
+      const imgH = (canvas.height * imgW) / canvas.width;
+      const maxImgH = pageH - 90 - 140; // leave room for readings + footer
+      const finalH = Math.min(imgH, maxImgH);
+      const finalW = (canvas.width * finalH) / canvas.height < imgW
+        ? (canvas.width * finalH) / canvas.height
+        : imgW;
+      const x = (pageW - finalW) / 2;
+      pdf.addImage(imgData, "PNG", x, 82, finalW, finalH, undefined, "FAST");
+
+      // Readings panel
+      let y = 82 + finalH + 20;
+      pdf.setDrawColor(6, 182, 212);
+      pdf.setLineWidth(0.5);
+      pdf.line(margin, y, pageW - margin, y);
+      y += 16;
+      pdf.setTextColor(6, 182, 212);
+      pdf.setFontSize(10);
+      pdf.text("CURRENT READINGS", margin, y);
+      y += 14;
+
+      const rows: Array<[string, string]> = [
+        ["Traffic Flow", `${Math.round(traffic)} % flow — smooth across grid`],
+        ["Air Quality (AQI)", `${Math.round(aqi)} — Good · PM2.5 within safe range`],
+        ["Energy", `${Math.round(energy).toLocaleString()} MWh — grid load balanced`],
+        ["Public Safety", `${Math.round(safety)} resolved — no critical incidents`],
+        ["Waste Mgmt", `${Math.round(waste)} % collection efficiency`],
+      ];
+      pdf.setFontSize(10);
+      rows.forEach(([k, v]) => {
+        pdf.setTextColor(148, 163, 184);
+        pdf.text(k, margin, y);
+        pdf.setTextColor(226, 232, 240);
+        pdf.text(v, margin + 110, y);
+        y += 14;
+      });
+
+      y += 6;
+      pdf.setTextColor(6, 182, 212);
+      pdf.setFontSize(10);
+      pdf.text("AI INSIGHT", margin, y);
+      y += 14;
+      pdf.setTextColor(226, 232, 240);
+      pdf.setFontSize(10);
+      const insight = `All systems nominal. Traffic redirected via Sector 4 to reduce congestion by 12%. Neural Engine online — uptime 99.98%, latency 42ms, 14/14 streams active.`;
+      const lines = pdf.splitTextToSize(insight, pageW - margin * 2);
+      pdf.text(lines, margin, y);
+
+      // Footer
+      pdf.setTextColor(100, 116, 139);
+      pdf.setFontSize(8);
+      pdf.text("AI-generated guidance only. Not a substitute for official advisories.", margin, pageH - 20);
+
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+      pdf.save(`smartlife-city-report-${stamp}.pdf`);
+      toast.success("Report downloaded");
+    } catch (err) {
+      console.error(err);
+      toast.error("Couldn't export PDF. Please try again.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <section className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 pb-16">
       <motion.div
@@ -186,8 +292,17 @@ export default function LiveCityPreview() {
         <p className="text-sm text-slate-400 mt-2 max-w-xl mx-auto">
           A glimpse of the unified control room. Numbers refresh continuously, just like inside the dashboard.
         </p>
+        <button
+          onClick={exportPDF}
+          disabled={exporting}
+          className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-cyan-500/40 bg-gradient-to-r from-cyan-500/15 via-blue-500/10 to-purple-500/15 text-cyan-200 hover:from-cyan-500/25 hover:to-purple-500/25 hover:border-cyan-400 transition disabled:opacity-60 disabled:cursor-wait text-sm font-medium glow-cyan"
+        >
+          {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+          {exporting ? "Generating PDF…" : "Export PDF report"}
+        </button>
       </motion.div>
 
+      <div ref={captureRef} className="rounded-2xl">
       {/* Status bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4 px-4 py-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-xl">
         <div className="flex items-center gap-2 text-xs text-slate-400">
