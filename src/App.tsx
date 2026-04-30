@@ -14,6 +14,7 @@ import Reports from "./pages/Reports.tsx";
 import Emergency from "./pages/Emergency.tsx";
 import Auth from "./pages/Auth.tsx";
 import HospitalPlacementPage from "./pages/HospitalPlacementPage.tsx";
+import CityVoiceAssistant from "./pages/CityVoiceAssistant.tsx";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +34,7 @@ const App = () => (
             <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
             <Route path="/emergency" element={<ProtectedRoute><Emergency /></ProtectedRoute>} />
             <Route path="/placement" element={<ProtectedRoute><HospitalPlacementPage /></ProtectedRoute>} />
+            <Route path="/voice-assistant" element={<ProtectedRoute><CityVoiceAssistant /></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
