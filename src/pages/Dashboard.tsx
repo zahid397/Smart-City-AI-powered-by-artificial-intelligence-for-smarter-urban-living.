@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   Wind, Droplets, Heart, Building2, FileWarning, HeartPulse,
-  Siren, MapPin, Activity, ArrowRight,
+  Siren, MapPin, Activity, ArrowRight, Sparkles, Zap,
 } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -14,6 +14,7 @@ import AlertCard from "@/components/AlertCard";
 import ChartCard from "@/components/ChartCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HoloCube3D } from "@/components/effects";
 import { weeklyRiskChart, reportCategories, alerts as initialAlerts } from "@/data/mockData";
 
 const DISMISSED_KEY = "smartlife_dismissed_alerts";
@@ -51,10 +52,55 @@ export default function Dashboard() {
   return (
     <DashboardLayout title="Overview">
       <div className="space-y-6">
-        <div className="animate-fade-in-up">
-          <p className="text-xs uppercase tracking-[0.25em] text-primary font-semibold">Welcome back</p>
-          <h1 className="text-2xl md:text-3xl font-bold mt-1">Good day, Citizen 👋</h1>
-          <p className="text-muted-foreground text-sm mt-1">Here's what's happening in your city today.</p>
+        {/* Hero with 3D animation + CTA */}
+        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-[#020817] via-[#06121F] to-[#020817] animate-fade-in">
+          <div
+            className="absolute inset-0 opacity-30 pointer-events-none"
+            style={{
+              backgroundImage:
+                'linear-gradient(rgba(6,182,212,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.18) 1px, transparent 1px)',
+              backgroundSize: '40px 40px',
+              maskImage: 'radial-gradient(circle at 50% 50%, black 30%, transparent 80%)',
+            }}
+          />
+          {/* Floating glow blobs */}
+          <div className="absolute -top-16 -left-16 w-64 h-64 bg-cyan-500/20 rounded-full blur-3xl animate-pulse pointer-events-none" />
+          <div className="absolute -bottom-16 -right-16 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl animate-pulse pointer-events-none" style={{ animationDelay: '1s' }} />
+
+          <div className="relative grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-center p-5 md:p-6">
+            <div className="animate-fade-in">
+              <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-3 py-1 mb-3">
+                <Sparkles className="h-3 w-3" /> Live AI Engine
+              </div>
+              <p className="text-xs uppercase tracking-[0.25em] text-cyan-400 font-semibold">Welcome back</p>
+              <h1 className="text-2xl md:text-3xl font-bold mt-1 bg-gradient-to-r from-cyan-300 via-white to-blue-400 bg-clip-text text-transparent">
+                Good day, Citizen 👋
+              </h1>
+              <p className="text-white/60 text-sm mt-2 max-w-md">
+                Real-time AI insights across health, environment, and city planning — visualized in one intelligent dashboard.
+              </p>
+              <div className="flex flex-wrap gap-2 mt-4">
+                <button
+                  onClick={() => navigate('/placement')}
+                  className="group inline-flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-semibold rounded-xl px-4 py-2.5 shadow-[0_0_30px_rgba(6,182,212,0.35)] hover:scale-[1.03] transition-all"
+                >
+                  <Zap className="h-4 w-4" />
+                  Launch Smart Planning
+                  <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </button>
+                <button
+                  onClick={() => navigate('/reports')}
+                  className="inline-flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-semibold rounded-xl px-4 py-2.5 transition-all"
+                >
+                  <FileWarning className="h-4 w-4" />
+                  Report Issue
+                </button>
+              </div>
+            </div>
+            <div className="flex justify-center md:justify-end">
+              <HoloCube3D size={180} className="h-[220px] w-[220px] md:h-[240px] md:w-[240px]" />
+            </div>
+          </div>
         </div>
 
         {/* Overview cards */}
