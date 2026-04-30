@@ -308,6 +308,16 @@ export default function Reports() {
                       <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary">
                         <FileText className="h-3 w-3 mr-1" /> {r.status}
                       </Badge>
+                      <button
+                        type="button"
+                        onClick={() => downloadPDF(r)}
+                        disabled={pdfId === r.id}
+                        className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-white bg-gradient-to-r from-blue-500 via-cyan-500 to-purple-500 hover:opacity-90 active:scale-95 transition-all shadow-sm shadow-cyan-500/30 disabled:opacity-50"
+                        aria-label={`Download PDF for ${r.title}`}
+                      >
+                        {pdfId === r.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <FileDown className="h-3 w-3" />}
+                        Download PDF
+                      </button>
                       {user && r.user_id === user.id && (
                         <button
                           type="button"
