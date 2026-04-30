@@ -188,6 +188,53 @@ export default function Landing() {
         </a>
       </section>
 
+      {/* CITY SHOWCASE BANNER */}
+      <section className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 pb-12">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="relative rounded-3xl overflow-hidden border border-cyan-500/20 shadow-[0_0_60px_rgba(6,182,212,0.18)] group"
+        >
+          <img
+            src={smartCityHero}
+            alt="Futuristic smart city skyline at night with AI network connections, holographic data overlays, and live monitoring dashboards"
+            loading="lazy"
+            className="w-full h-auto block transition-transform duration-[1400ms] ease-out group-hover:scale-[1.02]"
+          />
+          {/* Cinematic overlays */}
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/40 via-transparent to-background/30 pointer-events-none" />
+
+          {/* Floating glow */}
+          <div className="absolute -top-20 -right-20 w-72 h-72 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none animate-pulse" />
+
+          {/* Caption */}
+          <div className="absolute bottom-0 left-0 right-0 p-5 md:p-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.3em] text-cyan-300/90 font-semibold mb-2 flex items-center gap-1.5">
+                <Sparkles className="h-3 w-3" /> Live City Intelligence
+              </p>
+              <h3 className="text-2xl md:text-4xl font-black gradient-heading max-w-2xl leading-tight">
+                One unified view of your entire city
+              </h3>
+              <p className="text-sm text-slate-300/80 max-w-xl mt-2">
+                Traffic, air quality, energy, public safety, and waste — streamed in real time, analyzed by AI.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-[11px] font-semibold backdrop-blur-md">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
+                <span className="relative h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              LIVE
+            </div>
+          </div>
+        </motion.div>
+      </section>
+
+
       {/* PROBLEM */}
       <section id="problem" className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
         <motion.div
