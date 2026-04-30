@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
-import { Mic, MicOff, Send, Volume2, VolumeX, Sparkles, Square, Bot, User, Loader2 } from "lucide-react";
+import { Mic, MicOff, Send, Volume2, VolumeX, Sparkles, Square, Bot, User, Loader2, Check, X, Pencil } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import { cn } from "@/lib/utils";
@@ -52,6 +52,12 @@ export default function CityVoiceAssistantPage() {
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(true);
+
+  // Voice transcription preview
+  const [interimText, setInterimText] = useState("");
+  const [finalText, setFinalText] = useState("");
+  const [pendingTranscript, setPendingTranscript] = useState<string | null>(null);
+  const [editingPending, setEditingPending] = useState(false);
 
   const recognitionRef = useRef<SR | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -142,6 +148,28 @@ export default function CityVoiceAssistantPage() {
       recognitionRef.current?.stop();
     } catch {}
     setIsListening(false);
+  };
+
+  const confirmPending = () => {
+    if (!pendingTranscript) return;
+    const text = pendingTranscript.trim();
+    setPendingTranscript(null);
+    setEditingPending(false);
+    setFinalText("");
+    sendMessage(text);
+  };
+
+  const cancelPending = () => {
+    setPendingTranscript(null);
+    setEditingPending(false);
+    setFinalText("");
+  };
+
+  const editPending = () => {
+    if (!pendingTranscript) return;
+    setInput(pendingTranscript);
+    setPendingTranscript(null);
+    setEditingPending(false);
   };
 
   const sendMessage = async (raw?: string) => {
@@ -371,15 +399,107 @@ export default function CityVoiceAssistantPage() {
 
           {/* Composer */}
           <div className="border-t border-white/[0.06] bg-white/[0.02] p-3 sm:p-4">
-            {isListening && (
-              <div className="mb-2 flex items-center gap-2 text-[11px] text-cyan-300">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inset-0 rounded-full bg-cyan-400 animate-ping" />
-                  <span className="relative h-2 w-2 rounded-full bg-cyan-400" />
-                </span>
-                Listening… speak now
-              </div>
-            )}
+            {/* Live transcription overlay (while listening) */}
+            <AnimatePresence>
+              {isListening && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  className="mb-3 relative overflow-hidden rounded-xl border border-cyan-500/40 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-purple-500/10 p-3"
+                >
+                  <div className="absolute inset-0 pointer-events-none">
+                    <div className="absolute -inset-1 bg-[radial-gradient(circle_at_50%_0,rgba(6,182,212,0.25),transparent_60%)] animate-pulse" />
+                  </div>
+                  <div className="relative flex items-start gap-2.5">
+                    <div className="flex items-center gap-1 mt-0.5">
+                      {[0, 1, 2, 3].map((i) => (
+                        <span
+                          key={i}
+                          className="w-0.5 rounded-full bg-cyan-400"
+                          style={{
+                            height: `${8 + (i % 2 ? 6 : 2)}px`,
+                            animation: `voiceBar 0.9s ${i * 0.12}s ease-in-out infinite`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] uppercase tracking-[0.2em] text-cyan-300/80 font-semibold mb-0.5">
+                        Listening…
+                      </p>
+                      <p className="text-sm text-slate-100 leading-snug min-h-[20px]">
+                        <span>{finalText}</span>
+                        {interimText && (
+                          <span className="text-slate-400 italic"> {interimText}</span>
+                        )}
+                        {!finalText && !interimText && (
+                          <span className="text-slate-500 italic">Speak now…</span>
+                        )}
+                        <span className="ml-0.5 inline-block w-1.5 h-3.5 align-middle bg-cyan-300 animate-pulse" />
+                      </p>
+                    </div>
+                    <button
+                      onClick={stopListening}
+                      className="text-[11px] px-2 py-1 rounded-md border border-white/10 text-slate-300 hover:border-cyan-400/40 hover:text-cyan-200 transition shrink-0"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Confirm & send card (after speech ends) */}
+            <AnimatePresence>
+              {!isListening && pendingTranscript && !editingPending && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  className="mb-3 rounded-xl border border-cyan-400/40 bg-[#020817]/80 backdrop-blur-xl p-3 shadow-[0_0_30px_-12px_rgba(6,182,212,0.5)]"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-cyan-300/90 font-semibold flex items-center gap-1.5">
+                      <Check className="h-3 w-3" /> Heard you — confirm to send
+                    </p>
+                    <span className="text-[10px] text-slate-500">{pendingTranscript.length} chars</span>
+                  </div>
+                  <p className="text-sm text-slate-100 leading-relaxed mb-3 px-1">
+                    "{pendingTranscript}"
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      onClick={confirmPending}
+                      className="flex-1 min-w-[120px] inline-flex items-center justify-center gap-1.5 h-9 rounded-lg bg-gradient-to-br from-cyan-500 via-blue-500 to-purple-500 text-white text-sm font-medium glow-cyan hover:brightness-110 transition"
+                    >
+                      <Send className="h-3.5 w-3.5" /> Send
+                    </button>
+                    <button
+                      onClick={editPending}
+                      className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-white/10 bg-white/[0.04] text-slate-200 text-sm hover:border-cyan-400/40 hover:text-cyan-200 transition"
+                    >
+                      <Pencil className="h-3.5 w-3.5" /> Edit
+                    </button>
+                    <button
+                      onClick={startListening}
+                      className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-white/10 bg-white/[0.04] text-slate-200 text-sm hover:border-cyan-400/40 hover:text-cyan-200 transition"
+                      aria-label="Re-record"
+                    >
+                      <Mic className="h-3.5 w-3.5" /> Retry
+                    </button>
+                    <button
+                      onClick={cancelPending}
+                      className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-slate-400 hover:text-red-300 hover:border-red-400/40 transition"
+                      aria-label="Cancel"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <div className="flex items-end gap-2">
               {/* Mic */}
               <button
