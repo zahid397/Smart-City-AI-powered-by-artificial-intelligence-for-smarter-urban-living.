@@ -8,6 +8,7 @@ import {
 import AmbientBackground from "@/components/AmbientBackground";
 import { Button } from "@/components/ui/button";
 import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText, CinematicOrb } from "@/components/effects";
+import smartCityHero from "@/assets/smart-city-hero.png";
 
 const HeroScene3D = lazy(() => import("@/components/HeroScene3D"));
 
