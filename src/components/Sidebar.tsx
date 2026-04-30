@@ -9,6 +9,7 @@ import {
   Sparkles,
   X,
   Cpu,
+  Mic,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -20,6 +21,7 @@ const links: Array<{ to: string; label: string; icon: typeof LayoutDashboard; ba
   { to: "/environment", label: "Environment", icon: Globe },
   { to: "/reports", label: "City Reports", icon: Building2 },
   { to: "/placement", label: "Smart Planning", icon: Building2, badge: "New" },
+  { to: "/voice-assistant", label: "Voice Assistant", icon: Mic, badge: "AI" },
   { to: "/emergency", label: "Emergency", icon: AlertTriangle },
 ];
 
