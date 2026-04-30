@@ -207,6 +207,9 @@ export default function Landing() {
         </motion.div>
       </section>
 
+      {/* LIVE DASHBOARD PREVIEW */}
+      <LiveCityPreview />
+
 
       {/* PROBLEM */}
       <section id="problem" className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
