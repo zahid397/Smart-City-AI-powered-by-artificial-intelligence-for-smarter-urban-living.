@@ -94,6 +94,24 @@ export default function MockAIResult({ loading, result, severity, actions, domai
             <p className="text-xs text-slate-500">Streaming neural inference…</p>
           </div>
         </div>
+
+        {/* Chat-style typing indicator */}
+        <div className="inline-flex items-center gap-2 rounded-2xl bg-white/[0.04] border border-cyan-500/20 px-4 py-3 mb-4">
+          <span className="text-[11px] uppercase tracking-[0.2em] text-cyan-300/80 mr-1">AI is typing</span>
+          <span className="flex items-end gap-1 h-3">
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                className="h-1.5 w-1.5 rounded-full bg-cyan-400"
+                style={{
+                  animation: `typing-bounce 1s ease-in-out ${i * 0.15}s infinite`,
+                  boxShadow: '0 0 8px #06B6D4',
+                }}
+              />
+            ))}
+          </span>
+        </div>
+
         <AIThinkingWave label="Streaming neural inference…" size="md" />
         <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-white/5">
           <motion.div
@@ -103,6 +121,13 @@ export default function MockAIResult({ loading, result, severity, actions, domai
             transition={{ duration: 1.4, ease: "easeOut" }}
           />
         </div>
+        <style>{`
+          @keyframes typing-bounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+          }
+        `}</style>
+
       </motion.div>
     );
   }
