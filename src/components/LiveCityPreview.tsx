@@ -395,6 +395,7 @@ export default function LiveCityPreview() {
           updated {new Date().toLocaleTimeString([], { hour12: false })}
         </span>
       </motion.div>
+      </div>
     </section>
   );
 }
