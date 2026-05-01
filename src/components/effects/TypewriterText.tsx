@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { forwardRef, useState, useEffect, useRef } from 'react';
 
 interface Props {
   text: string;
@@ -8,7 +8,10 @@ interface Props {
   onDone?: () => void;
 }
 
-export default function TypewriterText({ text, speed = 28, className = '', showCursor = true, onDone }: Props) {
+const TypewriterText = forwardRef<HTMLSpanElement, Props>(function TypewriterText(
+  { text, speed = 28, className = '', showCursor = true, onDone },
+  ref,
+) {
   const [displayed, setDisplayed] = useState('');
   const [done, setDone] = useState(false);
   const indexRef = useRef(0);
@@ -34,8 +37,10 @@ export default function TypewriterText({ text, speed = 28, className = '', showC
   }, [text, speed]);
 
   return (
-    <span className={`${className} ${showCursor && !done ? 'typing-cursor' : ''}`}>
+    <span ref={ref} className={`${className} ${showCursor && !done ? 'typing-cursor' : ''}`}>
       {displayed}
     </span>
   );
-}
+});
+
+export default TypewriterText;

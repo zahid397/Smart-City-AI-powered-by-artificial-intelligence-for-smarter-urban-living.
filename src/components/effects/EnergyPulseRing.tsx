@@ -1,4 +1,4 @@
-import { useEffect, useState, ReactNode } from 'react';
+import { forwardRef, useEffect, useState, ReactNode } from 'react';
 
 interface Props {
   trigger: boolean;
@@ -7,7 +7,10 @@ interface Props {
   children: ReactNode;
 }
 
-export default function EnergyPulseRing({ trigger, color = '#06B6D4', className = '', children }: Props) {
+const EnergyPulseRing = forwardRef<HTMLDivElement, Props>(function EnergyPulseRing(
+  { trigger, color = '#06B6D4', className = '', children },
+  ref,
+) {
   const [burst, setBurst] = useState(false);
   useEffect(() => {
     if (trigger) {
@@ -18,7 +21,7 @@ export default function EnergyPulseRing({ trigger, color = '#06B6D4', className 
   }, [trigger]);
 
   return (
-    <div className={`relative ${className}`}>
+    <div ref={ref} className={`relative ${className}`}>
       {burst &&
         [1, 2, 3].map((i) => (
           <div
@@ -35,4 +38,6 @@ export default function EnergyPulseRing({ trigger, color = '#06B6D4', className 
       <div className={burst ? 'animate-energy-burst' : ''}>{children}</div>
     </div>
   );
-}
+});
+
+export default EnergyPulseRing;
