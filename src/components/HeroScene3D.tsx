@@ -169,18 +169,73 @@ export default function HeroScene3D() {
     }
   }, []);
 
-  if (!supportsWebGL) return <CSSFallback />;
+  // Wrapper used for: (1) IntersectionObserver to pause render when off-screen,
+  // (2) scroll-linked parallax via translate3d/scale (GPU only, no layout thrash).
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 },
+    );
+    io.observe(el);
+
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (!wrapRef.current) return;
+        const rect = wrapRef.current.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        // -1 (fully above) → 0 (centered) → 1 (fully below)
+        const center = rect.top + rect.height / 2;
+        const t = Math.max(-1, Math.min(1, (center - vh / 2) / vh));
+        const translateY = t * -28; // gentle parallax
+        const scale = 1 - Math.abs(t) * 0.04;
+        const opacity = 1 - Math.abs(t) * 0.25;
+        wrapRef.current.style.transform = `translate3d(0, ${translateY}px, 0) scale(${scale})`;
+        wrapRef.current.style.opacity = String(opacity);
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  if (!supportsWebGL) {
+    return (
+      <div ref={wrapRef} className="absolute inset-0 will-change-transform">
+        <CSSFallback />
+      </div>
+    );
+  }
 
   return (
-    <Canvas
-      camera={{ position: [0, 0.5, 5], fov: 60 }}
-      gl={{ antialias: true, alpha: true }}
-      style={{ background: "transparent" }}
-      dpr={[1, 2]}
+    <div
+      ref={wrapRef}
+      className="absolute inset-0 will-change-transform"
+      style={{ transition: "opacity 0.4s ease", contain: "layout paint" }}
     >
-      <Suspense fallback={null}>
-        <Scene />
-      </Suspense>
-    </Canvas>
+      <Canvas
+        camera={{ position: [0, 0.5, 5], fov: 60 }}
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        style={{ background: "transparent", display: "block" }}
+        dpr={[1, 2]}
+        frameloop={inView ? "always" : "demand"}
+        resize={{ debounce: 120 }}
+      >
+        <Suspense fallback={null}>
+          <Scene />
+        </Suspense>
+      </Canvas>
+    </div>
   );
 }
