@@ -275,6 +275,50 @@ export default function Emergency() {
   );
 }
 
+function FilterControls({
+  district,
+  setDistrict,
+  filter,
+  setFilter,
+}: {
+  district: string;
+  setDistrict: (v: string) => void;
+  filter: Filter;
+  setFilter: (v: Filter) => void;
+}) {
+  return (
+    <>
+      <select
+        value={district}
+        onChange={(e) => setDistrict(e.target.value)}
+        className="px-3 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-background text-slate-200 hover:border-white/20 focus:outline-none focus:border-cyan-500/50"
+        aria-label="Filter by district"
+      >
+        {districts.map((d) => (
+          <option key={d} value={d} className="bg-background">
+            {d}
+          </option>
+        ))}
+      </select>
+      {filters.map((f) => (
+        <button
+          key={f}
+          type="button"
+          onClick={() => setFilter(f)}
+          className={cn(
+            "px-3 py-1.5 rounded-full text-xs font-medium border transition-all",
+            filter === f
+              ? "bg-gradient-primary text-primary-foreground border-transparent"
+              : "border-white/10 text-muted-foreground hover:border-white/20",
+          )}
+        >
+          {f}
+        </button>
+      ))}
+    </>
+  );
+}
+
 function Checklist({ icon: Icon, color, title, steps }: any) {
   return (
     <div className="glass-card p-6 animate-fade-in-up">
