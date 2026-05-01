@@ -257,6 +257,16 @@ export default function MockAIResult({ loading, result, severity, actions, domai
             {saved ? <Check className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
             {saved ? "Saved" : "Save report"}
           </button>
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={downloading}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white ring-1 ring-cyan-400/40 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 hover:shadow-[0_0_20px_rgba(6,182,212,0.5)] hover:scale-[1.03] active:scale-95 transition-all disabled:opacity-60"
+            aria-label="Download PDF report"
+          >
+            {downloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
+            <span>📄 Download PDF</span>
+          </button>
           <span className="ml-auto text-[10px] uppercase tracking-[0.18em] text-slate-500">
             {sourceLabel || "AI finding"}
           </span>
