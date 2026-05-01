@@ -381,17 +381,17 @@ export default function Landing() {
           viewport={{ once: true }}
           className="relative neon-card p-12 md:p-16 text-center overflow-hidden"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-blue-500/10 to-purple-500/10" />
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-indigo-100 via-violet-100 to-fuchsia-100" />
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-400 to-transparent" />
           <div className="relative">
             <h2 className="text-3xl md:text-5xl font-black gradient-heading mb-4">
               Start Protecting Your Community Today
             </h2>
-            <p className="text-slate-400 max-w-xl mx-auto mb-8">
+            <p className="text-slate-600 max-w-xl mx-auto mb-8">
               Join thousands monitoring health, environment, and city services in real-time.
             </p>
             <Link to="/dashboard">
-              <Button size="lg" className="h-12 px-8 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 text-white text-base hover:shadow-[0_0_40px_rgba(6,182,212,0.6)] transition-all">
+              <Button size="lg" className="h-12 px-8 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white text-base hover:shadow-xl hover:shadow-indigo-500/40 transition-all">
                 Launch SmartLife AI <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
