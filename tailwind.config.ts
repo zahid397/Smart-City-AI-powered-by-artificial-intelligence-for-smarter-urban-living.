@@ -13,6 +13,15 @@ export default {
     extend: {
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
+        display: ["Montserrat", "Inter", "system-ui", "sans-serif"],
+        heading: ["Montserrat", "Inter", "system-ui", "sans-serif"],
+      },
+      fontSize: {
+        "display-1": ["56px", { lineHeight: "1.05", fontWeight: "800" }],
+        "display-2": ["42px", { lineHeight: "1.1",  fontWeight: "700" }],
+        "display-3": ["32px", { lineHeight: "1.15", fontWeight: "600" }],
+        "display-4": ["24px", { lineHeight: "1.2",  fontWeight: "500" }],
+        stat:        ["48px", { lineHeight: "1",    fontWeight: "800" }],
       },
       colors: {
         border: "hsl(var(--border))",
