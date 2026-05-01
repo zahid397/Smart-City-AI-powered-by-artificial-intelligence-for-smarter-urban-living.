@@ -60,25 +60,25 @@
     --sidebar-border: 220 22% 90%;
     --sidebar-ring: 243 75% 58%;
 
-    /* === SmartLife AI v2 brand tokens === */
-    --color-primary:    #2563EB;
-    --color-secondary:  #10B981;
+    /* === SmartLife AI v2 brand tokens (light medical) === */
+    --color-primary:    #4F46E5;   /* indigo */
+    --color-secondary:  #8B5CF6;   /* violet */
     --color-accent:     #06B6D4;
     --color-warning:    #F59E0B;
     --color-danger:     #EF4444;
     --color-dark:       #0F172A;
-    --color-bg-light:   #F8FAFC;
-    --color-border-light: #E2E8F0;
+    --color-bg-light:   #F7F9FC;
+    --color-border-light: #E5E7EB;
 
-    --grad-hero:        linear-gradient(135deg, #2563EB, #06B6D4);
+    --grad-hero:        linear-gradient(135deg, #4F46E5, #8B5CF6);
     --grad-environment: linear-gradient(135deg, #10B981, #06B6D4);
     --grad-alert:       linear-gradient(135deg, #F59E0B, #EF4444);
 
-    --surface-1:  rgba(255,255,255,0.04);
-    --surface-2:  rgba(255,255,255,0.07);
-    --surface-3:  rgba(255,255,255,0.10);
-    --border-dim: rgba(255,255,255,0.08);
-    --border-med: rgba(255,255,255,0.14);
+    --surface-1:  rgba(255,255,255,0.85);
+    --surface-2:  rgba(255,255,255,0.95);
+    --surface-3:  #FFFFFF;
+    --border-dim: rgba(15,23,42,0.06);
+    --border-med: rgba(15,23,42,0.10);
   }
 }
 
