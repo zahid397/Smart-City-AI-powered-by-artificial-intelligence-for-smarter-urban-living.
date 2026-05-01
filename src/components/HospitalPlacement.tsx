@@ -452,14 +452,27 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
               {saving ? 'Saving…' : 'Save report'}
             </button>
           </div>
-          <button
-            type="button"
-            onClick={handleDownloadPdf}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 text-white text-xs font-bold shadow-[0_0_20px_rgba(6,182,212,0.35)] hover:shadow-[0_0_30px_rgba(139,92,246,0.5)] hover:scale-[1.01] active:scale-[0.98] transition-all"
-          >
-            <FileDown className="h-3.5 w-3.5" />
-            📄 Download PDF
-          </button>
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={pdfBusy === 'download'}
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 text-white text-xs font-bold shadow-[0_0_20px_rgba(6,182,212,0.35)] hover:shadow-[0_0_30px_rgba(139,92,246,0.5)] hover:scale-[1.01] active:scale-[0.98] transition-all disabled:opacity-60"
+            >
+              {pdfBusy === 'download' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
+              📄 Download PDF
+            </button>
+            <button
+              type="button"
+              onClick={handleSharePdf}
+              disabled={pdfBusy === 'share'}
+              aria-label="Share report"
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-cyan-500/40 bg-white/5 text-cyan-200 text-xs font-semibold hover:bg-cyan-500/15 hover:border-cyan-400 active:scale-[0.98] transition-all disabled:opacity-60"
+            >
+              {pdfBusy === 'share' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">Share</span>
+            </button>
+          </div>
           {!authLoading && !user && (
             <p className="text-[11px] text-amber-300/80 -mt-2">
               Sign in to save this recommendation to your reports.
