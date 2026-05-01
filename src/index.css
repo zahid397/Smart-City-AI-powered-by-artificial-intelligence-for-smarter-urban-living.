@@ -765,8 +765,34 @@
 .text-slate-600 { color: #94A3B8 !important; }
 
 /* Cyan/blue accent text from old theme → indigo medical accent */
-.text-cyan-300, .text-cyan-400 { color: #4F46E5 !important; }
-.text-cyan-300\/80           { color: rgba(79, 70, 229, 0.8) !important; }
+.text-cyan-100,
+.text-cyan-200,
+.text-cyan-300,
+.text-cyan-400,
+.text-cyan-500 { color: #4F46E5 !important; }
+.text-cyan-200\/80,
+.text-cyan-300\/80           { color: rgba(79, 70, 229, 0.85) !important; }
+.text-cyan-200\/70           { color: rgba(79, 70, 229, 0.78) !important; }
+.text-amber-400              { color: #B45309 !important; }
+.text-amber-400\/70          { color: rgba(180, 83, 9, 0.78) !important; }
+
+/* Dark hero gradient wrappers (e.g. from-[#020817] via-[#06121F] to-[#020817])
+   — convert the whole gradient to a soft indigo/violet wash so headings & body
+   text (now ink-colored via the remap) stay readable. */
+.from-\[\#020817\],
+.via-\[\#020817\],
+.to-\[\#020817\],
+.from-\[\#06121F\],
+.via-\[\#06121F\],
+.to-\[\#06121F\],
+.from-\[\#0b1626\],
+.to-\[\#0b1626\] {
+  --tw-gradient-from: #EEF2FF !important;
+  --tw-gradient-via:  #F5F3FF !important;
+  --tw-gradient-to:   #FAF5FF !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important;
+}
+.bg-\[\#0b1626\] { background-color: #FFFFFF !important; }
 .gradient-heading {
   background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #A855F7 100%) !important;
   -webkit-background-clip: text !important;
