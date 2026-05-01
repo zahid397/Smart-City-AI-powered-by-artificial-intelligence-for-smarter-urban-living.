@@ -124,6 +124,44 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
     }
   };
 
+  const handleDownloadPdf = () => {
+    if (!result) return;
+    try {
+      generateReportPdf({
+        title: `Hospital Placement: ${area.name}`,
+        category: 'Smart Planning',
+        priority: result.score >= 75 ? 'High' : result.score >= 55 ? 'Medium' : 'Low',
+        location: area.name,
+        status: result.recommendation,
+        description: area.description,
+        aiResponse: `Score ${result.score}/100. ${result.explanation}`,
+        actions: [
+          ...result.reasons.map((x) => `Strength: ${x}`),
+          ...result.risks.map((x) => `Risk: ${x}`),
+        ],
+        date: new Date().toLocaleString(),
+        id: area.id,
+        extraSections: [
+          {
+            heading: 'Input Factors',
+            lines: [
+              `Population density: ${area.populationDensity}/100`,
+              `Road accessibility: ${area.roadAccessibility}/100`,
+              `Flood risk: ${area.floodRisk}/100`,
+              `Air pollution: ${area.airPollution}/100`,
+              `Existing hospital coverage: ${area.existingHospitalCoverage}%`,
+              `Water quality: ${area.waterQuality}/100`,
+            ],
+          },
+        ],
+      });
+      toast.success('PDF downloaded');
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't generate PDF");
+    }
+  };
+
   const handleSave = async () => {
     if (!result) return;
     if (authLoading) {
