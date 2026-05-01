@@ -55,6 +55,8 @@ export default function Emergency() {
   const [selected, setSelected] = useState<Hospital | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilterCount = (filter !== "All" ? 1 : 0) + (district !== "All Districts" ? 1 : 0);
 
   const filtered = useMemo(() => {
     let list = hospitals;
