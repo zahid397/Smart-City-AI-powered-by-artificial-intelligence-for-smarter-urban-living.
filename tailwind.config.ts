@@ -29,6 +29,14 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        brand: {
+          primary:   "#2563EB",
+          secondary: "#10B981",
+          accent:    "#06B6D4",
+          warning:   "#F59E0B",
+          danger:    "#EF4444",
+          dark:      "#0F172A",
+        },
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
