@@ -747,6 +747,18 @@
 .text-slate-100,
 .text-slate-200 { color: #14182B !important; }
 
+/* Translucent white text variants (text-white/40, /60, /70, etc.)
+   Tailwind compiles these to rgb(255 255 255 / x). On a white surface
+   they become invisible — remap to ink with proportional opacity. */
+.text-white\/90 { color: rgba(20, 24, 43, 0.92) !important; }
+.text-white\/80 { color: rgba(20, 24, 43, 0.85) !important; }
+.text-white\/70 { color: rgba(20, 24, 43, 0.78) !important; }
+.text-white\/60 { color: rgba(20, 24, 43, 0.68) !important; }
+.text-white\/50 { color: rgba(20, 24, 43, 0.58) !important; }
+.text-white\/40 { color: rgba(20, 24, 43, 0.50) !important; }
+.text-white\/35 { color: rgba(20, 24, 43, 0.46) !important; }
+.text-white\/30 { color: rgba(20, 24, 43, 0.42) !important; }
+
 .text-slate-300 { color: #334155 !important; }
 .text-slate-400 { color: #475569 !important; }
 .text-slate-500 { color: #64748B !important; }

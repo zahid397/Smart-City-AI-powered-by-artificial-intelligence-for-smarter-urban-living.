@@ -12,17 +12,20 @@ function WireGlobe() {
   });
   return (
     <group>
+      {/* Inner soft indigo core for contrast on white */}
       <mesh>
         <sphereGeometry args={[1.48, 32, 32]} />
-        <meshBasicMaterial color="#0ea5e9" transparent opacity={0.05} />
+        <meshBasicMaterial color="#4F46E5" transparent opacity={0.10} />
       </mesh>
+      {/* Indigo wireframe — strong enough to read on white */}
       <mesh ref={ref}>
         <sphereGeometry args={[1.5, 24, 24]} />
-        <meshBasicMaterial color="#06b6d4" wireframe transparent opacity={0.55} />
+        <meshBasicMaterial color="#4F46E5" wireframe transparent opacity={0.75} />
       </mesh>
+      {/* Outer violet halo */}
       <mesh>
         <sphereGeometry args={[1.62, 24, 24]} />
-        <meshBasicMaterial color="#3b82f6" transparent opacity={0.08} />
+        <meshBasicMaterial color="#8B5CF6" transparent opacity={0.12} />
       </mesh>
     </group>
   );
@@ -70,26 +73,26 @@ function OrbitRing({ radius, color, opacity = 0.25 }: { radius: number; color: s
 function Scene({ isMobile }: { isMobile: boolean }) {
   return (
     <>
-      <ambientLight intensity={0.4} />
-      <pointLight position={[5, 5, 5]} intensity={1.2} color="#06b6d4" />
-      <pointLight position={[-5, -5, 5]} intensity={1} color="#3b82f6" />
-      {!isMobile && <pointLight position={[0, 5, -5]} intensity={0.6} color="#8b5cf6" />}
+      <ambientLight intensity={0.55} />
+      <pointLight position={[5, 5, 5]} intensity={1.2} color="#6366F1" />
+      <pointLight position={[-5, -5, 5]} intensity={1} color="#8B5CF6" />
+      {!isMobile && <pointLight position={[0, 5, -5]} intensity={0.6} color="#A855F7" />}
 
       <WireGlobe />
 
-      <OrbitRing radius={2.2} color="#06b6d4" opacity={0.35} />
-      {!isMobile && <OrbitRing radius={2.6} color="#3b82f6" opacity={0.22} />}
+      <OrbitRing radius={2.2} color="#4F46E5" opacity={0.45} />
+      {!isMobile && <OrbitRing radius={2.6} color="#8B5CF6" opacity={0.32} />}
 
-      <Node orbitRadius={2.2} speed={0.5} phase={0} color="#06b6d4" yTilt={0} />
-      <Node orbitRadius={2.2} speed={0.5} phase={Math.PI / 2} color="#3b82f6" yTilt={1} />
-      <Node orbitRadius={2.2} speed={0.5} phase={Math.PI} color="#10b981" yTilt={2} />
-      <Node orbitRadius={2.2} speed={0.5} phase={Math.PI * 1.5} color="#f59e0b" yTilt={3} />
+      <Node orbitRadius={2.2} speed={0.5} phase={0} color="#4F46E5" yTilt={0} />
+      <Node orbitRadius={2.2} speed={0.5} phase={Math.PI / 2} color="#6366F1" yTilt={1} />
+      <Node orbitRadius={2.2} speed={0.5} phase={Math.PI} color="#10B981" yTilt={2} />
+      <Node orbitRadius={2.2} speed={0.5} phase={Math.PI * 1.5} color="#06B6D4" yTilt={3} />
       {!isMobile && (
         <>
-          <Node orbitRadius={2.6} speed={0.35} phase={0.5} color="#8b5cf6" yTilt={1.2} />
-          <Node orbitRadius={2.6} speed={0.35} phase={Math.PI + 0.5} color="#ef4444" yTilt={2.2} />
-          <Node orbitRadius={2.6} speed={0.35} phase={Math.PI / 3} color="#06b6d4" yTilt={0.5} />
-          <Node orbitRadius={2.6} speed={0.35} phase={(Math.PI * 4) / 3} color="#3b82f6" yTilt={2.8} />
+          <Node orbitRadius={2.6} speed={0.35} phase={0.5} color="#8B5CF6" yTilt={1.2} />
+          <Node orbitRadius={2.6} speed={0.35} phase={Math.PI + 0.5} color="#A855F7" yTilt={2.2} />
+          <Node orbitRadius={2.6} speed={0.35} phase={Math.PI / 3} color="#4F46E5" yTilt={0.5} />
+          <Node orbitRadius={2.6} speed={0.35} phase={(Math.PI * 4) / 3} color="#7C3AED" yTilt={2.8} />
         </>
       )}
     </>
@@ -103,7 +106,7 @@ function CSSFallback() {
       {[0, 1, 2].map((i) => (
         <div
           key={i}
-          className="absolute rounded-full border border-cyan-500/20"
+          className="absolute rounded-full border border-indigo-500/30"
           style={{
             width: `${260 + i * 90}px`,
             height: `${260 + i * 90}px`,
@@ -112,8 +115,8 @@ function CSSFallback() {
           }}
         />
       ))}
-      <div className="relative h-44 w-44 rounded-full bg-gradient-to-br from-cyan-500/40 via-blue-500/30 to-purple-500/30 blur-md animate-pulse" />
-      <div className="absolute h-32 w-32 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 glow-cyan" />
+      <div className="relative h-44 w-44 rounded-full bg-gradient-to-br from-indigo-500/30 via-violet-500/25 to-fuchsia-500/25 blur-md animate-pulse" />
+      <div className="absolute h-32 w-32 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 shadow-[0_0_60px_rgba(79,70,229,0.45)]" />
     </div>
   );
 }
