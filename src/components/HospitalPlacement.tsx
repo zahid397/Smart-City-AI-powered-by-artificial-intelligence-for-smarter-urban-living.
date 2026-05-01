@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
   Building2, ChevronDown, AlertTriangle, CheckCircle, Info, BarChart3, Loader2,
-  Users, Navigation, Droplets, Wind, Copy, Save, Sliders, FileDown,
+  Users, Navigation, Droplets, Wind, Copy, Save, Sliders, FileDown, Share2,
 } from 'lucide-react';
-import { generateReportPdf } from '@/utils/reportPdf';
+import { generateReportPdf, shareReportPdf, type ReportPdfData } from '@/utils/reportPdf';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { AREAS, analyzePlacement, type AreaFactors, type PlacementResult } from '@/data/hospitalPlacementData';
 import { useAuth } from '@/hooks/useAuth';
