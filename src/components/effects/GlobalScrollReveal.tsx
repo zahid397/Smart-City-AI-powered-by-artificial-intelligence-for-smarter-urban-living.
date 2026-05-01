@@ -34,6 +34,13 @@ export default function GlobalScrollReveal() {
         .querySelectorAll(".reveal-up, .reveal-left, .reveal-scale")
         .forEach((el) => {
           if (observed.has(el) || el.classList.contains("visible")) return;
+          // Reveal immediately if already in viewport (above-the-fold safety net)
+          const rect = (el as HTMLElement).getBoundingClientRect();
+          const vh = window.innerHeight || document.documentElement.clientHeight;
+          if (rect.top < vh && rect.bottom > 0) {
+            el.classList.add("visible");
+            return;
+          }
           observed.add(el);
           io.observe(el);
         });
