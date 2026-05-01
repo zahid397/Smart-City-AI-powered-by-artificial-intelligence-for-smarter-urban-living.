@@ -63,8 +63,8 @@ export default function Landing() {
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       <AmbientBackground />
 
-      {/* Cinematic layered effects — hidden on mobile for FPS */}
-      <div className="fixed inset-0 z-0 pointer-events-none hidden md:block">
+      {/* Cinematic layered effects disabled on light theme */}
+      <div className="fixed inset-0 z-0 pointer-events-none hidden">
         <QuantumGrid className="absolute inset-0 opacity-60" nodeCount={24} animated={true} />
         <ParticleVortex className="absolute inset-0 opacity-50" particleCount={45} />
         <ScanLineOverlay opacity={0.025} speed={8} />
