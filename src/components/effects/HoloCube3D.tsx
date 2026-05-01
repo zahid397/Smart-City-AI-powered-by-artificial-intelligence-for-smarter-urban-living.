@@ -9,8 +9,8 @@ interface Props {
 
 /**
  * HoloCube3D — pure CSS 3D rotating holographic cube with orbiting rings,
- * floating particles, and glowing scanlines. No three.js, no WebGL.
- * Designed to feel like a sci-fi/game HUD element.
+ * floating particles, and glowing scanlines. Light medical (indigo/violet)
+ * palette so it reads on white surfaces.
  */
 export default function HoloCube3D({ className = '', size = 220, speed = 18 }: Props) {
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -54,28 +54,44 @@ export default function HoloCube3D({ className = '', size = 220, speed = 18 }: P
       style={{ perspective: '1200px' }}
       aria-hidden="true"
     >
-      {/* Glow halo */}
+      {/* Soft indigo/violet halo */}
       <div
         className="absolute rounded-full blur-3xl opacity-60"
         style={{
           width: size * 1.5,
           height: size * 1.5,
-          background: 'radial-gradient(circle, rgba(6,182,212,0.35) 0%, rgba(59,130,246,0.15) 40%, transparent 70%)',
+          background:
+            'radial-gradient(circle, rgba(79,70,229,0.30) 0%, rgba(139,92,246,0.18) 40%, transparent 70%)',
         }}
       />
 
       {/* Orbiting rings */}
       <div
-        className="absolute rounded-full border border-cyan-400/30"
-        style={{ width: size * 1.35, height: size * 1.35, animation: 'holo-spin 14s linear infinite' }}
+        className="absolute rounded-full"
+        style={{
+          width: size * 1.35,
+          height: size * 1.35,
+          border: '1px solid rgba(79,70,229,0.35)',
+          animation: 'holo-spin 14s linear infinite',
+        }}
       />
       <div
-        className="absolute rounded-full border border-blue-400/20"
-        style={{ width: size * 1.65, height: size * 1.65, animation: 'holo-spin-rev 22s linear infinite' }}
+        className="absolute rounded-full"
+        style={{
+          width: size * 1.65,
+          height: size * 1.65,
+          border: '1px solid rgba(139,92,246,0.25)',
+          animation: 'holo-spin-rev 22s linear infinite',
+        }}
       />
       <div
-        className="absolute rounded-full border border-cyan-300/10"
-        style={{ width: size * 1.95, height: size * 1.95, animation: 'holo-spin 36s linear infinite' }}
+        className="absolute rounded-full"
+        style={{
+          width: size * 1.95,
+          height: size * 1.95,
+          border: '1px solid rgba(168,85,247,0.15)',
+          animation: 'holo-spin 36s linear infinite',
+        }}
       />
 
       {/* The 3D cube */}
@@ -87,14 +103,15 @@ export default function HoloCube3D({ className = '', size = 220, speed = 18 }: P
         {faces.map((f, i) => (
           <div
             key={i}
-            className="absolute inset-0 flex items-center justify-center text-cyan-300 font-bold tracking-[0.4em] text-xs"
+            className="absolute inset-0 flex items-center justify-center font-bold tracking-[0.4em] text-xs"
             style={{
               transform: f.t,
+              color: '#4F46E5',
               background:
-                'linear-gradient(135deg, rgba(6,182,212,0.18) 0%, rgba(59,130,246,0.10) 50%, rgba(139,92,246,0.14) 100%)',
-              border: '1px solid rgba(6,182,212,0.45)',
+                'linear-gradient(135deg, rgba(79,70,229,0.18) 0%, rgba(99,102,241,0.10) 50%, rgba(139,92,246,0.18) 100%)',
+              border: '1px solid rgba(79,70,229,0.45)',
               boxShadow:
-                'inset 0 0 30px rgba(6,182,212,0.25), 0 0 25px rgba(6,182,212,0.15)',
+                'inset 0 0 30px rgba(79,70,229,0.20), 0 0 25px rgba(139,92,246,0.15)',
               backdropFilter: 'blur(2px)',
             }}
           >
@@ -103,16 +120,25 @@ export default function HoloCube3D({ className = '', size = 220, speed = 18 }: P
               className="absolute inset-0 opacity-30"
               style={{
                 backgroundImage:
-                  'linear-gradient(rgba(6,182,212,0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.4) 1px, transparent 1px)',
+                  'linear-gradient(rgba(79,70,229,0.40) 1px, transparent 1px), linear-gradient(90deg, rgba(79,70,229,0.40) 1px, transparent 1px)',
                 backgroundSize: '20px 20px',
               }}
             />
             {/* scanline */}
             <div
-              className="absolute left-0 right-0 h-px bg-cyan-300/70"
-              style={{ animation: `holo-scan ${2 + i * 0.25}s linear infinite`, boxShadow: '0 0 8px #06B6D4' }}
+              className="absolute left-0 right-0 h-px"
+              style={{
+                background: 'rgba(139,92,246,0.75)',
+                animation: `holo-scan ${2 + i * 0.25}s linear infinite`,
+                boxShadow: '0 0 8px #8B5CF6',
+              }}
             />
-            <span className="relative drop-shadow-[0_0_6px_rgba(6,182,212,0.9)]">{f.label}</span>
+            <span
+              className="relative"
+              style={{ textShadow: '0 0 6px rgba(79,70,229,0.55)' }}
+            >
+              {f.label}
+            </span>
           </div>
         ))}
       </div>
@@ -121,13 +147,14 @@ export default function HoloCube3D({ className = '', size = 220, speed = 18 }: P
       {Array.from({ length: 14 }).map((_, i) => (
         <span
           key={i}
-          className="absolute h-1 w-1 rounded-full bg-cyan-300"
+          className="absolute h-1 w-1 rounded-full"
           style={{
+            background: '#6366F1',
             top: `${10 + (i * 37) % 80}%`,
             left: `${(i * 53) % 90 + 5}%`,
             animation: `holo-float ${3 + (i % 5)}s ease-in-out ${i * 0.2}s infinite`,
-            boxShadow: '0 0 8px #06B6D4',
-            opacity: 0.7,
+            boxShadow: '0 0 8px #6366F1',
+            opacity: 0.75,
           }}
         />
       ))}
