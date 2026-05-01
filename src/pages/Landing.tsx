@@ -63,8 +63,8 @@ export default function Landing() {
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       <AmbientBackground />
 
-      {/* Cinematic layered effects — hidden on mobile for FPS */}
-      <div className="fixed inset-0 z-0 pointer-events-none hidden md:block">
+      {/* Cinematic layered effects disabled on light theme */}
+      <div className="fixed inset-0 z-0 pointer-events-none hidden">
         <QuantumGrid className="absolute inset-0 opacity-60" nodeCount={24} animated={true} />
         <ParticleVortex className="absolute inset-0 opacity-50" particleCount={45} />
         <ScanLineOverlay opacity={0.025} speed={8} />
@@ -73,19 +73,19 @@ export default function Landing() {
       {/* NAV */}
       <nav className="relative z-20 mx-auto max-w-7xl px-4 lg:px-8 py-5 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="relative h-10 w-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-500 to-purple-500 flex items-center justify-center glow-cyan">
+          <div className="relative h-10 w-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
             <Cpu className="h-5 w-5 text-white" />
-            <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-cyan-400 animate-pulse" />
+            <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
           </div>
           <span className="text-lg font-bold gradient-heading">SmartLife AI</span>
         </Link>
-        <div className="hidden md:flex items-center gap-7 text-sm text-slate-400">
-          <a href="#features" className="hover:text-cyan-300 transition-colors">Features</a>
-          <a href="#how" className="hover:text-cyan-300 transition-colors">How It Works</a>
-          <a href="#stats" className="hover:text-cyan-300 transition-colors">About</a>
+        <div className="hidden md:flex items-center gap-7 text-sm text-slate-600">
+          <a href="#features" className="hover:text-indigo-600 transition-colors">Features</a>
+          <a href="#how" className="hover:text-indigo-600 transition-colors">How It Works</a>
+          <a href="#stats" className="hover:text-indigo-600 transition-colors">About</a>
         </div>
         <Link to="/dashboard">
-          <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white hover:shadow-[0_0_24px_rgba(6,182,212,0.5)] transition-all">
+          <Button className="bg-gradient-to-r from-indigo-500 to-violet-600 text-white hover:shadow-lg hover:shadow-indigo-500/40 transition-all">
             Launch Dashboard
             <ArrowRight className="ml-1.5 h-4 w-4" />
           </Button>
@@ -100,29 +100,29 @@ export default function Landing() {
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="reveal-left visible"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-cyan-400 font-semibold mb-5 flex items-center gap-2">
-            <Sparkles className="h-3.5 w-3.5" /> AI-Powered Smart City Platform
+          <p className="text-xs uppercase tracking-[0.3em] text-indigo-600 font-semibold mb-5 flex items-center gap-2">
+            <Sparkles className="h-3.5 w-3.5" /> AI-Powered Healthcare & Smart City Platform
           </p>
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight">
             <span className="gradient-heading">
-              <TypewriterText text="The Future" speed={45} showCursor={false} />
+              <TypewriterText text="AI-Powered" speed={45} showCursor={false} />
             </span>
             <br />
-            <span className="text-slate-100">of Urban</span>{" "}
-            <span className="gradient-heading">Intelligence</span>
+            <span className="text-slate-900">Healthcare for</span>{" "}
+            <span className="gradient-heading">Better Decisions</span>
           </h1>
-          <p className="mt-6 text-lg text-slate-400 max-w-xl leading-relaxed">
-            Real-time AI monitoring for health, environment, and city services — built for communities that need it most.
+          <p className="mt-6 text-lg text-slate-600 max-w-xl leading-relaxed">
+            Analyze patient data, predict health risks, and support medical decisions with secure, intelligent technology — built for cities that care.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/dashboard">
-              <Button size="lg" className="h-12 px-6 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 text-white text-base hover:shadow-[0_0_32px_rgba(6,182,212,0.55)] transition-all">
-                Explore Dashboard <ArrowRight className="ml-2 h-4 w-4" />
+              <Button size="lg" className="h-12 px-6 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white text-base hover:shadow-xl hover:shadow-indigo-500/40 transition-all">
+                Book a Call <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
             <a href="#how">
-              <Button size="lg" variant="outline" className="h-12 px-6 border-white/10 bg-white/[0.03] backdrop-blur-xl hover:border-cyan-500/40 hover:text-cyan-300">
-                See How It Works
+              <Button size="lg" variant="outline" className="h-12 px-6 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50">
+                Appointment
               </Button>
             </a>
           </div>
@@ -381,17 +381,17 @@ export default function Landing() {
           viewport={{ once: true }}
           className="relative neon-card p-12 md:p-16 text-center overflow-hidden"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-blue-500/10 to-purple-500/10" />
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-indigo-100 via-violet-100 to-fuchsia-100" />
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-400 to-transparent" />
           <div className="relative">
             <h2 className="text-3xl md:text-5xl font-black gradient-heading mb-4">
               Start Protecting Your Community Today
             </h2>
-            <p className="text-slate-400 max-w-xl mx-auto mb-8">
+            <p className="text-slate-600 max-w-xl mx-auto mb-8">
               Join thousands monitoring health, environment, and city services in real-time.
             </p>
             <Link to="/dashboard">
-              <Button size="lg" className="h-12 px-8 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 text-white text-base hover:shadow-[0_0_40px_rgba(6,182,212,0.6)] transition-all">
+              <Button size="lg" className="h-12 px-8 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white text-base hover:shadow-xl hover:shadow-indigo-500/40 transition-all">
                 Launch SmartLife AI <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
@@ -399,7 +399,7 @@ export default function Landing() {
         </motion.div>
       </section>
 
-      <footer className="relative z-10 border-t border-white/[0.06] py-8 text-center text-xs text-slate-600">
+      <footer className="relative z-10 border-t border-slate-200 py-8 text-center text-xs text-slate-500">
         © 2026 SmartLife AI — Built for the cities of tomorrow.
       </footer>
     </div>

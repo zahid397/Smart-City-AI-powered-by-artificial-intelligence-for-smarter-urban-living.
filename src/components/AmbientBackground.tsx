@@ -1,26 +1,26 @@
 /**
- * Global ambient background — animated grid + 3 blurred orbs.
- * Render once at the top of any page (Landing, Auth, DashboardLayout).
+ * Global ambient background — soft light medical canvas with airy
+ * indigo/violet glows. Render once at the top of any page.
  */
 export default function AmbientBackground() {
   return (
     <>
-      {/* Animated grid */}
-      <div className="fixed inset-0 grid-bg pointer-events-none z-0" />
+      {/* Subtle grid */}
+      <div className="fixed inset-0 grid-bg pointer-events-none z-0 opacity-60" />
 
-      {/* Radial vignette to keep edges dark */}
+      {/* Soft top-left indigo wash */}
       <div
         className="fixed inset-0 pointer-events-none z-0"
         style={{
           background:
-            "radial-gradient(ellipse at center, transparent 40%, rgba(2,8,23,0.85) 100%)",
+            "radial-gradient(1200px 800px at 0% 0%, rgba(79,70,229,0.08), transparent 60%), radial-gradient(900px 700px at 100% 0%, rgba(168,85,247,0.07), transparent 60%), radial-gradient(900px 700px at 100% 100%, rgba(6,182,212,0.05), transparent 60%)",
         }}
       />
 
-      {/* Ambient orbs */}
-      <div className="orb top-20 left-20 h-96 w-96 bg-cyan-500/10 animate-pulse" />
-      <div className="orb bottom-20 right-20 h-80 w-80 bg-blue-500/10 animate-pulse animation-delay-1000" />
-      <div className="orb top-1/2 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 bg-purple-500/[0.07] animate-pulse animation-delay-2000" />
+      {/* Floating ambient orbs */}
+      <div className="orb top-24 left-10 h-[28rem] w-[28rem] bg-indigo-300/20 animate-pulse" />
+      <div className="orb bottom-24 right-10 h-80 w-80 bg-violet-300/20 animate-pulse animation-delay-1000" />
+      <div className="orb top-1/2 left-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 bg-fuchsia-200/15 animate-pulse animation-delay-2000" />
     </>
   );
 }

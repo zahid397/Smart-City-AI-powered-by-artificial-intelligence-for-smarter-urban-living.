@@ -32,11 +32,11 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex-1 flex flex-col min-w-0 relative z-10">
-        <header className="sticky top-0 z-30 h-16 border-b border-white/[0.06] bg-[#020817]/70 backdrop-blur-2xl">
+        <header className="sticky top-0 z-30 h-16 border-b border-slate-200/70 bg-white/80 backdrop-blur-2xl">
           <div className="h-full flex items-center justify-between px-4 lg:px-8 gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
-                className="lg:hidden p-2 rounded-lg hover:bg-white/5"
+                className="lg:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-600"
                 onClick={() => setSidebarOpen(true)}
                 aria-label="Open sidebar"
               >
@@ -55,16 +55,16 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-[11px] font-medium">
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-medium">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
-                  <span className="relative h-2 w-2 rounded-full bg-emerald-400" />
+                  <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
                 </span>
                 <Activity className="h-3 w-3" />
                 System Online
               </div>
               <NotificationsPanel />
-              <div className="ml-1 h-9 w-9 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-xs font-bold text-white glow-cyan">
+              <div className="ml-1 h-9 w-9 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-xs font-bold text-white shadow-md shadow-indigo-500/30">
                 {initials}
               </div>
             </div>
