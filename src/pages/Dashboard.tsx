@@ -53,36 +53,36 @@ export default function Dashboard() {
     <DashboardLayout title="Overview">
       <div className="space-y-6">
         {/* Hero with 3D animation + CTA */}
-        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-[#020817] via-[#06121F] to-[#020817] animate-fade-in">
+        <div className="relative overflow-hidden rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 animate-fade-in shadow-sm">
           <div
-            className="absolute inset-0 opacity-30 pointer-events-none"
+            className="absolute inset-0 opacity-40 pointer-events-none"
             style={{
               backgroundImage:
-                'linear-gradient(rgba(6,182,212,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.18) 1px, transparent 1px)',
+                'linear-gradient(rgba(99,102,241,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(99,102,241,0.10) 1px, transparent 1px)',
               backgroundSize: '40px 40px',
               maskImage: 'radial-gradient(circle at 50% 50%, black 30%, transparent 80%)',
             }}
           />
           {/* Floating glow blobs */}
-          <div className="absolute -top-16 -left-16 w-64 h-64 bg-cyan-500/20 rounded-full blur-3xl animate-pulse pointer-events-none" />
-          <div className="absolute -bottom-16 -right-16 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl animate-pulse pointer-events-none" style={{ animationDelay: '1s' }} />
+          <div className="absolute -top-16 -left-16 w-64 h-64 bg-indigo-300/30 rounded-full blur-3xl animate-pulse pointer-events-none" />
+          <div className="absolute -bottom-16 -right-16 w-64 h-64 bg-violet-300/30 rounded-full blur-3xl animate-pulse pointer-events-none" style={{ animationDelay: '1s' }} />
 
           <div className="relative grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-center p-5 md:p-6">
             <div className="animate-fade-in">
-              <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-3 py-1 mb-3">
+              <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-indigo-700 bg-indigo-100 border border-indigo-200 rounded-full px-3 py-1 mb-3">
                 <Sparkles className="h-3 w-3" /> Live AI Engine
               </div>
-              <p className="text-xs uppercase tracking-[0.25em] text-cyan-400 font-semibold">Welcome back</p>
-              <h1 className="text-2xl md:text-3xl font-bold mt-1 bg-gradient-to-r from-cyan-300 via-white to-blue-400 bg-clip-text text-transparent">
+              <p className="text-xs uppercase tracking-[0.25em] text-indigo-600 font-semibold">Welcome back</p>
+              <h1 className="text-2xl md:text-3xl font-bold mt-1 gradient-heading">
                 Good day, Citizen 👋
               </h1>
-              <p className="text-white/60 text-sm mt-2 max-w-md">
+              <p className="text-slate-600 text-sm mt-2 max-w-md">
                 Real-time AI insights across health, environment, and city planning — visualized in one intelligent dashboard.
               </p>
               <div className="flex flex-wrap gap-2 mt-4">
                 <button
                   onClick={() => navigate('/placement')}
-                  className="group inline-flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-semibold rounded-xl px-4 py-2.5 shadow-[0_0_30px_rgba(6,182,212,0.35)] hover:scale-[1.03] transition-all"
+                  className="group inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white text-sm font-semibold rounded-xl px-4 py-2.5 shadow-lg shadow-indigo-500/30 hover:scale-[1.03] transition-all"
                 >
                   <Zap className="h-4 w-4" />
                   Launch Smart Planning
@@ -90,7 +90,7 @@ export default function Dashboard() {
                 </button>
                 <button
                   onClick={() => navigate('/reports')}
-                  className="inline-flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-semibold rounded-xl px-4 py-2.5 transition-all"
+                  className="inline-flex items-center gap-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-semibold rounded-xl px-4 py-2.5 transition-all"
                 >
                   <FileWarning className="h-4 w-4" />
                   Report Issue
