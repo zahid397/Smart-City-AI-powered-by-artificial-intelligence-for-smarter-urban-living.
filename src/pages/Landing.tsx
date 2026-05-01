@@ -150,7 +150,7 @@ export default function Landing() {
         </motion.div>
 
         {/* 3D scene */}
-        <div className="relative h-[300px] sm:h-[420px] md:h-[520px] lg:h-[600px] reveal-scale visible">
+        <div className="relative h-[300px] sm:h-[420px] md:h-[520px] lg:h-[600px] reveal-scale visible overflow-visible isolate">
           {/* Cinematic orb halo behind 3D scene */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-70">
             <CinematicOrb size={320} color="cyan" intensity={1.05} className="animate-float-slow" />

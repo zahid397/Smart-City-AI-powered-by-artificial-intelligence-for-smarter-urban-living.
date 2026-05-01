@@ -1,5 +1,5 @@
-import { Brain, Sparkles, ShieldCheck, CheckCircle2, Copy, Check, Bookmark, FileDown, Loader2 } from "lucide-react";
-import { generateReportPdf } from "@/utils/reportPdf";
+import { Brain, Sparkles, ShieldCheck, CheckCircle2, Copy, Check, Bookmark, FileDown, Loader2, Share2 } from "lucide-react";
+import { generateReportPdf, shareReportPdf, type ReportPdfData } from "@/utils/reportPdf";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -36,25 +36,48 @@ export default function MockAIResult({ loading, result, severity, actions, domai
   const severityToPriority = (s?: string) =>
     s === "urgent" || s === "high" ? "High" : s === "medium" ? "Medium" : s === "low" ? "Low" : undefined;
 
+  const buildPdfData = (): ReportPdfData => {
+    const id = `${domain}-${Date.now()}`;
+    return {
+      title: sourceLabel ? `SmartLife AI — ${sourceLabel}` : "SmartLife AI Analysis",
+      category: domain ? domain.charAt(0).toUpperCase() + domain.slice(1) : undefined,
+      priority: severityToPriority(severity),
+      aiResponse: result,
+      actions,
+      date: new Date().toLocaleString(),
+      id,
+      reportPath: `/reports?focus=${id}`,
+    };
+  };
+
   const handleDownloadPdf = async () => {
     if (!result || downloading) return;
     setDownloading(true);
     try {
-      generateReportPdf({
-        title: sourceLabel ? `SmartLife AI — ${sourceLabel}` : "SmartLife AI Analysis",
-        category: domain ? domain.charAt(0).toUpperCase() + domain.slice(1) : undefined,
-        priority: severityToPriority(severity),
-        aiResponse: result,
-        actions,
-        date: new Date().toLocaleString(),
-        id: Date.now(),
-      });
+      await generateReportPdf(buildPdfData());
       toast.success("PDF downloaded");
     } catch (e) {
       console.error(e);
       toast.error("Couldn't generate PDF");
     } finally {
       setTimeout(() => setDownloading(false), 600);
+    }
+  };
+
+  const [sharing, setSharing] = useState(false);
+  const handleSharePdf = async () => {
+    if (!result || sharing) return;
+    setSharing(true);
+    try {
+      const r = await shareReportPdf(buildPdfData());
+      if (r === "shared" || r === "shared-link") toast.success("Shared");
+      else if (r === "copied") toast.success("Link copied to clipboard");
+      else toast.success("PDF downloaded");
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't share");
+    } finally {
+      setTimeout(() => setSharing(false), 600);
     }
   };
 
@@ -266,6 +289,16 @@ export default function MockAIResult({ loading, result, severity, actions, domai
           >
             {downloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
             <span>📄 Download PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleSharePdf}
+            disabled={sharing}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium ring-1 ring-cyan-400/30 bg-white/[0.04] text-cyan-200 hover:bg-cyan-500/15 hover:ring-cyan-400/60 hover:text-cyan-100 active:scale-95 transition-all disabled:opacity-60"
+            aria-label="Share PDF report"
+          >
+            {sharing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
+            Share
           </button>
           <span className="ml-auto text-[10px] uppercase tracking-[0.18em] text-slate-500">
             {sourceLabel || "AI finding"}
