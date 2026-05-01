@@ -713,3 +713,109 @@
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #1d4ed8, #0891b2);
 }
+
+/* ============================================================
+   SCROLL MOTION UTILITIES (CSS-only, data-attribute driven)
+   ------------------------------------------------------------
+   Powered by GlobalScrollReveal which sets:
+     - transform translate on  [data-parallax="<speed>"]
+     - --progress (0..1)  on   [data-scroll-progress]
+   Designers can tune motion entirely in markup + CSS — no JS.
+   ============================================================ */
+
+/* --- Parallax: smooth out JS-driven transform --- */
+[data-parallax] {
+  will-change: transform;
+  transition: transform 120ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-parallax] { transform: none !important; transition: none !important; }
+}
+
+/* --- Scroll progress primitives ---
+   Add `data-scroll-progress` to any element. The component sets
+   `--progress` from 0 (just entered bottom of viewport) to 1
+   (just left top). Compose with the helpers below.            */
+[data-scroll-progress] {
+  --progress: 0;
+  --p: var(--progress);
+  /* Convenience derived values */
+  --p-ease: calc(var(--p) * (2 - var(--p)));   /* easeOut quad */
+  --p-center: calc(var(--p) - 0.5);            /* -0.5 .. 0.5  */
+}
+
+/* Fade in/out as you scroll through */
+.scroll-fade        { opacity: var(--p); }
+.scroll-fade-out    { opacity: calc(1 - var(--p)); }
+.scroll-fade-inout  { opacity: calc(1 - (var(--p-center) * var(--p-center) * 4)); }
+
+/* Vertical drift (use --scroll-distance to tune, default 80px) */
+.scroll-rise {
+  --scroll-distance: 80px;
+  transform: translate3d(0, calc((1 - var(--p)) * var(--scroll-distance)), 0);
+  will-change: transform;
+}
+.scroll-sink {
+  --scroll-distance: 80px;
+  transform: translate3d(0, calc(var(--p) * var(--scroll-distance) * -1), 0);
+  will-change: transform;
+}
+
+/* Horizontal drift */
+.scroll-slide-left {
+  --scroll-distance: 80px;
+  transform: translate3d(calc((1 - var(--p)) * var(--scroll-distance)), 0, 0);
+}
+.scroll-slide-right {
+  --scroll-distance: 80px;
+  transform: translate3d(calc((1 - var(--p)) * var(--scroll-distance) * -1), 0, 0);
+}
+
+/* Scale in as it enters */
+.scroll-zoom {
+  --scroll-zoom-from: 0.85;
+  --scroll-zoom-to: 1;
+  transform: scale(calc(var(--scroll-zoom-from) + (var(--scroll-zoom-to) - var(--scroll-zoom-from)) * var(--p-ease)));
+  transform-origin: center;
+}
+.scroll-zoom-out {
+  --scroll-zoom-from: 1;
+  --scroll-zoom-to: 1.15;
+  transform: scale(calc(var(--scroll-zoom-from) + (var(--scroll-zoom-to) - var(--scroll-zoom-from)) * var(--p)));
+  transform-origin: center;
+}
+
+/* Rotate through scroll (tune --scroll-rotate, default 8deg) */
+.scroll-tilt {
+  --scroll-rotate: 8deg;
+  transform: rotate(calc((var(--p) - 0.5) * var(--scroll-rotate)));
+}
+
+/* Blur out at edges of viewport */
+.scroll-focus {
+  filter: blur(calc((1 - var(--p-ease)) * 8px));
+}
+
+/* Progress bar fill — apply to a child or pseudo */
+.scroll-progress-bar {
+  position: relative;
+  overflow: hidden;
+}
+.scroll-progress-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--p) * 100%);
+  background: linear-gradient(90deg, #2563EB, #06B6D4);
+  transition: width 80ms linear;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-rise, .scroll-sink, .scroll-slide-left, .scroll-slide-right,
+  .scroll-zoom, .scroll-zoom-out, .scroll-tilt {
+    transform: none !important;
+  }
+  .scroll-fade, .scroll-fade-out, .scroll-fade-inout { opacity: 1 !important; }
+  .scroll-focus { filter: none !important; }
+}
