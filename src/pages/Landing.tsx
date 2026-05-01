@@ -63,10 +63,10 @@ export default function Landing() {
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       <AmbientBackground />
 
-      {/* Cinematic layered effects */}
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        <QuantumGrid className="absolute inset-0 opacity-60" nodeCount={28} animated={true} />
-        <ParticleVortex className="absolute inset-0 opacity-50" particleCount={55} />
+      {/* Cinematic layered effects — hidden on mobile for FPS */}
+      <div className="fixed inset-0 z-0 pointer-events-none hidden md:block">
+        <QuantumGrid className="absolute inset-0 opacity-60" nodeCount={24} animated={true} />
+        <ParticleVortex className="absolute inset-0 opacity-50" particleCount={45} />
         <ScanLineOverlay opacity={0.025} speed={8} />
       </div>
 
@@ -151,8 +151,8 @@ export default function Landing() {
 
         {/* 3D scene */}
         <div className="relative h-[300px] sm:h-[420px] md:h-[520px] lg:h-[600px] reveal-scale visible overflow-visible isolate">
-          {/* Cinematic orb halo behind 3D scene */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-70">
+          {/* Cinematic orb halo behind 3D scene — desktop only for FPS */}
+          <div className="absolute inset-0 hidden md:flex items-center justify-center pointer-events-none opacity-70">
             <CinematicOrb size={320} color="cyan" intensity={1.05} className="animate-float-slow" />
           </div>
           <Suspense fallback={
