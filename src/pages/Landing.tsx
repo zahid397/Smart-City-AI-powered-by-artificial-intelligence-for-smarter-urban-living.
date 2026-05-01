@@ -172,7 +172,7 @@ export default function Landing() {
               key={label}
               animate={{ y: [-8, 8, -8] }}
               transition={{ duration: 3 + i * 0.4, repeat: Infinity, ease: "easeInOut" }}
-              className={`absolute ${pos} pointer-events-none`}
+              className={`absolute ${pos} pointer-events-none hidden sm:block`}
             >
               <div className="neon-card px-3 py-2 flex items-center gap-2">
                 <div className={`h-7 w-7 rounded-lg flex items-center justify-center ${color}`}>
