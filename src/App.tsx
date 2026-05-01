@@ -15,6 +15,7 @@ import Emergency from "./pages/Emergency.tsx";
 import Auth from "./pages/Auth.tsx";
 import HospitalPlacementPage from "./pages/HospitalPlacementPage.tsx";
 import CityVoiceAssistant from "./pages/CityVoiceAssistant.tsx";
+import GlobalScrollReveal from "@/components/effects/GlobalScrollReveal";
 
 const queryClient = new QueryClient();
 
@@ -25,6 +26,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
+          <GlobalScrollReveal />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />

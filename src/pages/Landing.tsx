@@ -98,6 +98,7 @@ export default function Landing() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: "easeOut" }}
+          className="reveal-left visible"
         >
           <p className="text-xs uppercase tracking-[0.3em] text-cyan-400 font-semibold mb-5 flex items-center gap-2">
             <Sparkles className="h-3.5 w-3.5" /> AI-Powered Smart City Platform
@@ -149,7 +150,7 @@ export default function Landing() {
         </motion.div>
 
         {/* 3D scene */}
-        <div className="relative h-[300px] sm:h-[420px] md:h-[520px] lg:h-[600px]">
+        <div className="relative h-[300px] sm:h-[420px] md:h-[520px] lg:h-[600px] reveal-scale visible">
           {/* Cinematic orb halo behind 3D scene */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-70">
             <CinematicOrb size={320} color="cyan" intensity={1.05} className="animate-float-slow" />
@@ -190,7 +191,7 @@ export default function Landing() {
       </section>
 
       {/* CITY SHOWCASE BANNER — image only */}
-      <section className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 pb-12">
+      <section className="reveal-scale relative z-10 mx-auto max-w-7xl px-4 lg:px-8 pb-12">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -212,7 +213,7 @@ export default function Landing() {
 
 
       {/* PROBLEM */}
-      <section id="problem" className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
+      <section id="problem" className="reveal-up relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -246,7 +247,7 @@ export default function Landing() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how" className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
+      <section id="how" className="reveal-up relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -282,7 +283,7 @@ export default function Landing() {
       </section>
 
       {/* FEATURES */}
-      <section id="features" className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
+      <section id="features" className="reveal-up relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -318,7 +319,7 @@ export default function Landing() {
       </section>
 
       {/* STATS */}
-      <section id="stats" className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-20">
+      <section id="stats" className="reveal-scale relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-20">
         <div className="neon-card p-10 grid grid-cols-2 md:grid-cols-4 gap-6">
           {[
             { v: 10000, s: "+", l: "Active Users" },
@@ -337,7 +338,7 @@ export default function Landing() {
       </section>
 
       {/* TESTIMONIALS */}
-      <section className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
+      <section className="reveal-up relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
         <div className="text-center mb-14">
           <p className="text-xs uppercase tracking-[0.3em] text-cyan-400 font-semibold mb-3">Trusted by Communities</p>
           <h2 className="text-4xl md:text-5xl font-bold gradient-heading">Real stories. Real impact.</h2>
@@ -373,7 +374,7 @@ export default function Landing() {
       </section>
 
       {/* FINAL CTA */}
-      <section className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 pb-24">
+      <section className="reveal-up relative z-10 mx-auto max-w-7xl px-4 lg:px-8 pb-24">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
