@@ -290,6 +290,16 @@ export default function MockAIResult({ loading, result, severity, actions, domai
             {downloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
             <span>📄 Download PDF</span>
           </button>
+          <button
+            type="button"
+            onClick={handleSharePdf}
+            disabled={sharing}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium ring-1 ring-cyan-400/30 bg-white/[0.04] text-cyan-200 hover:bg-cyan-500/15 hover:ring-cyan-400/60 hover:text-cyan-100 active:scale-95 transition-all disabled:opacity-60"
+            aria-label="Share PDF report"
+          >
+            {sharing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
+            Share
+          </button>
           <span className="ml-auto text-[10px] uppercase tracking-[0.18em] text-slate-500">
             {sourceLabel || "AI finding"}
           </span>
