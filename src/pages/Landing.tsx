@@ -98,6 +98,7 @@ export default function Landing() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: "easeOut" }}
+          className="reveal-left visible"
         >
           <p className="text-xs uppercase tracking-[0.3em] text-cyan-400 font-semibold mb-5 flex items-center gap-2">
             <Sparkles className="h-3.5 w-3.5" /> AI-Powered Smart City Platform
