@@ -36,25 +36,48 @@ export default function MockAIResult({ loading, result, severity, actions, domai
   const severityToPriority = (s?: string) =>
     s === "urgent" || s === "high" ? "High" : s === "medium" ? "Medium" : s === "low" ? "Low" : undefined;
 
+  const buildPdfData = (): ReportPdfData => {
+    const id = `${domain}-${Date.now()}`;
+    return {
+      title: sourceLabel ? `SmartLife AI — ${sourceLabel}` : "SmartLife AI Analysis",
+      category: domain ? domain.charAt(0).toUpperCase() + domain.slice(1) : undefined,
+      priority: severityToPriority(severity),
+      aiResponse: result,
+      actions,
+      date: new Date().toLocaleString(),
+      id,
+      reportPath: `/reports?focus=${id}`,
+    };
+  };
+
   const handleDownloadPdf = async () => {
     if (!result || downloading) return;
     setDownloading(true);
     try {
-      generateReportPdf({
-        title: sourceLabel ? `SmartLife AI — ${sourceLabel}` : "SmartLife AI Analysis",
-        category: domain ? domain.charAt(0).toUpperCase() + domain.slice(1) : undefined,
-        priority: severityToPriority(severity),
-        aiResponse: result,
-        actions,
-        date: new Date().toLocaleString(),
-        id: Date.now(),
-      });
+      await generateReportPdf(buildPdfData());
       toast.success("PDF downloaded");
     } catch (e) {
       console.error(e);
       toast.error("Couldn't generate PDF");
     } finally {
       setTimeout(() => setDownloading(false), 600);
+    }
+  };
+
+  const [sharing, setSharing] = useState(false);
+  const handleSharePdf = async () => {
+    if (!result || sharing) return;
+    setSharing(true);
+    try {
+      const r = await shareReportPdf(buildPdfData());
+      if (r === "shared" || r === "shared-link") toast.success("Shared");
+      else if (r === "copied") toast.success("Link copied to clipboard");
+      else toast.success("PDF downloaded");
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't share");
+    } finally {
+      setTimeout(() => setSharing(false), 600);
     }
   };
 
