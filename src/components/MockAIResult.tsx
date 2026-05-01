@@ -1,5 +1,5 @@
-import { Brain, Sparkles, ShieldCheck, CheckCircle2, Copy, Check, Bookmark, FileDown, Loader2 } from "lucide-react";
-import { generateReportPdf } from "@/utils/reportPdf";
+import { Brain, Sparkles, ShieldCheck, CheckCircle2, Copy, Check, Bookmark, FileDown, Loader2, Share2 } from "lucide-react";
+import { generateReportPdf, shareReportPdf, type ReportPdfData } from "@/utils/reportPdf";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
