@@ -168,37 +168,67 @@ export default function Emergency() {
                 ({filtered.length} found{userLocation ? " · sorted by distance" : ""})
               </span>
             </h3>
-            <div className="flex flex-wrap items-center gap-2">
-              {/* District selector */}
-              <select
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
-                className="px-3 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-background text-slate-200 hover:border-white/20 focus:outline-none focus:border-cyan-500/50"
-                aria-label="Filter by district"
-              >
-                {districts.map((d) => (
-                  <option key={d} value={d} className="bg-background">
-                    {d}
-                  </option>
-                ))}
-              </select>
-              {filters.map((f) => (
+
+            {/* Mobile: filter toggle button. Desktop: inline filters */}
+            <div className="flex items-center gap-2 sm:hidden">
+              {activeFilterCount > 0 && (
                 <button
-                  key={f}
                   type="button"
-                  onClick={() => setFilter(f)}
-                  className={cn(
-                    "px-3 py-1.5 rounded-full text-xs font-medium border transition-all",
-                    filter === f
-                      ? "bg-gradient-primary text-primary-foreground border-transparent"
-                      : "border-white/10 text-muted-foreground hover:border-white/20",
-                  )}
+                  onClick={() => {
+                    setFilter("All");
+                    setDistrict("All Districts");
+                  }}
+                  className="text-xs text-muted-foreground hover:text-cyan-300 inline-flex items-center gap-1"
                 >
-                  {f}
+                  <X className="h-3 w-3" /> Clear
                 </button>
-              ))}
+              )}
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((v) => !v)}
+                aria-expanded={filtersOpen}
+                aria-controls="hospital-filters-panel"
+                className={cn(
+                  "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all",
+                  filtersOpen || activeFilterCount > 0
+                    ? "bg-gradient-primary text-primary-foreground border-transparent shadow-[0_0_20px_rgba(56,189,248,0.35)]"
+                    : "border-white/10 text-slate-200 hover:border-white/20 bg-white/[0.04]",
+                )}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                Filters
+                {activeFilterCount > 0 && (
+                  <span className="ml-0.5 h-4 min-w-4 px-1 rounded-full bg-background/30 text-[10px] font-bold flex items-center justify-center">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <div className="hidden sm:flex flex-wrap items-center gap-2">
+              <FilterControls
+                district={district}
+                setDistrict={setDistrict}
+                filter={filter}
+                setFilter={setFilter}
+              />
             </div>
           </div>
+
+          {/* Mobile collapsible panel */}
+          {filtersOpen && (
+            <div
+              id="hospital-filters-panel"
+              className="sm:hidden glass-card p-3 mb-3 animate-fade-in-up flex flex-wrap gap-2"
+            >
+              <FilterControls
+                district={district}
+                setDistrict={setDistrict}
+                filter={filter}
+                setFilter={setFilter}
+              />
+            </div>
+          )}
 
           {filtered.length === 0 ? (
             <div className="glass-card p-10 text-center text-muted-foreground text-sm">
