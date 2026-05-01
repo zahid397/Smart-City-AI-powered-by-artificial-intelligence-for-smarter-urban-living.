@@ -61,15 +61,19 @@ export default function Auth() {
   const handleOAuth = async (provider: "google" | "apple") => {
     setOauthLoading(provider);
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: window.location.origin + "/dashboard",
+      // Direct Supabase OAuth — works on Vercel/any host (no Lovable proxy needed)
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`,
+        },
       });
-      if (result.error) {
+      if (error) {
         toast.error("Sign-in failed. Please try again.");
         setOauthLoading(null);
         return;
       }
-      // If redirected, browser navigates away; otherwise tokens are set
+      // Browser will redirect to provider
     } catch {
       toast.error("Sign-in failed");
       setOauthLoading(null);
