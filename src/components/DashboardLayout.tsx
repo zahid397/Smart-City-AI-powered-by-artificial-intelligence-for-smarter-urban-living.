@@ -71,7 +71,7 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-8 max-w-full overflow-x-hidden reveal-up">
+        <main className="flex-1 p-4 lg:p-8 max-w-full overflow-x-hidden">
           {children}
         </main>
       </div>
