@@ -308,7 +308,7 @@ export default function CityVoiceAssistantPage() {
               key={q}
               onClick={() => sendMessage(q)}
               disabled={isStreaming}
-              className="text-[11px] sm:text-xs px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/5 text-cyan-200 hover:bg-cyan-500/15 hover:border-cyan-400/60 transition disabled:opacity-50"
+              className="text-[11px] sm:text-xs px-3 py-1.5 rounded-full border border-indigo-300 bg-indigo-50 text-indigo-700 font-medium hover:bg-indigo-100 hover:border-indigo-400 transition disabled:opacity-50"
             >
               {q}
             </button>
