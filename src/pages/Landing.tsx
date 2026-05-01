@@ -149,7 +149,7 @@ export default function Landing() {
         </motion.div>
 
         {/* 3D scene */}
-        <div className="relative h-[420px] md:h-[520px] lg:h-[600px]">
+        <div className="relative h-[300px] sm:h-[420px] md:h-[520px] lg:h-[600px]">
           {/* Cinematic orb halo behind 3D scene */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-70">
             <CinematicOrb size={320} color="cyan" intensity={1.05} className="animate-float-slow" />
@@ -172,7 +172,7 @@ export default function Landing() {
               key={label}
               animate={{ y: [-8, 8, -8] }}
               transition={{ duration: 3 + i * 0.4, repeat: Infinity, ease: "easeInOut" }}
-              className={`absolute ${pos} pointer-events-none`}
+              className={`absolute ${pos} pointer-events-none hidden sm:block`}
             >
               <div className="neon-card px-3 py-2 flex items-center gap-2">
                 <div className={`h-7 w-7 rounded-lg flex items-center justify-center ${color}`}>

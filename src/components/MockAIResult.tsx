@@ -1,4 +1,5 @@
-import { Brain, Sparkles, ShieldCheck, CheckCircle2, Copy, Check, Bookmark } from "lucide-react";
+import { Brain, Sparkles, ShieldCheck, CheckCircle2, Copy, Check, Bookmark, FileDown, Loader2 } from "lucide-react";
+import { generateReportPdf } from "@/utils/reportPdf";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -30,6 +31,32 @@ export default function MockAIResult({ loading, result, severity, actions, domai
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+
+  const severityToPriority = (s?: string) =>
+    s === "urgent" || s === "high" ? "High" : s === "medium" ? "Medium" : s === "low" ? "Low" : undefined;
+
+  const handleDownloadPdf = async () => {
+    if (!result || downloading) return;
+    setDownloading(true);
+    try {
+      generateReportPdf({
+        title: sourceLabel ? `SmartLife AI — ${sourceLabel}` : "SmartLife AI Analysis",
+        category: domain ? domain.charAt(0).toUpperCase() + domain.slice(1) : undefined,
+        priority: severityToPriority(severity),
+        aiResponse: result,
+        actions,
+        date: new Date().toLocaleString(),
+        id: Date.now(),
+      });
+      toast.success("PDF downloaded");
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't generate PDF");
+    } finally {
+      setTimeout(() => setDownloading(false), 600);
+    }
+  };
 
   const buildText = () => {
     const parts: string[] = [];
@@ -229,6 +256,16 @@ export default function MockAIResult({ loading, result, severity, actions, domai
           >
             {saved ? <Check className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
             {saved ? "Saved" : "Save report"}
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={downloading}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white ring-1 ring-cyan-400/40 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 hover:shadow-[0_0_20px_rgba(6,182,212,0.5)] hover:scale-[1.03] active:scale-95 transition-all disabled:opacity-60"
+            aria-label="Download PDF report"
+          >
+            {downloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
+            <span>📄 Download PDF</span>
           </button>
           <span className="ml-auto text-[10px] uppercase tracking-[0.18em] text-slate-500">
             {sourceLabel || "AI finding"}

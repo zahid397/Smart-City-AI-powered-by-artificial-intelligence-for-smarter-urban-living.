@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
   Building2, ChevronDown, AlertTriangle, CheckCircle, Info, BarChart3, Loader2,
-  Users, Navigation, Droplets, Wind, Copy, Save, Sliders,
+  Users, Navigation, Droplets, Wind, Copy, Save, Sliders, FileDown,
 } from 'lucide-react';
+import { generateReportPdf } from '@/utils/reportPdf';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { AREAS, analyzePlacement, type AreaFactors, type PlacementResult } from '@/data/hospitalPlacementData';
 import { useAuth } from '@/hooks/useAuth';
@@ -120,6 +121,44 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
       toast.success('Recommendation copied to clipboard');
     } catch {
       toast.error('Could not access clipboard');
+    }
+  };
+
+  const handleDownloadPdf = () => {
+    if (!result) return;
+    try {
+      generateReportPdf({
+        title: `Hospital Placement: ${area.name}`,
+        category: 'Smart Planning',
+        priority: result.score >= 75 ? 'High' : result.score >= 55 ? 'Medium' : 'Low',
+        location: area.name,
+        status: result.recommendation,
+        description: area.description,
+        aiResponse: `Score ${result.score}/100. ${result.explanation}`,
+        actions: [
+          ...result.reasons.map((x) => `Strength: ${x}`),
+          ...result.risks.map((x) => `Risk: ${x}`),
+        ],
+        date: new Date().toLocaleString(),
+        id: area.id,
+        extraSections: [
+          {
+            heading: 'Input Factors',
+            lines: [
+              `Population density: ${area.populationDensity}/100`,
+              `Road accessibility: ${area.roadAccessibility}/100`,
+              `Flood risk: ${area.floodRisk}/100`,
+              `Air pollution: ${area.airPollution}/100`,
+              `Existing hospital coverage: ${area.existingHospitalCoverage}%`,
+              `Water quality: ${area.waterQuality}/100`,
+            ],
+          },
+        ],
+      });
+      toast.success('PDF downloaded');
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't generate PDF");
     }
   };
 
@@ -386,6 +425,14 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
               {saving ? 'Saving…' : 'Save report'}
             </button>
           </div>
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 text-white text-xs font-bold shadow-[0_0_20px_rgba(6,182,212,0.35)] hover:shadow-[0_0_30px_rgba(139,92,246,0.5)] hover:scale-[1.01] active:scale-[0.98] transition-all"
+          >
+            <FileDown className="h-3.5 w-3.5" />
+            📄 Download PDF
+          </button>
           {!authLoading && !user && (
             <p className="text-[11px] text-amber-300/80 -mt-2">
               Sign in to save this recommendation to your reports.
