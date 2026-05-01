@@ -696,13 +696,87 @@
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #2563EB, #06B6D4);
+  background: linear-gradient(180deg, #4F46E5, #8B5CF6);
   border-radius: 4px;
   border: none;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #1d4ed8, #0891b2);
+  background: linear-gradient(180deg, #4338CA, #7C3AED);
 }
+
+/* ============================================================
+   GLOBAL DARK→LIGHT REMAP — translate hardcoded dark utilities
+   from the previous theme so unconverted components inherit the
+   new light medical palette without per-file edits.
+   ============================================================ */
+
+/* Background overrides for hardcoded dark backdrops */
+.bg-\[\#020817\],
+.bg-\[\#020817\]\/70,
+.bg-\[\#020817\]\/80,
+.bg-\[\#020817\]\/60 {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+}
+.bg-\[\#06121F\] { background-color: #FFFFFF !important; }
+
+/* Translucent dark surfaces → translucent light */
+.bg-white\/\[0\.03\],
+.bg-white\/\[0\.04\],
+.bg-white\/\[0\.05\],
+.bg-white\/\[0\.06\],
+.bg-white\/5,
+.bg-white\/10,
+.bg-black\/80,
+.bg-black\/40 {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Dark borders → soft light borders */
+.border-white\/\[0\.06\],
+.border-white\/\[0\.08\],
+.border-white\/\[0\.10\],
+.border-white\/5,
+.border-white\/10 {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Light text → dark ink for readability on white */
+.text-white,
+.text-slate-100,
+.text-slate-200 { color: #14182B !important; }
+
+.text-slate-300 { color: #334155 !important; }
+.text-slate-400 { color: #475569 !important; }
+.text-slate-500 { color: #64748B !important; }
+.text-slate-600 { color: #94A3B8 !important; }
+
+/* Cyan/blue accent text from old theme → indigo medical accent */
+.text-cyan-300, .text-cyan-400 { color: #4F46E5 !important; }
+.text-cyan-300\/80           { color: rgba(79, 70, 229, 0.8) !important; }
+.gradient-heading            { background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #A855F7 100%) !important;
+                               -webkit-background-clip: text; background-clip: text;
+                               -webkit-text-fill-color: transparent; color: transparent; }
+
+/* Cyan tint surfaces → indigo tints */
+.bg-cyan-500\/10  { background-color: rgba(79, 70, 229, 0.08) !important; }
+.bg-cyan-500\/20  { background-color: rgba(79, 70, 229, 0.14) !important; }
+.bg-cyan-500\/30  { background-color: rgba(79, 70, 229, 0.20) !important; }
+.border-cyan-500\/20 { border-color: rgba(79, 70, 229, 0.20) !important; }
+.border-cyan-500\/30 { border-color: rgba(79, 70, 229, 0.30) !important; }
+.border-cyan-500\/40 { border-color: rgba(79, 70, 229, 0.40) !important; }
+
+/* Old "deep space" full-screen wrappers */
+.bg-background { background-color: hsl(var(--background)) !important; }
+
+/* Sidebar specific (the dark sidebar shell) */
+aside.bg-\[\#020817\]\/80 { background-color: #FFFFFF !important; }
+
+/* ============================================================
+   END remap
+   ============================================================ */
+
 
 /* ============================================================
    SCROLL MOTION UTILITIES (CSS-only, data-attribute driven)
