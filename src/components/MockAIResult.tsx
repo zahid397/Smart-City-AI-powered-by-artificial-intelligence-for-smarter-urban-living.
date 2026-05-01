@@ -31,6 +31,32 @@ export default function MockAIResult({ loading, result, severity, actions, domai
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+
+  const severityToPriority = (s?: string) =>
+    s === "urgent" || s === "high" ? "High" : s === "medium" ? "Medium" : s === "low" ? "Low" : undefined;
+
+  const handleDownloadPdf = async () => {
+    if (!result || downloading) return;
+    setDownloading(true);
+    try {
+      generateReportPdf({
+        title: sourceLabel ? `SmartLife AI — ${sourceLabel}` : "SmartLife AI Analysis",
+        category: domain ? domain.charAt(0).toUpperCase() + domain.slice(1) : undefined,
+        priority: severityToPriority(severity),
+        aiResponse: result,
+        actions,
+        date: new Date().toLocaleString(),
+        id: Date.now(),
+      });
+      toast.success("PDF downloaded");
+    } catch (e) {
+      console.error(e);
+      toast.error("Couldn't generate PDF");
+    } finally {
+      setTimeout(() => setDownloading(false), 600);
+    }
+  };
 
   const buildText = () => {
     const parts: string[] = [];
