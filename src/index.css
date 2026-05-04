@@ -541,8 +541,9 @@
   .dashboard-panel {
     position: relative;
     overflow: hidden;
-    background: #FFFFFF;
-    border: 1px solid rgba(15, 23, 42, 0.06);
+    background: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+    border: 1px solid hsl(var(--border));
     border-radius: 20px;
     box-shadow:
       0 1px 2px rgba(15, 23, 42, 0.04),
@@ -705,16 +706,14 @@
 }
 
 /* ============================================================
-   GLOBAL DARK→LIGHT REMAP — translate hardcoded dark utilities
-   from the previous theme so unconverted components inherit the
-   new light medical palette without per-file edits.
+   GLOBAL DARK→LIGHT REMAP — only apply when NOT in dark mode.
+   Scoped via html:not(.dark) so the Settings dark toggle works.
    ============================================================ */
 
-/* Background overrides for hardcoded dark backdrops */
-.bg-\[\#020817\],
-.bg-\[\#020817\]\/70,
-.bg-\[\#020817\]\/80,
-.bg-\[\#020817\]\/60 {
+html:not(.dark) .bg-\[\#020817\],
+html:not(.dark) .bg-\[\#020817\]\/70,
+html:not(.dark) .bg-\[\#020817\]\/80,
+html:not(.dark) .bg-\[\#020817\]\/60 {
   background-color: rgba(255, 255, 255, 0.85) !important;
   backdrop-filter: blur(16px) saturate(1.4);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
