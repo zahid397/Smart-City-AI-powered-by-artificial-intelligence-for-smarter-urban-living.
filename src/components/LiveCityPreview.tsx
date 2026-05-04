@@ -292,14 +292,6 @@ export default function LiveCityPreview() {
         <p className="text-sm text-slate-400 mt-2 max-w-xl mx-auto">
           A glimpse of the unified control room. Numbers refresh continuously, just like inside the dashboard.
         </p>
-        <button
-          onClick={exportPDF}
-          disabled={exporting}
-          className="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-cyan-500/40 bg-gradient-to-r from-cyan-500/15 via-blue-500/10 to-purple-500/15 text-cyan-200 hover:from-cyan-500/25 hover:to-purple-500/25 hover:border-cyan-400 transition disabled:opacity-60 disabled:cursor-wait text-sm font-medium glow-cyan"
-        >
-          {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-          {exporting ? "Generating PDF…" : "Export PDF report"}
-        </button>
       </motion.div>
 
       <div ref={captureRef} className="rounded-2xl">
