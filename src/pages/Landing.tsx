@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useInView } from "framer-motion";
 import {
@@ -7,21 +7,9 @@ import {
 } from "lucide-react";
 import AmbientBackground from "@/components/AmbientBackground";
 import { Button } from "@/components/ui/button";
-import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText, CinematicOrb } from "@/components/effects";
+import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText } from "@/components/effects";
 import smartCityHero from "@/assets/smart-city-hero.png";
 import LiveCityPreview from "@/components/LiveCityPreview";
-
-const HeroScene3D = lazy(() =>
-  import("@/components/HeroScene3D").catch((err) => {
-    // Stale chunk after a redeploy — reload once to fetch the new bundle
-    if (!sessionStorage.getItem("heroScene3D-reloaded")) {
-      sessionStorage.setItem("heroScene3D-reloaded", "1");
-      window.location.reload();
-    }
-    console.warn("HeroScene3D failed to load, using fallback", err);
-    return { default: () => null };
-  })
-);
 
 function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -102,15 +90,15 @@ export default function Landing() {
         </Link>
       </nav>
 
-      {/* HERO */}
-      <section className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 pt-8 pb-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center min-h-[80vh]">
+      {/* HERO — centered, no 3D globe */}
+      <section className="relative z-10 mx-auto max-w-4xl px-4 lg:px-8 pt-12 pb-24 text-center min-h-[70vh] flex flex-col items-center justify-center">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: "easeOut" }}
-          className="reveal-left visible"
+          className="reveal-up visible w-full"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-indigo-600 font-semibold mb-5 flex items-center gap-2">
+          <p className="text-xs uppercase tracking-[0.3em] text-indigo-600 font-semibold mb-5 flex items-center justify-center gap-2">
             <Sparkles className="h-3.5 w-3.5" /> AI-Powered Healthcare & Smart City Platform
           </p>
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight">
@@ -121,24 +109,24 @@ export default function Landing() {
             <span className="text-slate-900">Healthcare for</span>{" "}
             <span className="gradient-heading">Better Decisions</span>
           </h1>
-          <p className="mt-6 text-lg text-slate-600 max-w-xl leading-relaxed">
+          <p className="mt-6 text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
             Analyze patient data, predict health risks, and support medical decisions with secure, intelligent technology — built for cities that care.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/dashboard">
               <Button size="lg" className="h-12 px-6 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white text-base hover:shadow-xl hover:shadow-indigo-500/40 transition-all">
-                Book a Call <ArrowRight className="ml-2 h-4 w-4" />
+                Launch Dashboard <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
             <a href="#how">
               <Button size="lg" variant="outline" className="h-12 px-6 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50">
-                Appointment
+                How It Works
               </Button>
             </a>
           </div>
 
           {/* Floating stat badges */}
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="mt-12 flex flex-wrap justify-center gap-3">
             {[
               { v: "98%", l: "Accuracy" },
               { v: "10K+", l: "Users" },
@@ -151,7 +139,7 @@ export default function Landing() {
                 transition={{ delay: 0.5 + i * 0.12 }}
                 className="neon-card px-4 py-2.5 flex items-center gap-2.5"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                <span className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse" />
                 <span className="text-lg font-bold gradient-heading">{s.v}</span>
                 <span className="text-[10px] uppercase tracking-widest text-slate-500">{s.l}</span>
               </motion.div>
@@ -159,43 +147,7 @@ export default function Landing() {
           </div>
         </motion.div>
 
-        {/* 3D scene */}
-        <div className="relative h-[300px] sm:h-[420px] md:h-[520px] lg:h-[600px] reveal-scale visible overflow-visible isolate">
-          {/* Cinematic orb halo behind 3D scene — desktop only for FPS */}
-          <div className="absolute inset-0 hidden md:flex items-center justify-center pointer-events-none opacity-70">
-            <CinematicOrb size={320} color="cyan" intensity={1.05} className="animate-float-slow" />
-          </div>
-          <Suspense fallback={
-            <div className="h-full w-full flex items-center justify-center">
-              <div className="h-32 w-32 rounded-full bg-gradient-to-br from-cyan-500/40 via-blue-500/30 to-purple-500/30 blur-md animate-pulse" />
-            </div>
-          }>
-            <HeroScene3D />
-          </Suspense>
-          {/* Floating icon labels */}
-          {[
-            { icon: Heart, label: "Health", color: "text-pink-400 bg-pink-500/10", pos: "top-6 left-4" },
-            { icon: Wind, label: "Air", color: "text-cyan-400 bg-cyan-500/10", pos: "top-12 right-4" },
-            { icon: Building2, label: "City", color: "text-blue-400 bg-blue-500/10", pos: "bottom-16 left-2" },
-            { icon: AlertTriangle, label: "Alerts", color: "text-amber-400 bg-amber-500/10", pos: "bottom-8 right-6" },
-          ].map(({ icon: Icon, label, color, pos }, i) => (
-            <motion.div
-              key={label}
-              animate={{ y: [-8, 8, -8] }}
-              transition={{ duration: 3 + i * 0.4, repeat: Infinity, ease: "easeInOut" }}
-              className={`absolute ${pos} pointer-events-none hidden sm:block`}
-            >
-              <div className="neon-card px-3 py-2 flex items-center gap-2">
-                <div className={`h-7 w-7 rounded-lg flex items-center justify-center ${color}`}>
-                  <Icon className="h-3.5 w-3.5" />
-                </div>
-                <span className="text-[11px] font-medium text-slate-300">{label}</span>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        <a href="#problem" className="absolute bottom-4 left-1/2 -translate-x-1/2 text-slate-600 hover:text-cyan-400 transition-colors animate-bounce">
+        <a href="#problem" className="absolute bottom-4 left-1/2 -translate-x-1/2 text-slate-400 hover:text-indigo-600 transition-colors animate-bounce">
           <ChevronDown className="h-5 w-5" />
         </a>
       </section>
