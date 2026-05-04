@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Siren, Heart, Droplets, MapPin, LocateFixed, Loader2, SlidersHorizontal, X } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import EmergencyBanner from "@/components/EmergencyBanner";
+import EmergencyImageAnalysis from "@/components/EmergencyImageAnalysis";
 import HospitalCard from "@/components/HospitalCard";
 import HospitalsMap from "@/components/HospitalsMap";
 import { hospitals, emergencyContacts, Hospital } from "@/data/mockData";
@@ -125,6 +126,8 @@ export default function Emergency() {
         </div>
 
         <EmergencyBanner />
+
+        <EmergencyImageAnalysis />
 
         {/* Contact grid */}
         <div>

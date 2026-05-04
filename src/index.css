@@ -925,3 +925,27 @@ aside.bg-\[\#020817\]\/80 { background-color: #FFFFFF !important; }
   .scroll-fade, .scroll-fade-out, .scroll-fade-inout { opacity: 1 !important; }
   .scroll-focus { filter: none !important; }
 }
+
+/* === Dark mode overrides (toggled via Settings) === */
+html.dark {
+  --background: 222 32% 8%;
+  --foreground: 220 20% 96%;
+  --card: 222 30% 12%;
+  --card-foreground: 220 20% 96%;
+  --popover: 222 30% 12%;
+  --popover-foreground: 220 20% 96%;
+  --muted: 222 20% 18%;
+  --muted-foreground: 220 12% 70%;
+  --border: 222 20% 22%;
+  --input: 222 20% 22%;
+  --sidebar-background: 222 32% 10%;
+  --sidebar-foreground: 220 20% 92%;
+  --sidebar-accent: 222 22% 16%;
+  --sidebar-accent-foreground: 220 20% 96%;
+  --sidebar-border: 222 20% 22%;
+}
+
+html.dark body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
