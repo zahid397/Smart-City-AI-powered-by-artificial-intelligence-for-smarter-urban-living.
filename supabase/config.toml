@@ -1,4 +1,1 @@
 project_id = "jfauocoirluonmohyubn"
-
-[functions.city-voice-assistant]
-verify_jwt = false
