@@ -13,6 +13,7 @@ import {
   type PlacementResult,
 } from '@/data/hospitalPlacementData';
 import { HoloCube3D } from '@/components/effects';
+import SubscriptionPlans from '@/components/SubscriptionPlans';
 
 interface HistoryEntry {
   area: AreaFactors;
@@ -385,6 +386,10 @@ export default function HospitalPlacementPage() {
               )}
             </div>
           </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200/70 bg-white/60 backdrop-blur p-6 md:p-8">
+          <SubscriptionPlans />
         </div>
 
         <div className="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-6">
