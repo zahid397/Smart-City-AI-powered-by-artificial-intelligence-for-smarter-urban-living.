@@ -939,3 +939,49 @@ html.dark body {
   background: hsl(var(--background));
   color: hsl(var(--foreground));
 }
+
+html.dark .gradient-heading {
+  background: linear-gradient(135deg, #A5B4FC 0%, #C4B5FD 50%, #F0ABFC 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+}
+
+html.dark .neon-card,
+html.dark .glass-card,
+html.dark .dashboard-panel,
+html.dark .ui-card {
+  background: hsl(var(--card)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--card-foreground));
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/90,
+html.dark .bg-white\/80 {
+  background-color: hsl(var(--card)) !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700 { color: #E2E8F0 !important; }
+html.dark .text-slate-600 { color: #CBD5E1 !important; }
+html.dark .text-slate-500 { color: #94A3B8 !important; }
+
+html.dark .border-slate-200,
+html.dark .border-slate-100 { border-color: hsl(var(--border)) !important; }
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/40 { background-color: rgba(99,102,241,0.08) !important; }
+
+html.dark .from-indigo-50,
+html.dark .via-white,
+html.dark .to-violet-50 {
+  --tw-gradient-from: rgba(99,102,241,0.10) !important;
+  --tw-gradient-via:  hsl(var(--card)) !important;
+  --tw-gradient-to:   rgba(168,85,247,0.10) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important;
+}
