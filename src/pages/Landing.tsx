@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useInView } from "framer-motion";
 import {
@@ -7,21 +7,9 @@ import {
 } from "lucide-react";
 import AmbientBackground from "@/components/AmbientBackground";
 import { Button } from "@/components/ui/button";
-import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText, CinematicOrb } from "@/components/effects";
+import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText } from "@/components/effects";
 import smartCityHero from "@/assets/smart-city-hero.png";
 import LiveCityPreview from "@/components/LiveCityPreview";
-
-const HeroScene3D = lazy(() =>
-  import("@/components/HeroScene3D").catch((err) => {
-    // Stale chunk after a redeploy — reload once to fetch the new bundle
-    if (!sessionStorage.getItem("heroScene3D-reloaded")) {
-      sessionStorage.setItem("heroScene3D-reloaded", "1");
-      window.location.reload();
-    }
-    console.warn("HeroScene3D failed to load, using fallback", err);
-    return { default: () => null };
-  })
-);
 
 function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
