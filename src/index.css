@@ -755,10 +755,10 @@ html:not(.dark) .text-white\/40 { color: rgba(20, 24, 43, 0.50) !important; }
 html:not(.dark) .text-white\/35 { color: rgba(20, 24, 43, 0.46) !important; }
 html:not(.dark) .text-white\/30 { color: rgba(20, 24, 43, 0.42) !important; }
 
-html:not(.dark) .text-slate-300 { color: #334155 !important; }
+html:not(.dark) .text-slate-300 { color: #475569 !important; }
 html:not(.dark) .text-slate-400 { color: #475569 !important; }
-html:not(.dark) .text-slate-500 { color: #64748B !important; }
-html:not(.dark) .text-slate-600 { color: #94A3B8 !important; }
+html:not(.dark) .text-slate-500 { color: #475569 !important; }
+html:not(.dark) .text-slate-600 { color: #334155 !important; }
 
 html:not(.dark) .text-cyan-100,
 html:not(.dark) .text-cyan-200,
