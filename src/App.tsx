@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
+import { SettingsProvider } from "@/hooks/useSettings";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index.tsx";
 import NotFound from "./pages/NotFound.tsx";
@@ -15,6 +16,7 @@ import Emergency from "./pages/Emergency.tsx";
 import Auth from "./pages/Auth.tsx";
 import HospitalPlacementPage from "./pages/HospitalPlacementPage.tsx";
 import CityVoiceAssistant from "./pages/CityVoiceAssistant.tsx";
+import Settings from "./pages/Settings.tsx";
 import GlobalScrollReveal from "@/components/effects/GlobalScrollReveal";
 
 const queryClient = new QueryClient();
@@ -25,6 +27,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <SettingsProvider>
         <AuthProvider>
           <GlobalScrollReveal />
           <Routes>
@@ -37,10 +40,12 @@ const App = () => (
             <Route path="/emergency" element={<ProtectedRoute><Emergency /></ProtectedRoute>} />
             <Route path="/placement" element={<ProtectedRoute><HospitalPlacementPage /></ProtectedRoute>} />
             <Route path="/voice-assistant" element={<ProtectedRoute><CityVoiceAssistant /></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
+        </SettingsProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

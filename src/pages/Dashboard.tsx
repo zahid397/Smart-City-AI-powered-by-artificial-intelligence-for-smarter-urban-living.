@@ -10,6 +10,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
 import DashboardCard from "@/components/DashboardCard";
+import DashboardSlider from "@/components/DashboardSlider";
 import AlertCard from "@/components/AlertCard";
 import ChartCard from "@/components/ChartCard";
 import { Badge } from "@/components/ui/badge";
@@ -102,6 +103,9 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+
+        {/* Auto image slider */}
+        <DashboardSlider />
 
         {/* Overview cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
