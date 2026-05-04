@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Car, Wind, Zap, ShieldCheck, Trash2, Activity, Sparkles, TrendingUp, Cpu, Download, Loader2,
+  Car, Wind, Zap, ShieldCheck, Trash2, Activity, Sparkles, TrendingUp, Cpu,
 } from "lucide-react";
-import { toast } from "sonner";
 
 /**
  * LiveCityPreview — animated, mock "live" smart city dashboard.
