@@ -10,22 +10,22 @@ interface Slide {
 
 const slides: Slide[] = [
   {
-    src: "https://images.unsplash.com/photo-1551033406-611cf9a28f67?auto=format&fit=crop&w=1400&q=70",
+    src: "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=1400&q=70",
     title: "Smart City Insights",
     subtitle: "AI-driven urban intelligence in real time",
   },
   {
-    src: "https://images.unsplash.com/photo-1532619675605-1ede6c2ed2b0?auto=format&fit=crop&w=1400&q=70",
+    src: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1400&q=70",
     title: "Health & Wellness",
     subtitle: "Monitor city health metrics and alerts",
   },
   {
-    src: "https://images.unsplash.com/photo-1473773508845-188df298d2d1?auto=format&fit=crop&w=1400&q=70",
+    src: "https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?auto=format&fit=crop&w=1400&q=70",
     title: "Environment Watch",
     subtitle: "Air quality, water and weather forecasts",
   },
   {
-    src: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1400&q=70",
+    src: "https://images.unsplash.com/photo-1587613864521-9ef8dfe617cc?auto=format&fit=crop&w=1400&q=70",
     title: "Emergency Response",
     subtitle: "Faster action, smarter coordination",
   },
