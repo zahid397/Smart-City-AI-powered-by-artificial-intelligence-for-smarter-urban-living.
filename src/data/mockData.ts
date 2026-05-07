@@ -50,6 +50,8 @@ export interface Hospital {
   lng: number;
   /** Human-readable address */
   address: string;
+  /** Approximate treatment budget per visit/admission, in BDT (৳) */
+  avgBudget: number;
 }
 
 export const hospitals: Hospital[] = [
