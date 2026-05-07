@@ -8,6 +8,8 @@ interface DashboardCardProps {
   subtitle?: string;
   icon: LucideIcon;
   trend?: { value: string; up: boolean };
+  /** Force trend color regardless of up/down (e.g. "danger" for risk metrics where rising is bad). */
+  trendTone?: "auto" | "danger" | "success";
   color?: "primary" | "secondary" | "success" | "warning" | "destructive";
   badge?: ReactNode;
   onClick?: () => void;
@@ -36,6 +38,7 @@ export default function DashboardCard({
   subtitle,
   icon: Icon,
   trend,
+  trendTone = "auto",
   color = "primary",
   badge,
   onClick,
@@ -89,12 +92,19 @@ export default function DashboardCard({
         <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">{title}</p>
         <div className="flex items-baseline gap-2">
           <h3 className="text-3xl font-bold animate-count-up">{value}</h3>
-          {trend && (
-            <span className={cn("text-xs font-semibold flex items-center gap-0.5", trend.up ? "text-success" : "text-destructive")}>
-              {trend.up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-              {trend.value}
-            </span>
-          )}
+          {trend && (() => {
+            const colorCls = trendTone === "danger"
+              ? "text-destructive"
+              : trendTone === "success"
+                ? "text-success"
+                : trend.up ? "text-success" : "text-destructive";
+            return (
+              <span className={cn("text-xs font-semibold flex items-center gap-0.5", colorCls)}>
+                {trend.up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                {trend.value}
+              </span>
+            );
+          })()}
         </div>
         {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
       </div>

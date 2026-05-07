@@ -32,6 +32,10 @@
   "settings.language.desc": "পুরো অ্যাপের জন্য আপনার পছন্দের ভাষা বেছে নিন।",
   "settings.language.english": "ইংরেজি (English)",
   "settings.language.bangla": "বাংলা",
+  "settings.language.hindi": "হিন্দি (हिन्दी)",
+  "settings.language.urdu": "উর্দু (اردو)",
+  "settings.timezone": "টাইমজোন",
+  "settings.timezone.desc": "হেডার ঘড়ির জন্য আপনার স্থানীয় টাইমজোন বেছে নিন।",
 
   "dashboard.welcome": "আবার স্বাগতম",
   "dashboard.greeting": "শুভ দিন, নাগরিক 👋",

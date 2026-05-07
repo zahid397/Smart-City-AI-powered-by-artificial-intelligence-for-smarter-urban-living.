@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, Sparkles, Crown, Rocket, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import PaymentModal from "./PaymentModal";
 
 type PlanId = "free" | "pro" | "enterprise";
 
@@ -80,18 +81,21 @@ const PLANS: Plan[] = [
 export default function SubscriptionPlans() {
   const [loading, setLoading] = useState<PlanId | null>(null);
   const [activePlan, setActivePlan] = useState<PlanId>("free");
+  const [payOpen, setPayOpen] = useState(false);
+  const [payPlan, setPayPlan] = useState<Plan | null>(null);
 
   const handleSubscribe = (plan: Plan) => {
-    setLoading(plan.id);
-    setTimeout(() => {
-      setLoading(null);
-      setActivePlan(plan.id);
-      if (plan.id === "enterprise") {
-        toast.success("Thanks! Our team will reach out within 24 hours.");
-      } else {
-        toast.success(`You're now on the ${plan.name} plan (mock)`);
-      }
-    }, 900);
+    if (plan.id === "free") {
+      setActivePlan("free");
+      toast.success("You're on the Free plan");
+      return;
+    }
+    if (plan.id === "enterprise") {
+      toast.success("Thanks! Our team will reach out within 24 hours.");
+      return;
+    }
+    setPayPlan(plan);
+    setPayOpen(true);
   };
 
   return (
@@ -193,8 +197,15 @@ export default function SubscriptionPlans() {
       </div>
 
       <p className="text-center text-[11px] text-slate-500 mt-6">
-        Mock pricing — no real payment will be processed.
+        Pay securely with bKash, Nagad, or Card · Demo checkout
       </p>
+
+      <PaymentModal
+        open={payOpen}
+        onClose={() => setPayOpen(false)}
+        planName={payPlan?.name ?? "Plan"}
+        amount={payPlan ? `${payPlan.price}${payPlan.period}` : ""}
+      />
     </section>
   );
 }

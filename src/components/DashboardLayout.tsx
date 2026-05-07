@@ -4,6 +4,7 @@ import Sidebar from "./Sidebar";
 import AmbientBackground from "./AmbientBackground";
 import NotificationsPanel from "./NotificationsPanel";
 import { useAuth } from "@/hooks/useAuth";
+import { useSettings } from "@/hooks/useSettings";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -14,11 +15,16 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [time, setTime] = useState(new Date());
   const { user } = useAuth();
+  const { timezone } = useSettings();
 
   useEffect(() => {
     const id = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  const tzTime = time.toLocaleTimeString([], { hour12: false, timeZone: timezone });
+  const tzDate = time.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", timeZone: timezone });
+  const tzShort = timezone.split("/")[1];
 
   const initials = (user?.user_metadata?.display_name || user?.email || "SL")
     .toString()
@@ -48,7 +54,7 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
                     {title}
                   </h1>
                   <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500">
-                    {time.toLocaleTimeString([], { hour12: false })} · {time.toDateString()}
+                    {tzTime} · {tzDate} · {tzShort}
                   </p>
                 </div>
               )}

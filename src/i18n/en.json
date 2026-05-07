@@ -32,6 +32,10 @@
   "settings.language.desc": "Choose your preferred language for the entire app.",
   "settings.language.english": "English",
   "settings.language.bangla": "Bangla (বাংলা)",
+  "settings.language.hindi": "Hindi (हिन्दी)",
+  "settings.language.urdu": "Urdu (اردو)",
+  "settings.timezone": "Timezone",
+  "settings.timezone.desc": "Pick your local timezone for the header clock.",
 
   "dashboard.welcome": "Welcome back",
   "dashboard.greeting": "Good day, Citizen 👋",

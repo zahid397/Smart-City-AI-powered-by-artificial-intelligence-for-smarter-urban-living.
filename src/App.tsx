@@ -19,6 +19,7 @@ import HospitalPlacementPage from "./pages/HospitalPlacementPage.tsx";
 import CityVoiceAssistant from "./pages/CityVoiceAssistant.tsx";
 import Settings from "./pages/Settings.tsx";
 import GlobalScrollReveal from "@/components/effects/GlobalScrollReveal";
+import TermsModal from "@/components/TermsModal";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,7 @@ const App = () => (
         <LanguageProvider>
         <AuthProvider>
           <GlobalScrollReveal />
+          <TermsModal />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />

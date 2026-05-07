@@ -2,14 +2,17 @@ import { createContext, useContext, useEffect, useState, ReactNode, useCallback 
 
 export type ThemeMode = "light" | "dark";
 export type TextSize = "small" | "medium" | "large";
+export type Timezone = "Asia/Dhaka" | "Asia/Kolkata" | "Asia/Karachi";
 
 interface SettingsState {
   theme: ThemeMode;
   textSize: TextSize;
   haptics: boolean;
+  timezone: Timezone;
   setTheme: (t: ThemeMode) => void;
   setTextSize: (s: TextSize) => void;
   setHaptics: (h: boolean) => void;
+  setTimezone: (tz: Timezone) => void;
   vibrate: (pattern?: number | number[]) => void;
 }
 
@@ -19,6 +22,7 @@ const defaultState = {
   theme: "light" as ThemeMode,
   textSize: "medium" as TextSize,
   haptics: true,
+  timezone: "Asia/Dhaka" as Timezone,
 };
 
 const SettingsContext = createContext<SettingsState | null>(null);
@@ -40,29 +44,28 @@ const TEXT_SIZE_PX: Record<TextSize, string> = {
 };
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>(() => readStored().theme);
-  const [textSize, setTextSizeState] = useState<TextSize>(() => readStored().textSize);
-  const [haptics, setHapticsState] = useState<boolean>(() => readStored().haptics);
+  const initial = readStored();
+  const [theme, setThemeState] = useState<ThemeMode>(initial.theme);
+  const [textSize, setTextSizeState] = useState<TextSize>(initial.textSize);
+  const [haptics, setHapticsState] = useState<boolean>(initial.haptics);
+  const [timezone, setTimezoneState] = useState<Timezone>(initial.timezone);
 
-  // Apply theme class
   useEffect(() => {
     const root = document.documentElement;
     if (theme === "dark") root.classList.add("dark");
     else root.classList.remove("dark");
   }, [theme]);
 
-  // Apply text size on html
   useEffect(() => {
     document.documentElement.style.fontSize = TEXT_SIZE_PX[textSize];
   }, [textSize]);
 
-  // Persist
   useEffect(() => {
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ theme, textSize, haptics })
+      JSON.stringify({ theme, textSize, haptics, timezone })
     );
-  }, [theme, textSize, haptics]);
+  }, [theme, textSize, haptics, timezone]);
 
   const vibrate = useCallback(
     (pattern: number | number[] = 30) => {
@@ -84,9 +87,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         theme,
         textSize,
         haptics,
+        timezone,
         setTheme: setThemeState,
         setTextSize: setTextSizeState,
         setHaptics: setHapticsState,
+        setTimezone: setTimezoneState,
         vibrate,
       }}
     >

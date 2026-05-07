@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
-import { Siren, Heart, Droplets, MapPin, LocateFixed, Loader2, SlidersHorizontal, X } from "lucide-react";
+import { Siren, Heart, Droplets, MapPin, LocateFixed, Loader2, SlidersHorizontal, X, Wallet } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import EmergencyBanner from "@/components/EmergencyBanner";
 import EmergencyImageAnalysis from "@/components/EmergencyImageAnalysis";
 import HospitalCard from "@/components/HospitalCard";
 import HospitalsMap from "@/components/HospitalsMap";
-import { hospitals, emergencyContacts, Hospital } from "@/data/mockData";
+import { hospitals, emergencyContacts, Hospital, getHospitalBudget } from "@/data/mockData";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
 
 const filters = ["All", "Government", "Private", "Emergency Only"] as const;
@@ -51,13 +52,17 @@ function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: num
 }
 
 export default function Emergency() {
+  const BUDGET_MAX = 50000;
   const [filter, setFilter] = useState<Filter>("All");
   const [district, setDistrict] = useState<string>("All Districts");
+  const [budget, setBudget] = useState<number>(BUDGET_MAX);
   const [selected, setSelected] = useState<Hospital | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const activeFilterCount = (filter !== "All" ? 1 : 0) + (district !== "All Districts" ? 1 : 0);
+  const budgetActive = budget < BUDGET_MAX;
+  const activeFilterCount =
+    (filter !== "All" ? 1 : 0) + (district !== "All Districts" ? 1 : 0) + (budgetActive ? 1 : 0);
 
   const filtered = useMemo(() => {
     let list = hospitals;
@@ -65,8 +70,8 @@ export default function Emergency() {
     if (filter === "Government") list = list.filter((h) => h.type === "Government");
     else if (filter === "Private") list = list.filter((h) => h.type === "Private");
     else if (filter === "Emergency Only") list = list.filter((h) => h.emergency);
+    if (budgetActive) list = list.filter((h) => getHospitalBudget(h) <= budget);
 
-    // If we know the user's location, override distance & sort by it
     if (userLocation) {
       list = list
         .map((h) => {
@@ -76,7 +81,7 @@ export default function Emergency() {
         .sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance));
     }
     return list;
-  }, [filter, district, userLocation]);
+  }, [filter, district, budget, budgetActive, userLocation]);
 
   const requestLocation = () => {
     if (!("geolocation" in navigator)) {
@@ -232,6 +237,34 @@ export default function Emergency() {
               />
             </div>
           )}
+
+          {/* Budget slider — always visible */}
+          <div className="glass-card p-4 mb-3">
+            <div className="flex items-center justify-between mb-2 gap-3 flex-wrap">
+              <div className="flex items-center gap-2">
+                <Wallet className="h-4 w-4 text-cyan-400" />
+                <span className="text-sm font-semibold">Treatment Budget</span>
+                <span className="text-[10px] uppercase tracking-widest text-muted-foreground">approx ৳</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold tabular-nums">
+                  {budget >= BUDGET_MAX ? "Any" : `≤ ৳${budget.toLocaleString()}`}
+                </span>
+                {budgetActive && (
+                  <button type="button" onClick={() => setBudget(BUDGET_MAX)}
+                    className="text-[10px] text-muted-foreground hover:text-cyan-300 inline-flex items-center gap-1">
+                    <X className="h-3 w-3" /> Reset
+                  </button>
+                )}
+              </div>
+            </div>
+            <Slider value={[budget]} min={500} max={BUDGET_MAX} step={500}
+              onValueChange={(v) => setBudget(v[0])}
+              aria-label="Filter hospitals by approximate treatment budget" />
+            <div className="flex justify-between text-[10px] text-muted-foreground mt-1.5">
+              <span>৳500</span><span>৳{BUDGET_MAX.toLocaleString()}+</span>
+            </div>
+          </div>
 
           {filtered.length === 0 ? (
             <div className="glass-card p-10 text-center text-muted-foreground text-sm">

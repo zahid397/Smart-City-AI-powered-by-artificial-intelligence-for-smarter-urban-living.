@@ -125,6 +125,7 @@ export default function Dashboard() {
             subtitle="3 areas affected"
             icon={Droplets}
             trend={{ value: "5%", up: true }}
+            trendTone="danger"
             color="secondary"
             badge={<Badge className="bg-secondary/15 text-secondary border-0">Moderate</Badge>}
             float="slow"
