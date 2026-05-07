@@ -197,8 +197,15 @@ export default function SubscriptionPlans() {
       </div>
 
       <p className="text-center text-[11px] text-slate-500 mt-6">
-        Mock pricing — no real payment will be processed.
+        Pay securely with bKash, Nagad, or Card · Demo checkout
       </p>
+
+      <PaymentModal
+        open={payOpen}
+        onClose={() => setPayOpen(false)}
+        planName={payPlan?.name ?? "Plan"}
+        amount={payPlan ? `${payPlan.price}${payPlan.period}` : ""}
+      />
     </section>
   );
 }
