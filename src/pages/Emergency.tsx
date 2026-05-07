@@ -238,6 +238,34 @@ export default function Emergency() {
             </div>
           )}
 
+          {/* Budget slider — always visible */}
+          <div className="glass-card p-4 mb-3">
+            <div className="flex items-center justify-between mb-2 gap-3 flex-wrap">
+              <div className="flex items-center gap-2">
+                <Wallet className="h-4 w-4 text-cyan-400" />
+                <span className="text-sm font-semibold">Treatment Budget</span>
+                <span className="text-[10px] uppercase tracking-widest text-muted-foreground">approx ৳</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold tabular-nums">
+                  {budget >= BUDGET_MAX ? "Any" : `≤ ৳${budget.toLocaleString()}`}
+                </span>
+                {budgetActive && (
+                  <button type="button" onClick={() => setBudget(BUDGET_MAX)}
+                    className="text-[10px] text-muted-foreground hover:text-cyan-300 inline-flex items-center gap-1">
+                    <X className="h-3 w-3" /> Reset
+                  </button>
+                )}
+              </div>
+            </div>
+            <Slider value={[budget]} min={500} max={BUDGET_MAX} step={500}
+              onValueChange={(v) => setBudget(v[0])}
+              aria-label="Filter hospitals by approximate treatment budget" />
+            <div className="flex justify-between text-[10px] text-muted-foreground mt-1.5">
+              <span>৳500</span><span>৳{BUDGET_MAX.toLocaleString()}+</span>
+            </div>
+          </div>
+
           {filtered.length === 0 ? (
             <div className="glass-card p-10 text-center text-muted-foreground text-sm">
               No hospitals match your filters. Try widening your search.
