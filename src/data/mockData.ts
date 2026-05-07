@@ -51,8 +51,18 @@ export interface Hospital {
   /** Human-readable address */
   address: string;
   /** Approximate treatment budget per visit/admission, in BDT (৳) */
-  avgBudget: number;
+  avgBudget?: number;
 }
+
+/** Default approx budgets in BDT by type (used when avgBudget not set). */
+export const defaultBudgetByType: Record<Hospital["type"], number> = {
+  Government: 1500,
+  Clinic: 5000,
+  Private: 25000,
+};
+
+export const getHospitalBudget = (h: Hospital): number =>
+  typeof h.avgBudget === "number" ? h.avgBudget : defaultBudgetByType[h.type];
 
 export const hospitals: Hospital[] = [
   // ─── Dhaka ───
