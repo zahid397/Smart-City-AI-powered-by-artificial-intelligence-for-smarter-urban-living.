@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
-import { Siren, Heart, Droplets, MapPin, LocateFixed, Loader2, SlidersHorizontal, X } from "lucide-react";
+import { Siren, Heart, Droplets, MapPin, LocateFixed, Loader2, SlidersHorizontal, X, Wallet } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import EmergencyBanner from "@/components/EmergencyBanner";
 import EmergencyImageAnalysis from "@/components/EmergencyImageAnalysis";
 import HospitalCard from "@/components/HospitalCard";
 import HospitalsMap from "@/components/HospitalsMap";
-import { hospitals, emergencyContacts, Hospital } from "@/data/mockData";
+import { hospitals, emergencyContacts, Hospital, getHospitalBudget } from "@/data/mockData";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
 
 const filters = ["All", "Government", "Private", "Emergency Only"] as const;
@@ -51,13 +52,17 @@ function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: num
 }
 
 export default function Emergency() {
+  const BUDGET_MAX = 50000;
   const [filter, setFilter] = useState<Filter>("All");
   const [district, setDistrict] = useState<string>("All Districts");
+  const [budget, setBudget] = useState<number>(BUDGET_MAX);
   const [selected, setSelected] = useState<Hospital | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const activeFilterCount = (filter !== "All" ? 1 : 0) + (district !== "All Districts" ? 1 : 0);
+  const budgetActive = budget < BUDGET_MAX;
+  const activeFilterCount =
+    (filter !== "All" ? 1 : 0) + (district !== "All Districts" ? 1 : 0) + (budgetActive ? 1 : 0);
 
   const filtered = useMemo(() => {
     let list = hospitals;
@@ -65,8 +70,8 @@ export default function Emergency() {
     if (filter === "Government") list = list.filter((h) => h.type === "Government");
     else if (filter === "Private") list = list.filter((h) => h.type === "Private");
     else if (filter === "Emergency Only") list = list.filter((h) => h.emergency);
+    if (budgetActive) list = list.filter((h) => getHospitalBudget(h) <= budget);
 
-    // If we know the user's location, override distance & sort by it
     if (userLocation) {
       list = list
         .map((h) => {
@@ -76,7 +81,7 @@ export default function Emergency() {
         .sort((a, b) => parseFloat(a.distance) - parseFloat(b.distance));
     }
     return list;
-  }, [filter, district, userLocation]);
+  }, [filter, district, budget, budgetActive, userLocation]);
 
   const requestLocation = () => {
     if (!("geolocation" in navigator)) {
