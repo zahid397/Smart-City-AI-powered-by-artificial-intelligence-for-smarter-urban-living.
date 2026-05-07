@@ -262,12 +262,36 @@ export default function Reports() {
                   <Loader2 className="h-6 w-6 animate-spin text-primary mx-auto" />
                 </div>
               ) : filtered.length === 0 ? (
-                <div className="glass-card p-10 text-center animate-fade-in">
-                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-muted mb-4">
-                    <Inbox className="h-6 w-6 text-muted-foreground" />
+                <div className="glass-card p-6 animate-fade-in space-y-4">
+                  <div className="text-center">
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-muted mb-3">
+                      <Inbox className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                    <p className="font-semibold mb-1">No reports yet</p>
+                    <p className="text-xs text-muted-foreground mb-4">Here's a sample of what a community report looks like.</p>
                   </div>
-                  <p className="font-semibold mb-1">No reports yet</p>
-                  <p className="text-sm text-muted-foreground">Submit your first community report on the left.</p>
+                  <div className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-left">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                      <Badge variant="outline" className={cn("border", categoryColor["Road Damage"])}>Road Damage</Badge>
+                      <Badge className={cn("border-0", priorityColor.Medium)}>Medium</Badge>
+                      <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary ml-auto">
+                        <FileText className="h-3 w-3 mr-1" /> Under Review
+                      </Badge>
+                    </div>
+                    <h4 className="font-semibold">Road Damage Near Mirpur Road</h4>
+                    <p className="text-sm text-muted-foreground mt-1.5">
+                      Several potholes and broken road surfaces were reported near Mirpur Road, causing traffic slowdown and safety risks for vehicles and pedestrians.
+                    </p>
+                    <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 mt-3">
+                      <p className="text-[10px] uppercase tracking-wider text-primary font-semibold mb-1">AI Analysis</p>
+                      <p className="text-xs text-muted-foreground">
+                        The reported road condition may increase accident risk and traffic congestion. The issue should be reviewed by city maintenance teams and prioritized for repair within the next maintenance cycle.
+                      </p>
+                    </div>
+                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground mt-3">
+                      <MapPin className="h-3 w-3" /> Dhaka, Bangladesh · Sample report
+                    </p>
+                  </div>
                 </div>
               ) : (
                 filtered.map((r, i) => (
