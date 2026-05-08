@@ -214,7 +214,7 @@ export default function CityScene3D() {
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="relative rounded-3xl overflow-hidden border border-indigo-200/50 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 shadow-[0_20px_80px_rgba(79,70,229,0.25)]"
+        className="relative rounded-3xl overflow-hidden border border-indigo-200/60 bg-gradient-to-br from-sky-50 via-indigo-50 to-violet-50 shadow-[0_20px_80px_rgba(79,70,229,0.18)]"
         style={{ height: "clamp(320px, 55vw, 540px)" }}
       >
         {supportsWebGL && inView ? (
@@ -232,9 +232,10 @@ export default function CityScene3D() {
             performance={{ min: 0.5 }}
           >
             <Suspense fallback={null}>
-              <ambientLight intensity={0.7} />
-              <directionalLight position={[6, 10, 4]} intensity={0.9} color="#A78BFA" />
-              {!isMobile && <pointLight position={[-6, 4, -4]} intensity={0.8} color="#06B6D4" />}
+              <color attach="background" args={["#F5F7FF"]} />
+              <ambientLight intensity={1.1} />
+              <directionalLight position={[6, 10, 4]} intensity={1.0} color="#FFFFFF" />
+              {!isMobile && <pointLight position={[-6, 4, -4]} intensity={0.5} color="#A5B4FC" />}
               <CityGroup count={buildingCount} />
             </Suspense>
           </Canvas>
@@ -250,26 +251,26 @@ export default function CityScene3D() {
           </div>
         )}
 
-        {/* Overlay HUD */}
+        {/* Overlay HUD — light theme chips */}
         <div className="pointer-events-none absolute top-4 left-4 right-4 flex items-start justify-between text-[10px] uppercase tracking-[0.25em] font-semibold">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur border border-cyan-400/30 text-cyan-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur border border-indigo-200 text-indigo-700 shadow-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
             Live · Dhaka Sector 7
           </div>
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur border border-violet-400/30 text-violet-200">
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur border border-violet-200 text-violet-700 shadow-sm">
             {buildingCount} Sensors · 2 Drones
           </div>
         </div>
         <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex flex-wrap gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold">
           {[
-            { l: "AQI", v: "82", c: "text-amber-300 border-amber-400/30" },
-            { l: "Traffic", v: "Smooth", c: "text-emerald-300 border-emerald-400/30" },
-            { l: "Power", v: "Stable", c: "text-cyan-300 border-cyan-400/30" },
-            { l: "Alerts", v: "0", c: "text-indigo-300 border-indigo-400/30" },
+            { l: "AQI", v: "82", c: "text-amber-700 border-amber-200" },
+            { l: "Traffic", v: "Smooth", c: "text-emerald-700 border-emerald-200" },
+            { l: "Power", v: "Stable", c: "text-cyan-700 border-cyan-200" },
+            { l: "Alerts", v: "0", c: "text-indigo-700 border-indigo-200" },
           ].map((s) => (
-            <div key={s.l} className={`flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur border ${s.c}`}>
-              <span className="opacity-70">{s.l}</span>
-              <span className="opacity-100">{s.v}</span>
+            <div key={s.l} className={`flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur border ${s.c} shadow-sm`}>
+              <span className="opacity-60">{s.l}</span>
+              <span>{s.v}</span>
             </div>
           ))}
         </div>
