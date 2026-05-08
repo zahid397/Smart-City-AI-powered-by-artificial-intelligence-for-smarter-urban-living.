@@ -11,6 +11,7 @@ import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText } from "@/
 import smartCityHero from "@/assets/smart-city-hero.png";
 import LiveCityPreview from "@/components/LiveCityPreview";
 import ArchitectureDiagram from "@/components/ArchitectureDiagram";
+import CityScene3D from "@/components/CityScene3D";
 
 function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -170,6 +171,9 @@ export default function Landing() {
           />
         </motion.div>
       </section>
+
+      {/* 3D SMART CITY MODEL */}
+      <CityScene3D />
 
       {/* LIVE DASHBOARD PREVIEW */}
       <LiveCityPreview />
