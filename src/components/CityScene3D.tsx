@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { motion } from "framer-motion";
@@ -16,84 +16,92 @@ function mulberry32(seed: number) {
 
 type Building = {
   x: number; z: number; w: number; d: number; h: number;
-  color: string; topColor: string; lit: boolean;
+  color: THREE.Color; lit: boolean; topColor: THREE.Color;
 };
 
-function useBuildings(count = 64): Building[] {
-  return useMemo(() => {
-    const rng = mulberry32(42);
-    const palette = ["#6366F1", "#8B5CF6", "#A855F7", "#06B6D4", "#4F46E5", "#7C3AED"];
-    const tops = ["#F59E0B", "#10B981", "#06B6D4", "#A855F7", "#EC4899"];
-    const out: Building[] = [];
-    const grid = 8; // 8x8 plot
-    const spacing = 1.4;
-    for (let gx = 0; gx < grid; gx++) {
-      for (let gz = 0; gz < grid; gz++) {
-        if (out.length >= count) break;
-        // skip a few plots for parks / streets
-        if (rng() < 0.18) continue;
-        const jitterX = (rng() - 0.5) * 0.25;
-        const jitterZ = (rng() - 0.5) * 0.25;
-        const w = 0.55 + rng() * 0.45;
-        const d = 0.55 + rng() * 0.45;
-        const distFromCenter = Math.hypot(gx - grid / 2, gz - grid / 2);
-        const heightBoost = Math.max(0, 1 - distFromCenter / (grid / 1.6));
-        const h = 0.4 + rng() * 1.4 + heightBoost * 2.2;
-        out.push({
-          x: (gx - grid / 2) * spacing + jitterX,
-          z: (gz - grid / 2) * spacing + jitterZ,
-          w, d, h,
-          color: palette[Math.floor(rng() * palette.length)],
-          topColor: tops[Math.floor(rng() * tops.length)],
-          lit: rng() > 0.35,
-        });
-      }
+function buildBuildings(count: number): Building[] {
+  const rng = mulberry32(42);
+  const palette = ["#6366F1", "#8B5CF6", "#A855F7", "#06B6D4", "#4F46E5", "#7C3AED"]
+    .map((c) => new THREE.Color(c));
+  const tops = ["#F59E0B", "#10B981", "#06B6D4", "#A855F7", "#EC4899"]
+    .map((c) => new THREE.Color(c));
+  const out: Building[] = [];
+  const grid = Math.ceil(Math.sqrt(count * 1.4));
+  const spacing = 1.4;
+  for (let gx = 0; gx < grid; gx++) {
+    for (let gz = 0; gz < grid; gz++) {
+      if (out.length >= count) break;
+      if (rng() < 0.18) continue;
+      const w = 0.55 + rng() * 0.45;
+      const d = 0.55 + rng() * 0.45;
+      const distFromCenter = Math.hypot(gx - grid / 2, gz - grid / 2);
+      const heightBoost = Math.max(0, 1 - distFromCenter / (grid / 1.6));
+      const h = 0.4 + rng() * 1.4 + heightBoost * 2.2;
+      out.push({
+        x: (gx - grid / 2) * spacing + (rng() - 0.5) * 0.25,
+        z: (gz - grid / 2) * spacing + (rng() - 0.5) * 0.25,
+        w, d, h,
+        color: palette[Math.floor(rng() * palette.length)],
+        topColor: tops[Math.floor(rng() * tops.length)],
+        lit: rng() > 0.4,
+      });
     }
-    return out;
+  }
+  return out;
+}
+
+/** All buildings rendered as a single InstancedMesh — one draw call. */
+function InstancedCity({ count }: { count: number }) {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const beaconsRef = useRef<THREE.InstancedMesh>(null);
+
+  const { buildings, beaconCount } = useMemo(() => {
+    const b = buildBuildings(count);
+    return { buildings: b, beaconCount: b.filter((x) => x.lit).length };
   }, [count]);
-}
 
-function BuildingMesh({ b }: { b: Building }) {
-  return (
-    <group position={[b.x, b.h / 2, b.z]}>
-      <mesh castShadow receiveShadow>
-        <boxGeometry args={[b.w, b.h, b.d]} />
-        <meshStandardMaterial
-          color={b.color}
-          emissive={b.color}
-          emissiveIntensity={0.18}
-          metalness={0.4}
-          roughness={0.45}
-        />
-      </mesh>
-      {/* glowing rooftop beacon */}
-      {b.lit && (
-        <mesh position={[0, b.h / 2 + 0.05, 0]}>
-          <sphereGeometry args={[0.06, 12, 12]} />
-          <meshStandardMaterial
-            color={b.topColor}
-            emissive={b.topColor}
-            emissiveIntensity={2}
-          />
-        </mesh>
-      )}
-    </group>
-  );
-}
+  useEffect(() => {
+    const dummy = new THREE.Object3D();
+    const mesh = meshRef.current;
+    if (mesh) {
+      buildings.forEach((b, i) => {
+        dummy.position.set(b.x, b.h / 2, b.z);
+        dummy.scale.set(b.w, b.h, b.d);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+        mesh.setColorAt(i, b.color);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+    const beacons = beaconsRef.current;
+    if (beacons) {
+      let i = 0;
+      buildings.forEach((b) => {
+        if (!b.lit) return;
+        dummy.position.set(b.x, b.h + 0.05, b.z);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        beacons.setMatrixAt(i, dummy.matrix);
+        beacons.setColorAt(i, b.topColor);
+        i++;
+      });
+      beacons.instanceMatrix.needsUpdate = true;
+      if (beacons.instanceColor) beacons.instanceColor.needsUpdate = true;
+    }
+  }, [buildings]);
 
-function Streets() {
-  // simple cross of bright streets
   return (
-    <group position={[0, 0.011, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[14, 0.5]} />
-        <meshStandardMaterial color="#A855F7" emissive="#A855F7" emissiveIntensity={0.6} transparent opacity={0.55} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, Math.PI / 2]}>
-        <planeGeometry args={[14, 0.5]} />
-        <meshStandardMaterial color="#06B6D4" emissive="#06B6D4" emissiveIntensity={0.6} transparent opacity={0.55} />
-      </mesh>
-    </group>
+    <>
+      <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshLambertMaterial vertexColors />
+      </instancedMesh>
+      <instancedMesh ref={beaconsRef} args={[undefined, undefined, beaconCount]}>
+        <sphereGeometry args={[0.06, 6, 6]} />
+        <meshBasicMaterial vertexColors />
+      </instancedMesh>
+    </>
   );
 }
 
@@ -106,42 +114,80 @@ function Drone({ radius, speed, height, color }: { radius: number; speed: number
   });
   return (
     <mesh ref={ref}>
-      <sphereGeometry args={[0.08, 12, 12]} />
-      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.5} />
+      <sphereGeometry args={[0.08, 8, 8]} />
+      <meshBasicMaterial color={color} />
     </mesh>
   );
 }
 
-function CityGroup() {
+function CityGroup({ count }: { count: number }) {
   const ref = useRef<THREE.Group>(null);
-  const buildings = useBuildings(56);
   useFrame((_, delta) => {
     if (ref.current) ref.current.rotation.y += delta * 0.08;
   });
   return (
     <group ref={ref}>
       {/* Ground plate */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[16, 16]} />
-        <meshStandardMaterial color="#0F172A" metalness={0.3} roughness={0.8} />
+        <meshBasicMaterial color="#0F172A" />
       </mesh>
-      {/* Subtle grid lines via emissive ring */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
-        <ringGeometry args={[6.5, 6.8, 64]} />
-        <meshStandardMaterial color="#6366F1" emissive="#6366F1" emissiveIntensity={1.2} transparent opacity={0.45} />
+      {/* Streets — neon cross */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.011, 0]}>
+        <planeGeometry args={[14, 0.5]} />
+        <meshBasicMaterial color="#A855F7" transparent opacity={0.55} />
       </mesh>
-      <Streets />
-      {buildings.map((b, i) => (
-        <BuildingMesh key={i} b={b} />
-      ))}
+      <mesh rotation={[-Math.PI / 2, 0, Math.PI / 2]} position={[0, 0.011, 0]}>
+        <planeGeometry args={[14, 0.5]} />
+        <meshBasicMaterial color="#06B6D4" transparent opacity={0.55} />
+      </mesh>
+      <InstancedCity count={count} />
       <Drone radius={5.5} speed={0.5} height={3.2} color="#06B6D4" />
       <Drone radius={6.2} speed={-0.35} height={2.6} color="#F59E0B" />
-      <Drone radius={4.8} speed={0.7} height={3.8} color="#A855F7" />
     </group>
   );
 }
 
 export default function CityScene3D() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [reduced, setReduced] = useState(false);
+
+  // Detect mobile + reduced motion
+  const isMobile = useMemo(
+    () => typeof window !== "undefined" && (window.innerWidth < 768 || matchMedia("(pointer: coarse)").matches),
+    []
+  );
+  const supportsWebGL = useMemo(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      const c = document.createElement("canvas");
+      return !!(window.WebGLRenderingContext && (c.getContext("webgl") || c.getContext("experimental-webgl")));
+    } catch { return false; }
+  }, []);
+
+  useEffect(() => {
+    const mq = matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(mq.matches);
+    const h = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener?.("change", h);
+    return () => mq.removeEventListener?.("change", h);
+  }, []);
+
+  // Lazy-mount only when scrolled near
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView((prev) => prev || entry.isIntersecting),
+      { rootMargin: "200px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const buildingCount = isMobile ? 28 : 56;
+
   return (
     <section className="relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-20">
       <motion.div
@@ -162,28 +208,46 @@ export default function CityScene3D() {
       </motion.div>
 
       <motion.div
+        ref={wrapRef}
         initial={{ opacity: 0, scale: 0.96 }}
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 0.8, ease: "easeOut" }}
         className="relative rounded-3xl overflow-hidden border border-indigo-200/50 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 shadow-[0_20px_80px_rgba(79,70,229,0.25)]"
-        style={{ height: "clamp(360px, 55vw, 560px)" }}
+        style={{ height: "clamp(320px, 55vw, 540px)" }}
       >
-        <Canvas
-          camera={{ position: [8, 6, 9], fov: 45 }}
-          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          dpr={[1, 2]}
-          shadows
-        >
-          <Suspense fallback={null}>
-            <fog attach="fog" args={["#0F172A", 14, 26]} />
-            <ambientLight intensity={0.4} />
-            <directionalLight position={[6, 10, 4]} intensity={1.2} color="#8B5CF6" castShadow />
-            <pointLight position={[-6, 4, -4]} intensity={1.4} color="#06B6D4" />
-            <pointLight position={[5, 3, 5]} intensity={1} color="#F59E0B" />
-            <CityGroup />
-          </Suspense>
-        </Canvas>
+        {supportsWebGL && inView ? (
+          <Canvas
+            camera={{ position: [8, 6, 9], fov: 45 }}
+            gl={{
+              antialias: !isMobile,
+              alpha: true,
+              powerPreference: "high-performance",
+              stencil: false,
+              depth: true,
+            }}
+            dpr={isMobile ? [1, 1.25] : [1, 1.75]}
+            frameloop={reduced ? "demand" : "always"}
+            performance={{ min: 0.5 }}
+          >
+            <Suspense fallback={null}>
+              <ambientLight intensity={0.7} />
+              <directionalLight position={[6, 10, 4]} intensity={0.9} color="#A78BFA" />
+              {!isMobile && <pointLight position={[-6, 4, -4]} intensity={0.8} color="#06B6D4" />}
+              <CityGroup count={buildingCount} />
+            </Suspense>
+          </Canvas>
+        ) : (
+          // Lightweight gradient placeholder while off-screen / no WebGL
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-center text-slate-300">
+              <div className="h-16 w-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-2xl shadow-indigo-500/40 animate-pulse">
+                <Building2 className="h-7 w-7 text-white" />
+              </div>
+              <p className="mt-3 text-xs uppercase tracking-widest text-slate-400">Loading 3D City…</p>
+            </div>
+          </div>
+        )}
 
         {/* Overlay HUD */}
         <div className="pointer-events-none absolute top-4 left-4 right-4 flex items-start justify-between text-[10px] uppercase tracking-[0.25em] font-semibold">
@@ -192,7 +256,7 @@ export default function CityScene3D() {
             Live · Dhaka Sector 7
           </div>
           <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/40 backdrop-blur border border-violet-400/30 text-violet-200">
-            56 Sensors · 3 Drones
+            {buildingCount} Sensors · 2 Drones
           </div>
         </div>
         <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex flex-wrap gap-2 text-[10px] uppercase tracking-[0.25em] font-semibold">
