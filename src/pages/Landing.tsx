@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText } from "@/components/effects";
 import smartCityHero from "@/assets/smart-city-hero.png";
 import LiveCityPreview from "@/components/LiveCityPreview";
+import ArchitectureDiagram from "@/components/ArchitectureDiagram";
 
 function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
