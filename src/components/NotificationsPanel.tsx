@@ -165,7 +165,7 @@ export default function NotificationsPanel() {
             transition={{ duration: 0.15 }}
             className="fixed sm:absolute right-2 sm:right-0 left-2 sm:left-auto top-16 sm:top-auto sm:mt-3 sm:w-[380px] z-50 origin-top-right"
           >
-            <div className="rounded-2xl border border-white/10 bg-[#0b1224]/95 backdrop-blur-2xl shadow-2xl shadow-black/50 overflow-hidden">
+            <div className="rounded-2xl border border-white/10 bg-[#0b1224] shadow-2xl shadow-black/60 overflow-hidden ring-1 ring-black/20">
               {/* Header */}
               <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
                 <div className="flex items-center gap-2">
