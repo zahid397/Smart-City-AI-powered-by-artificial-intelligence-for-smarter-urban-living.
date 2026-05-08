@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText } from "@/components/effects";
 import smartCityHero from "@/assets/smart-city-hero.png";
 import LiveCityPreview from "@/components/LiveCityPreview";
+import ArchitectureDiagram from "@/components/ArchitectureDiagram";
 
 function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -173,6 +174,8 @@ export default function Landing() {
       {/* LIVE DASHBOARD PREVIEW */}
       <LiveCityPreview />
 
+      {/* ARCHITECTURE / GATEWAY DIAGRAM */}
+      <ArchitectureDiagram />
 
       {/* PROBLEM */}
       <section id="problem" className="reveal-up relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
