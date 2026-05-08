@@ -41,7 +41,7 @@ const PLANS: Plan[] = [
   {
     id: "pro",
     name: "Pro",
-    price: "$29",
+    price: "$9",
     period: "/month",
     tagline: "For planners who need real-time intelligence.",
     icon: Rocket,
