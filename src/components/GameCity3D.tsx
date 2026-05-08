@@ -79,41 +79,43 @@ function buildBuildings(): Bld[] {
   return out;
 }
 
+function Building({ b, baseTex, night }: { b: Bld; baseTex: THREE.Texture; night: boolean }) {
+  const tex = useMemo(() => {
+    const tt = baseTex.clone();
+    tt.needsUpdate = true;
+    tt.repeat.set(Math.max(1, Math.round(b.w)), Math.max(2, Math.round(b.h * 0.9)));
+    tt.wrapS = tt.wrapT = THREE.RepeatWrapping;
+    return tt;
+  }, [baseTex, b.w, b.h]);
+  return (
+    <group position={[b.x, b.h / 2, b.z]}>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[b.w, b.h, b.d]} />
+        <meshStandardMaterial
+          map={tex}
+          emissiveMap={night ? tex : null}
+          emissive={night ? new THREE.Color("#FDE68A") : new THREE.Color("#000000")}
+          emissiveIntensity={night ? 0.6 : 0}
+          roughness={0.85}
+          metalness={0.1}
+        />
+      </mesh>
+      <mesh position={[0, b.h / 2 + 0.05, 0]}>
+        <boxGeometry args={[b.w * 0.95, 0.1, b.d * 0.95]} />
+        <meshStandardMaterial color={night ? "#0F172A" : "#334155"} roughness={0.9} />
+      </mesh>
+    </group>
+  );
+}
+
 function Buildings({ night }: { night: boolean }) {
   const buildings = useMemo(() => buildBuildings(), []);
   const tex = useWindowsTexture(night);
   return (
     <group>
-      {buildings.map((b, i) => {
-        // clone texture so each building can have its own UV repeat
-        const t = useMemo(() => {
-          const tt = tex.clone();
-          tt.needsUpdate = true;
-          tt.repeat.set(Math.max(1, Math.round(b.w)), Math.max(2, Math.round(b.h * 0.9)));
-          return tt;
-        }, [tex, b.w, b.h]);
-        return (
-          <group key={i} position={[b.x, b.h / 2, b.z]}>
-            {/* main body — windows on the 4 sides */}
-            <mesh castShadow receiveShadow>
-              <boxGeometry args={[b.w, b.h, b.d]} />
-              <meshStandardMaterial
-                map={t}
-                emissiveMap={night ? t : undefined}
-                emissive={night ? new THREE.Color("#FDE68A") : new THREE.Color("#000")}
-                emissiveIntensity={night ? 0.6 : 0}
-                roughness={0.8}
-                metalness={0.1}
-              />
-            </mesh>
-            {/* rooftop */}
-            <mesh position={[0, b.h / 2 + 0.05, 0]}>
-              <boxGeometry args={[b.w * 0.95, 0.1, b.d * 0.95]} />
-              <meshStandardMaterial color={night ? "#0F172A" : "#334155"} roughness={0.9} />
-            </mesh>
-          </group>
-        );
-      })}
+      {buildings.map((b, i) => (
+        <Building key={i} b={b} baseTex={tex} night={night} />
+      ))}
     </group>
   );
 }
