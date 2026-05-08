@@ -21,9 +21,10 @@ type Building = {
 
 function buildBuildings(count: number): Building[] {
   const rng = mulberry32(42);
-  const palette = ["#6366F1", "#8B5CF6", "#A855F7", "#06B6D4", "#4F46E5", "#7C3AED"]
+  // Light, airy palette — soft pastels for "daytime city"
+  const palette = ["#E0E7FF", "#EDE9FE", "#FCE7F3", "#CFFAFE", "#FEF3C7", "#FFFFFF"]
     .map((c) => new THREE.Color(c));
-  const tops = ["#F59E0B", "#10B981", "#06B6D4", "#A855F7", "#EC4899"]
+  const tops = ["#6366F1", "#8B5CF6", "#06B6D4", "#10B981", "#F59E0B"]
     .map((c) => new THREE.Color(c));
   const out: Building[] = [];
   const grid = Math.ceil(Math.sqrt(count * 1.4));
@@ -127,22 +128,22 @@ function CityGroup({ count }: { count: number }) {
   });
   return (
     <group ref={ref}>
-      {/* Ground plate */}
+      {/* Light ground plate */}
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[16, 16]} />
-        <meshBasicMaterial color="#0F172A" />
+        <meshBasicMaterial color="#F1F5FB" />
       </mesh>
-      {/* Streets — neon cross */}
+      {/* Streets — soft pastel cross */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.011, 0]}>
         <planeGeometry args={[14, 0.5]} />
-        <meshBasicMaterial color="#A855F7" transparent opacity={0.55} />
+        <meshBasicMaterial color="#C7D2FE" transparent opacity={0.85} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, Math.PI / 2]} position={[0, 0.011, 0]}>
         <planeGeometry args={[14, 0.5]} />
-        <meshBasicMaterial color="#06B6D4" transparent opacity={0.55} />
+        <meshBasicMaterial color="#A5F3FC" transparent opacity={0.85} />
       </mesh>
       <InstancedCity count={count} />
-      <Drone radius={5.5} speed={0.5} height={3.2} color="#06B6D4" />
+      <Drone radius={5.5} speed={0.5} height={3.2} color="#4F46E5" />
       <Drone radius={6.2} speed={-0.35} height={2.6} color="#F59E0B" />
     </group>
   );
