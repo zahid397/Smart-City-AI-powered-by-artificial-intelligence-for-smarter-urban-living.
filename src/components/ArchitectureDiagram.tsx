@@ -38,7 +38,7 @@ export default function ArchitectureDiagram() {
         {/* Flow */}
         <div className="grid grid-cols-1 md:grid-cols-7 gap-4 items-center">
           {nodes.map((n, i) => (
-            <>
+            <Fragment key={n.title}>
               <motion.div
                 key={n.title}
                 initial={{ opacity: 0, y: 20 }}
