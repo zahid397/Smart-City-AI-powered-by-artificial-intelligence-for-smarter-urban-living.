@@ -70,7 +70,7 @@ export default function ArchitectureDiagram() {
                   </div>
                 </motion.div>
               )}
-            </>
+            </Fragment>
           ))}
         </div>
 
