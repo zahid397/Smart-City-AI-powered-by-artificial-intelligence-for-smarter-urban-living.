@@ -176,7 +176,7 @@ export default function SubscriptionPlans() {
                     ? "bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default"
                     : plan.highlight
                     ? "bg-gradient-to-r from-indigo-500 to-violet-600 text-white hover:shadow-lg hover:shadow-indigo-500/40"
-                    : "bg-slate-900 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900"
+                    : "bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:shadow-lg hover:shadow-amber-500/40"
                 } disabled:opacity-70`}
               >
                 {isLoading ? (
