@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { motion } from "framer-motion";
 import { Globe, Lock, Cpu, Brain, Database, Shield, ArrowRight } from "lucide-react";
 
