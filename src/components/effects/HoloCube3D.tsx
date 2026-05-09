@@ -143,12 +143,26 @@ export default function HoloCube3D({ className = '', size = 220, speed = 18 }: P
                 boxShadow: '0 0 8px #8B5CF6',
               }}
             />
-            <span
-              className="relative"
-              style={{ textShadow: '0 0 6px rgba(79,70,229,0.55)' }}
-            >
-              {f.label}
-            </span>
+          </div>
+        ))}
+
+        {/* Pulsing data nodes inside the cube */}
+        {dotPositions.map((p, i) => (
+          <span
+            key={`node-${i}`}
+            className="absolute rounded-full"
+            style={{
+              width: 8,
+              height: 8,
+              left: p.x,
+              top: p.y,
+              background: 'rgba(99,102,241,0.6)',
+              boxShadow: '0 0 12px rgba(99,102,241,0.8)',
+              transform: `translateZ(${(i - 2) * 20}px)`,
+              animation: `holo-node-pulse 2s ease-in-out ${i * 0.3}s infinite`,
+            }}
+          />
+        ))}
           </div>
         ))}
       </div>
