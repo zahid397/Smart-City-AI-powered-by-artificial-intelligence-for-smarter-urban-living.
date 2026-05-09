@@ -15,7 +15,7 @@ import AlertCard from "@/components/AlertCard";
 import ChartCard from "@/components/ChartCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { HoloCube3D } from "@/components/effects";
+import HeroStatSlider from "@/components/HeroStatSlider";
 import { weeklyRiskChart, reportCategories, alerts as initialAlerts } from "@/data/mockData";
 import { useT } from "@/i18n/LanguageProvider";
 
