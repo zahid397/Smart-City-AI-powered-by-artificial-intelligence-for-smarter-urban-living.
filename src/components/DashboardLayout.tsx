@@ -3,6 +3,7 @@ import { Menu, Activity } from "lucide-react";
 import Sidebar from "./Sidebar";
 import AmbientBackground from "./AmbientBackground";
 import NotificationsPanel from "./NotificationsPanel";
+import ThemeToggle from "./ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { useSettings } from "@/hooks/useSettings";
 
