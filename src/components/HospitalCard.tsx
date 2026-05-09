@@ -104,19 +104,20 @@ export default function HospitalCard({ hospital, userLocation, onShowOnMap }: Ho
         <Button
           type="button"
           onClick={handleCall}
-          className="flex-1 min-w-[7rem] bg-gradient-primary text-primary-foreground gap-2"
+          className="flex-1 min-w-[7rem] gap-2 !text-white font-semibold"
+          style={{ background: "linear-gradient(135deg, #2563EB, #6366F1)" }}
           aria-label={`Call ${hospital.name}`}
         >
-          <Phone className="h-4 w-4" /> Call Now
+          <Phone className="h-4 w-4" /> {t("callNow")}
         </Button>
         <Button
           type="button"
           onClick={handleDirections}
           variant="outline"
-          className="flex-1 min-w-[7rem] gap-2 border-white/10 hover:border-cyan-500/40 hover:text-cyan-300"
+          className="flex-1 min-w-[7rem] gap-2 border-slate-200 dark:border-white/10 hover:border-cyan-500/40 hover:text-cyan-600 dark:hover:text-cyan-300"
           aria-label={`Get directions to ${hospital.name}`}
         >
-          <Navigation className="h-4 w-4" /> Direction
+          <Navigation className="h-4 w-4" /> {t("directions")}
         </Button>
         {onShowOnMap && (
           <Button
@@ -124,10 +125,11 @@ export default function HospitalCard({ hospital, userLocation, onShowOnMap }: Ho
             onClick={() => onShowOnMap(hospital)}
             variant="ghost"
             size="sm"
-            className="text-xs text-cyan-300 hover:bg-cyan-500/10 px-2"
+            className="text-xs px-2 hover:bg-blue-50 dark:hover:bg-cyan-500/10"
+            style={{ color: "#1D4ED8" }}
             aria-label={`Show ${hospital.name} on map`}
           >
-            Show on map
+            {t("showOnMap")}
           </Button>
         )}
       </div>
