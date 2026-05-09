@@ -420,15 +420,7 @@ export default function GameCity3D() {
           </div>
         )}
 
-        {/* Day/Night toggle */}
-        <button
-          onClick={() => setNight((n) => !n)}
-          className="absolute top-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 border border-slate-200 text-slate-700 text-xs font-bold shadow-md hover:shadow-lg transition-all"
-          aria-label="Toggle day/night"
-        >
-          {night ? <Sun className="h-3.5 w-3.5 text-amber-500" /> : <Moon className="h-3.5 w-3.5 text-indigo-600" />}
-          {night ? "Day" : "Night"}
-        </button>
+        {/* Day/Night toggle removed — single light city per spec */}
 
         {/* Hint chip */}
         <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur border border-indigo-200 text-[10px] uppercase tracking-[0.25em] font-bold text-indigo-700 shadow-sm">
