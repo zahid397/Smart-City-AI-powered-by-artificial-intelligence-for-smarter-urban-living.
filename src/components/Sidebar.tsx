@@ -62,7 +62,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
       <aside
         className={cn(
           "fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-screen w-60 shrink-0 transition-transform duration-300",
-          "border-r border-slate-200/70 bg-white",
+          "border-r border-slate-200/70 dark:border-white/5 bg-white dark:bg-[#0B1220]",
           open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >
