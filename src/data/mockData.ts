@@ -136,10 +136,11 @@ export const alerts: Alert[] = [
 ];
 
 export const emergencyContacts = [
+  { name: "Ambulance", number: "999", icon: Activity, color: "destructive" },
   { name: "Police", number: "999", icon: Shield, color: "secondary" },
-  { name: "Ambulance", number: "199", icon: Activity, color: "destructive" },
   { name: "Fire Service", number: "199", icon: Flame, color: "warning" },
-  { name: "DGHS Hotline", number: "16167", icon: Heart, color: "success" },
+  { name: "Intl. Emergency", number: "112", icon: AlertTriangle, color: "secondary" },
+  { name: "Pet Emergency", number: "+8801800738537", icon: Heart, color: "success" },
 ];
 
 export const stats = [
