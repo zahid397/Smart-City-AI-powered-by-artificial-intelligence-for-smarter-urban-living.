@@ -68,7 +68,7 @@ export default function Settings() {
           title={t("settings.language")}
           description={t("settings.language.desc")}
         >
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             {LANGUAGES.map((l) => (
               <button
                 key={l.code}
