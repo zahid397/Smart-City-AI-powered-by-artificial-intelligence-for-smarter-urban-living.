@@ -22,6 +22,7 @@ const typeColor: Record<Hospital["type"], string> = {
 };
 
 export default function HospitalCard({ hospital, userLocation, onShowOnMap }: HospitalCardProps) {
+  const t = useT();
   const handleCall = () => {
     // tel: links don't navigate on desktop browsers — fall back to a copy/toast
     const tel = hospital.phone.replace(/\s+/g, "");
