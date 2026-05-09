@@ -66,6 +66,7 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
                       fontSize: 11,
                       whiteSpace: "nowrap",
                       overflow: "hidden",
+                      textOverflow: "ellipsis",
                     }}
                   >
                     {tzTime} · {tzDateShort}
