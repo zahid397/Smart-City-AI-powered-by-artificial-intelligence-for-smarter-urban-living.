@@ -61,11 +61,11 @@ export default function HospitalCard({ hospital, userLocation, onShowOnMap }: Ho
           <h3 className="font-semibold text-base leading-tight mb-1.5 truncate">{hospital.name}</h3>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className={cn("border", typeColor[hospital.type])}>
-              {hospital.type}
+              {hospital.type === "Veterinarian" ? `🐾 ${t("veterinarian")}` : hospital.type}
             </Badge>
             {hospital.emergency && (
               <Badge className="bg-destructive/15 text-destructive border-destructive/30 border gap-1">
-                <Siren className="h-3 w-3" /> 24/7 Emergency
+                <Siren className="h-3 w-3" /> 24/7 {t("emergency")}
               </Badge>
             )}
             <Badge variant="outline" className="border-white/10 text-muted-foreground">
