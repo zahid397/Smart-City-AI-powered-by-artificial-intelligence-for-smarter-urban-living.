@@ -189,6 +189,10 @@ export default function HoloCube3D({ className = '', size = 220, speed = 18 }: P
           0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; }
           50% { transform: translateY(-18px) scale(1.4); opacity: 1; }
         }
+        @keyframes holo-node-pulse {
+          0%, 100% { transform: scale(0.8); opacity: 0.4; }
+          50% { transform: scale(1.6); opacity: 1; }
+        }
         @media (prefers-reduced-motion: reduce) {
           [aria-hidden="true"] * { animation: none !important; }
         }
