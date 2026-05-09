@@ -36,7 +36,7 @@ export const reportCategories = [
 export interface Hospital {
   id: string;
   name: string;
-  type: "Government" | "Private" | "Clinic";
+  type: "Government" | "Private" | "Clinic" | "Veterinarian";
   distance: string;
   phone: string;
   emergency: boolean;
