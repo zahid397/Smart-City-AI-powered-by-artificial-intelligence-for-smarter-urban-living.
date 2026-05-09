@@ -207,7 +207,7 @@ export default function Reports() {
 
 
   return (
-    <DashboardLayout title="City Reports">
+    <DashboardLayout title={t("nav.reports")}>
       <div className="space-y-6">
         <div className="flex items-center gap-3 animate-fade-in-up">
           <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-warning/20 to-warning/5 text-warning flex items-center justify-center">

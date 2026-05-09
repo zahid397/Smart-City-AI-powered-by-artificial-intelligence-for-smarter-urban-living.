@@ -180,7 +180,7 @@ export default function HospitalPlacementPage() {
     selectedAreaData?.floodZone === 'Moderate' ? 'text-amber-400' : 'text-green-400';
 
   return (
-    <DashboardLayout title="Smart Hospital Placement">
+    <DashboardLayout title={t("nav.placement")}>
       <div className="space-y-6">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div>

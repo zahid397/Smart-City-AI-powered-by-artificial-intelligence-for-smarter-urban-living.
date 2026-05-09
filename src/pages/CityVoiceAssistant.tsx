@@ -285,7 +285,7 @@ export default function CityVoiceAssistantPage() {
   };
 
   return (
-    <DashboardLayout title="City Voice Assistant">
+    <DashboardLayout title={t("nav.voice")}>
       <div className="mx-auto max-w-4xl flex flex-col gap-4">
         {/* Header card */}
         <motion.div

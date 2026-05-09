@@ -110,7 +110,7 @@ export default function Emergency() {
   };
 
   return (
-    <DashboardLayout title="Emergency Help">
+    <DashboardLayout title={t("nav.emergency")}>
       <div className="space-y-6">
         <div className="flex items-center gap-3 animate-fade-in-up">
           <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-destructive/20 to-destructive/5 text-destructive flex items-center justify-center animate-pulse-glow">
