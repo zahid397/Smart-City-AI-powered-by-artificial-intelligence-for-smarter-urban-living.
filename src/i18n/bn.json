@@ -174,5 +174,13 @@
   "common.chat": "চ্যাট",
   "common.welcome": "স্বাগতম",
   "common.save": "সংরক্ষণ",
-  "common.cancel": "বাতিল"
+  "common.cancel": "বাতিল",
+
+  "veterinarian": "পশু চিকিৎসক",
+  "intlEmergencyDesc": "বিশ্বের বেশিরভাগ দেশে কাজ করে",
+  "call112": "১১২ কল করুন",
+  "stayHydrated": "হাইড্রেটেড থাকুন",
+  "handHygiene": "হাতের স্বাস্থ্যবিধি",
+  "ambulanceDesc": "২৪/৭ চিকিৎসা জরুরী সেবা",
+  "allSystemsOnline": "সব জরুরী সিস্টেম অনলাইন"
 }
