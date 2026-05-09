@@ -69,6 +69,7 @@ export default function Emergency() {
     if (district !== "All Districts") list = list.filter((h) => h.district === district);
     if (filter === "Government") list = list.filter((h) => h.type === "Government");
     else if (filter === "Private") list = list.filter((h) => h.type === "Private");
+    else if (filter === "Vet/Pet") list = list.filter((h) => h.type === "Veterinarian");
     else if (filter === "Emergency Only") list = list.filter((h) => h.emergency);
     if (budgetActive) list = list.filter((h) => getHospitalBudget(h) <= budget);
 
