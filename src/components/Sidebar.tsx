@@ -14,17 +14,18 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
+import { useT } from "@/i18n/LanguageProvider";
 import { toast } from "sonner";
 
-const links: Array<{ to: string; label: string; icon: typeof LayoutDashboard; badge?: string }> = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/health", label: "Health Assistant", icon: Heart },
-  { to: "/environment", label: "Environment", icon: Globe },
-  { to: "/reports", label: "City Reports", icon: Building2 },
-  { to: "/placement", label: "Smart Planning", icon: Building2, badge: "New" },
-  { to: "/voice-assistant", label: "Voice Assistant", icon: Mic, badge: "AI" },
-  { to: "/emergency", label: "Emergency", icon: AlertTriangle },
-  { to: "/settings", label: "Settings", icon: SettingsIcon },
+const linkDefs: Array<{ to: string; key: string; icon: typeof LayoutDashboard; badgeKey?: string }> = [
+  { to: "/dashboard", key: "dashboard", icon: LayoutDashboard },
+  { to: "/health", key: "healthAssistant", icon: Heart },
+  { to: "/environment", key: "environment", icon: Globe },
+  { to: "/reports", key: "cityReports", icon: Building2 },
+  { to: "/placement", key: "smartPlanning", icon: Building2, badgeKey: "new" },
+  { to: "/voice-assistant", key: "voiceAssistant", icon: Mic, badgeKey: "AI" },
+  { to: "/emergency", key: "emergency", icon: AlertTriangle },
+  { to: "/settings", key: "settings", icon: SettingsIcon },
 ];
 
 interface SidebarProps {
@@ -35,10 +36,11 @@ interface SidebarProps {
 export default function Sidebar({ open, onClose }: SidebarProps) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const t = useT();
 
   const handleSignOut = async () => {
     await signOut();
-    toast.success("Signed out");
+    toast.success(t("signedOut"));
     navigate("/");
   };
 
@@ -89,9 +91,9 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
 
         <nav className="p-3 space-y-1">
           <p className="px-3 pt-2 pb-2 text-[10px] uppercase tracking-[0.2em] text-slate-400">
-            Command Center
+            {t("commandCenter")}
           </p>
-          {links.map(({ to, label, icon: Icon, badge }) => (
+          {linkDefs.map(({ to, key, icon: Icon, badgeKey }) => (
             <NavLink
               key={to}
               to={to}
@@ -113,13 +115,13 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                       isActive ? "text-indigo-600" : "text-slate-400 group-hover:text-indigo-600"
                     )}
                   />
-                  <span>{label}</span>
-                  {badge && (
+                  <span>{t(key)}</span>
+                  {badgeKey && (
                     <span className="ml-auto text-[9px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700 rounded-full px-1.5 py-0.5">
-                      {badge}
+                      {badgeKey === "AI" ? "AI" : t(badgeKey)}
                     </span>
                   )}
-                  {isActive && !badge && (
+                  {isActive && !badgeKey && (
                     <span className="absolute right-3 h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse" />
                   )}
                 </>
@@ -147,7 +149,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
             className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:text-red-600 hover:bg-red-50 transition-colors"
           >
             <LogOut className="h-4 w-4" />
-            <span>Sign Out</span>
+            <span>{t("signOut")}</span>
           </button>
         </div>
       </aside>

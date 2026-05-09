@@ -118,8 +118,8 @@ export default function Emergency() {
             <Siren className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <h1 className="text-2xl font-bold">Emergency Help</h1>
-            <p className="text-sm text-muted-foreground">Hotlines, hospitals, and life-saving guides</p>
+            <h1 className="text-2xl font-bold">{t("emergencyHelp")}</h1>
+            <p className="text-sm text-muted-foreground">{t("emergencyHelpSubtitle")}</p>
           </div>
           <Button
             type="button"
@@ -139,7 +139,7 @@ export default function Emergency() {
 
         {/* Contact grid */}
         <div>
-          <h3 className="font-semibold mb-3">Emergency Contacts</h3>
+          <h3 className="font-semibold mb-3">{t("emergencyContacts")}</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
             {emergencyContacts.map((c, i) => (
               <a
@@ -174,7 +174,7 @@ export default function Emergency() {
           <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
             <h3 className="font-semibold flex items-center gap-2">
               <MapPin className="h-4 w-4 text-cyan-400" />
-              Nearby Hospitals
+              {t("nearbyHospitals")}
               <span className="text-xs font-normal text-muted-foreground">
                 ({filtered.length} found{userLocation ? " · sorted by distance" : ""})
               </span>

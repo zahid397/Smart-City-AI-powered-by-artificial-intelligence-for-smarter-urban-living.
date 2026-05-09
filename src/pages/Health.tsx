@@ -12,7 +12,7 @@ import { healthTips } from "@/data/mockData";
 import { useAuth } from "@/hooks/useAuth";
 import { notificationsStore } from "@/utils/notificationsStore";
 
-const symptoms = ["Fever", "Cough", "Headache", "Chest Pain", "Fatigue", "Dizziness"];
+const symptomKeys = ["fever", "cough", "headache", "chestPain", "fatigue", "dizziness"];
 
 export default function Health() {
   const t = useT();
@@ -22,7 +22,7 @@ export default function Health() {
   const [result, setResult] = useState<{ msg: string; severity: any; actions: string[] } | null>(null);
 
   const addChip = (s: string) => {
-    setInput((prev) => (prev ? `${prev} ${s.toLowerCase()}` : `I have ${s.toLowerCase()}`));
+    setInput((prev) => (prev ? `${prev} ${s.toLowerCase()}` : `${s.toLowerCase()}`));
   };
 
   const analyze = async () => {
@@ -56,32 +56,32 @@ export default function Health() {
                 <Heart className="h-5 w-5" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold">AI Health Assistant</h1>
-                <p className="text-sm text-muted-foreground">Describe your symptoms for instant AI analysis</p>
+                <h1 className="text-2xl font-bold">{t("aiHealthAssistant")}</h1>
+                <p className="text-sm text-muted-foreground">{t("healthSubtitle")}</p>
               </div>
             </div>
           </div>
 
           <div className="glass-card p-6 animate-fade-in-up animation-delay-100">
             <label className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block">
-              Describe your symptoms
+              {t("describeSymptoms")}
             </label>
             <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="e.g. I have fever and headache for two days..."
+              placeholder={t("symptomPlaceholder")}
               rows={4}
               className="bg-background/40 border-white/10 resize-none mb-3"
             />
 
             <div className="flex flex-wrap gap-2 mb-4">
-              {symptoms.map((s) => (
+              {symptomKeys.map((s) => (
                 <button
                   key={s}
-                  onClick={() => addChip(s)}
+                  onClick={() => addChip(t(s))}
                   className="px-3 py-1.5 rounded-full text-xs font-medium border border-white/10 hover:border-primary/40 hover:bg-primary/10 hover:text-primary transition-all"
                 >
-                  {s}
+                  {t(s)}
                 </button>
               ))}
             </div>
@@ -89,10 +89,11 @@ export default function Health() {
             <Button
               onClick={analyze}
               disabled={loading || !input.trim()}
-              className="w-full bg-gradient-to-r from-indigo-500 to-violet-600 !text-white gap-2 h-11 font-semibold"
+              className="w-full !text-white gap-2 h-11 font-semibold"
+              style={{ background: "linear-gradient(135deg, #2563EB, #6366F1)", fontSize: 15 }}
             >
               <Brain className="h-4 w-4" />
-              {loading ? "Analyzing..." : "Analyze Symptoms"}
+              {loading ? t("analyzing") : t("analyzeSymptoms")}
             </Button>
           </div>
 
@@ -119,8 +120,7 @@ export default function Health() {
           <div className="glass-card p-4 border-warning/30 bg-warning/5 flex items-start gap-3 animate-fade-in-up">
             <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
             <div className="text-xs text-muted-foreground">
-              <span className="font-semibold text-warning">Disclaimer:</span> This is AI-assisted guidance only.
-              Always consult a qualified medical professional for accurate diagnosis and treatment.
+              <span className="font-semibold text-warning">{t("disclaimer")}</span> {t("disclaimerText")}
             </div>
           </div>
         </div>
@@ -129,7 +129,7 @@ export default function Health() {
         <div className="space-y-3">
           <div className="flex items-center gap-2 mb-1">
             <Lightbulb className="h-4 w-4 text-primary" />
-            <h3 className="font-semibold">Daily Health Tips</h3>
+            <h3 className="font-semibold">{t("dailyHealthTips")}</h3>
           </div>
           {healthTips.map((tip, i) => (
             <div

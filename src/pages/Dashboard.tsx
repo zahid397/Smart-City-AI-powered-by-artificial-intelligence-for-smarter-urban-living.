@@ -80,7 +80,7 @@ export default function Dashboard() {
                 {t("goodDay")}
               </h1>
               <p className="text-slate-600 text-sm mt-2 max-w-md">
-                Real-time AI insights across health, environment, and city planning — visualized in one intelligent dashboard.
+                {t("dashboardSubtitle")}
               </p>
               <div className="flex flex-wrap gap-2 mt-4">
                 <button
