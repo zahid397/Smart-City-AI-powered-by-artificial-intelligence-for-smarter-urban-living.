@@ -158,19 +158,7 @@ export default function Settings() {
           </div>
         </Section>
 
-        {/* Theme */}
-        <Section
-          icon={theme === "dark" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
-          title={t("settings.appearance")}
-          description={t("settings.appearance.desc")}
-        >
-          <div className="grid grid-cols-2 gap-3">
-            <ThemeOption active={theme === "light"} onClick={() => handleTheme("light")}
-              label={t("settings.light")} icon={<Sun className="h-5 w-5" />} previewClass="bg-white border-slate-200" />
-            <ThemeOption active={theme === "dark"} onClick={() => handleTheme("dark")}
-              label={t("settings.dark")} icon={<Moon className="h-5 w-5" />} previewClass="bg-slate-900 border-slate-700" />
-          </div>
-        </Section>
+        {/* Theme toggle lives in the global header — no duplicate here */}
 
         {/* Haptics */}
         <Section
