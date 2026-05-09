@@ -15,7 +15,7 @@ import AlertCard from "@/components/AlertCard";
 import ChartCard from "@/components/ChartCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { HoloCube3D } from "@/components/effects";
+import HeroStatSlider from "@/components/HeroStatSlider";
 import { weeklyRiskChart, reportCategories, alerts as initialAlerts } from "@/data/mockData";
 import { useT } from "@/i18n/LanguageProvider";
 
@@ -101,7 +101,7 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="flex justify-center md:justify-end">
-              <HoloCube3D size={180} className="h-[220px] w-[220px] md:h-[240px] md:w-[240px]" />
+              <HeroStatSlider />
             </div>
           </div>
         </div>
