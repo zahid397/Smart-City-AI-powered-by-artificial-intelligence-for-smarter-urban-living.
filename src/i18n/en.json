@@ -174,5 +174,13 @@
   "common.chat": "Chat",
   "common.welcome": "Welcome",
   "common.save": "Save",
-  "common.cancel": "Cancel"
+  "common.cancel": "Cancel",
+
+  "veterinarian": "Veterinarian",
+  "intlEmergencyDesc": "Works in most countries worldwide",
+  "call112": "Call 112",
+  "stayHydrated": "Stay Hydrated",
+  "handHygiene": "Hand Hygiene",
+  "ambulanceDesc": "24/7 medical emergency",
+  "allSystemsOnline": "All emergency systems online"
 }

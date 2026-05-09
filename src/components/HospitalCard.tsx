@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useT } from "@/i18n/LanguageProvider";
 
 interface HospitalCardProps {
   hospital: Hospital;
@@ -13,13 +14,15 @@ interface HospitalCardProps {
   onShowOnMap?: (hospital: Hospital) => void;
 }
 
-const typeColor = {
+const typeColor: Record<Hospital["type"], string> = {
   Government: "bg-secondary/15 text-secondary border-secondary/30",
   Private: "bg-primary/15 text-primary border-primary/30",
   Clinic: "bg-success/15 text-success border-success/30",
+  Veterinarian: "bg-amber-100 text-amber-700 border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
 };
 
 export default function HospitalCard({ hospital, userLocation, onShowOnMap }: HospitalCardProps) {
+  const t = useT();
   const handleCall = () => {
     // tel: links don't navigate on desktop browsers — fall back to a copy/toast
     const tel = hospital.phone.replace(/\s+/g, "");
@@ -58,11 +61,11 @@ export default function HospitalCard({ hospital, userLocation, onShowOnMap }: Ho
           <h3 className="font-semibold text-base leading-tight mb-1.5 truncate">{hospital.name}</h3>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline" className={cn("border", typeColor[hospital.type])}>
-              {hospital.type}
+              {hospital.type === "Veterinarian" ? `🐾 ${t("veterinarian")}` : hospital.type}
             </Badge>
             {hospital.emergency && (
               <Badge className="bg-destructive/15 text-destructive border-destructive/30 border gap-1">
-                <Siren className="h-3 w-3" /> 24/7 Emergency
+                <Siren className="h-3 w-3" /> 24/7 {t("emergency")}
               </Badge>
             )}
             <Badge variant="outline" className="border-white/10 text-muted-foreground">
@@ -101,19 +104,20 @@ export default function HospitalCard({ hospital, userLocation, onShowOnMap }: Ho
         <Button
           type="button"
           onClick={handleCall}
-          className="flex-1 min-w-[7rem] bg-gradient-primary text-primary-foreground gap-2"
+          className="flex-1 min-w-[7rem] gap-2 !text-white font-semibold"
+          style={{ background: "linear-gradient(135deg, #2563EB, #6366F1)" }}
           aria-label={`Call ${hospital.name}`}
         >
-          <Phone className="h-4 w-4" /> Call Now
+          <Phone className="h-4 w-4" /> {t("callNow")}
         </Button>
         <Button
           type="button"
           onClick={handleDirections}
           variant="outline"
-          className="flex-1 min-w-[7rem] gap-2 border-white/10 hover:border-cyan-500/40 hover:text-cyan-300"
+          className="flex-1 min-w-[7rem] gap-2 border-slate-200 dark:border-white/10 hover:border-cyan-500/40 hover:text-cyan-600 dark:hover:text-cyan-300"
           aria-label={`Get directions to ${hospital.name}`}
         >
-          <Navigation className="h-4 w-4" /> Direction
+          <Navigation className="h-4 w-4" /> {t("directions")}
         </Button>
         {onShowOnMap && (
           <Button
@@ -121,10 +125,11 @@ export default function HospitalCard({ hospital, userLocation, onShowOnMap }: Ho
             onClick={() => onShowOnMap(hospital)}
             variant="ghost"
             size="sm"
-            className="text-xs text-cyan-300 hover:bg-cyan-500/10 px-2"
+            className="text-xs px-2 hover:bg-blue-50 dark:hover:bg-cyan-500/10"
+            style={{ color: "#1D4ED8" }}
             aria-label={`Show ${hospital.name} on map`}
           >
-            Show on map
+            {t("showOnMap")}
           </Button>
         )}
       </div>

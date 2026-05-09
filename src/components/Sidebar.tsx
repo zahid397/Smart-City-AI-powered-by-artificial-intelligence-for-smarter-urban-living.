@@ -62,7 +62,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
       <aside
         className={cn(
           "fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-screen w-60 shrink-0 transition-transform duration-300",
-          "border-r border-slate-200/70 bg-white",
+          "border-r border-slate-200/70 dark:border-white/5 bg-white dark:bg-[#0B1220]",
           open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
       >
@@ -102,8 +102,8 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                 cn(
                   "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
                   isActive
-                    ? "bg-indigo-50 text-indigo-700 border-l-2 border-indigo-500"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 border-l-2 border-transparent"
+                    ? "bg-indigo-50 text-indigo-700 border-l-2 border-indigo-500 dark:bg-[rgba(99,102,241,0.15)] dark:text-[#818CF8] dark:border-[#818CF8]"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 hover:bg-slate-50 dark:hover:bg-[rgba(99,102,241,0.12)] dark:hover:text-[#A5B4FC] border-l-2 border-transparent"
                 )
               }
             >
@@ -130,17 +130,17 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           ))}
         </nav>
 
-        <div className="absolute bottom-0 left-0 right-0 p-3 border-t border-slate-200/70 space-y-2 bg-white">
+        <div className="absolute bottom-0 left-0 right-0 p-3 border-t border-slate-200/70 dark:border-white/5 space-y-2 bg-white dark:bg-[#0B1220]">
           {user && (
-            <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10">
               <div className="h-8 w-8 shrink-0 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-xs font-bold text-white shadow-sm shadow-indigo-500/30">
                 {initials}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-slate-800 truncate">
+                <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
                   {user.user_metadata?.display_name || user.email?.split("@")[0]}
                 </p>
-                <p className="text-[10px] text-slate-500 truncate">{user.email}</p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{user.email}</p>
               </div>
             </div>
           )}

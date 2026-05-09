@@ -164,5 +164,13 @@
   "howThisWorks": "यह कैसे काम करता है",
   "selectArea": "क्षेत्र चुनें",
   "reviewFactors": "कारकों की समीक्षा",
-  "getRecommendation": "सिफारिश पाएं"
+  "getRecommendation": "सिफारिश पाएं",
+  "veterinarian": "पशु चिकित्सक",
+  "intlEmergencyDesc": "दुनिया के अधिकांश देशों में काम करता है",
+  "call112": "112 कॉल करें",
+  "stayHydrated": "हाइड्रेटेड रहें",
+  "handHygiene": "हाथ की स्वच्छता",
+  "ambulanceDesc": "24/7 चिकित्सा आपातकाल",
+  "allSystemsOnline": "सभी आपातकालीन सिस्टम ऑनलाइन",
+  "callNow": "अभी कॉल करें"
 }

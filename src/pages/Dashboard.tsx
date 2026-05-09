@@ -234,23 +234,26 @@ export default function Dashboard() {
               <QuickAction to="/emergency" icon={Siren} label="Emergency" color="primary" />
             </div>
 
-            <div className="glass-card p-5 mt-4">
+            <div className="rounded-2xl p-5 mt-4 border border-slate-200 bg-white dark:border-white/10 dark:bg-[#0F172A] dark:text-[#F8FAFC]">
               <div className="flex items-center gap-3 mb-3">
                 <div className="h-9 w-9 rounded-xl bg-gradient-primary flex items-center justify-center">
                   <Activity className="h-4 w-4 text-primary-foreground" />
                 </div>
                 <div>
                   <p className="font-semibold text-sm">System Status</p>
-                  <p className="text-xs text-success">All systems operational</p>
+                  <p className="text-xs text-emerald-500 dark:text-emerald-400 flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#22C55E] animate-pulse" />
+                    All systems operational
+                  </p>
                 </div>
               </div>
               <div className="space-y-2 text-xs">
                 {["Health AI", "Environment Feed", "City Reports", "Emergency Hotlines"].map((s) => (
                   <div key={s} className="flex items-center justify-between">
-                    <span className="text-muted-foreground">{s}</span>
+                    <span className="text-slate-600 dark:text-slate-400">{s}</span>
                     <span className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
-                      <span className="text-success">Online</span>
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#22C55E] animate-pulse" />
+                      <span className="text-emerald-500 dark:text-emerald-400">Online</span>
                     </span>
                   </div>
                 ))}

@@ -109,13 +109,13 @@ export default function Landing() {
           </p>
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight">
             <span className="gradient-heading">
-              <TypewriterText text="AI-Powered" speed={45} showCursor={false} />
+              <TypewriterText text="AI Smart City" speed={45} showCursor={false} />
             </span>
             <br />
-            <span className="text-slate-900">Healthcare for</span>{" "}
-            <span className="gradient-heading">Better Decisions</span>
+            <span className="text-slate-900 dark:text-white">to Improve</span>{" "}
+            <span className="gradient-heading">Quality of Life</span>
           </h1>
-          <p className="mt-6 text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-6 text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
             Analyze patient data, predict health risks, and support medical decisions with secure, intelligent technology — built for cities that care.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -371,7 +371,7 @@ export default function Landing() {
         </motion.div>
       </section>
 
-      <footer className="relative z-10 border-t border-slate-200 py-8 text-center text-xs text-slate-500">
+      <footer className="relative z-10 border-t border-slate-200 dark:border-[rgba(99,102,241,0.2)] bg-white dark:bg-[rgba(15,23,42,0.85)] py-8 text-center text-xs text-slate-500 dark:text-[#94A3B8]">
         © 2026 SmartLife AI — Built for the cities of tomorrow.
       </footer>
     </div>

@@ -141,23 +141,49 @@ export default function Emergency() {
         <div>
           <h3 className="font-semibold mb-3">{t("emergencyContacts")}</h3>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-            {emergencyContacts.map((c, i) => (
-              <a
-                key={c.name}
-                href={`tel:${c.number}`}
-                className={cn(
-                  "glass-card glass-card-hover p-5 bg-gradient-to-br animate-fade-in-up",
-                  colorMap[c.color],
-                )}
-                style={{ animationDelay: `${i * 80}ms` }}
-              >
-                <div className="h-10 w-10 rounded-xl bg-background/40 flex items-center justify-center mb-3">
-                  <c.icon className="h-5 w-5" />
-                </div>
-                <p className="text-xs uppercase tracking-wider text-muted-foreground truncate">{c.name}</p>
-                <p className="text-2xl font-bold mt-1 break-all leading-tight">{c.number}</p>
-              </a>
-            ))}
+            {emergencyContacts.map((c, i) => {
+              const isIntl = c.number === "112";
+              if (isIntl) {
+                return (
+                  <a
+                    key={c.name}
+                    href="tel:112"
+                    className="rounded-2xl p-5 animate-fade-in-up shadow-lg col-span-2 md:col-span-1"
+                    style={{
+                      background: "linear-gradient(135deg, #7C3AED, #6D28D9)",
+                      animationDelay: `${i * 80}ms`,
+                    }}
+                  >
+                    <p className="text-[10px] uppercase tracking-widest font-bold text-white/90">{t("intlEmergency")}</p>
+                    <p className="font-bold leading-none mt-2" style={{ color: "#FFFFFF", fontSize: 48 }}>112</p>
+                    <p className="text-xs text-white/90 mt-2 leading-snug">{t("intlEmergencyDesc")}</p>
+                    <span
+                      className="mt-3 inline-flex items-center justify-center w-full rounded-lg py-2 text-sm font-bold"
+                      style={{ background: "#FFFFFF", color: "#7C3AED" }}
+                    >
+                      {t("call112")}
+                    </span>
+                  </a>
+                );
+              }
+              return (
+                <a
+                  key={c.name}
+                  href={`tel:${c.number}`}
+                  className={cn(
+                    "glass-card glass-card-hover p-5 bg-gradient-to-br animate-fade-in-up",
+                    colorMap[c.color],
+                  )}
+                  style={{ animationDelay: `${i * 80}ms` }}
+                >
+                  <div className="h-10 w-10 rounded-xl bg-background/40 flex items-center justify-center mb-3">
+                    <c.icon className="h-5 w-5" />
+                  </div>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground truncate">{c.name}</p>
+                  <p className="text-2xl font-bold mt-1 break-all leading-tight">{c.number}</p>
+                </a>
+              );
+            })}
           </div>
         </div>
 
@@ -325,12 +351,18 @@ function FilterControls({
   filter: Filter;
   setFilter: (v: Filter) => void;
 }) {
+  const t = useT();
+  const labelFor = (f: Filter) => {
+    if (f === "Vet/Pet") return `🐾 ${t("veterinarian")}`;
+    if (f === "All") return t("all");
+    return f;
+  };
   return (
     <>
       <select
         value={district}
         onChange={(e) => setDistrict(e.target.value)}
-        className="px-3 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-background text-slate-200 hover:border-white/20 focus:outline-none focus:border-cyan-500/50"
+        className="px-3 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-background text-slate-700 dark:text-slate-200 hover:border-white/20 focus:outline-none focus:border-cyan-500/50"
         aria-label="Filter by district"
       >
         {districts.map((d) => (
@@ -351,7 +383,7 @@ function FilterControls({
               : "border-white/10 text-muted-foreground hover:border-white/20",
           )}
         >
-          {f}
+          {labelFor(f)}
         </button>
       ))}
     </>

@@ -10,7 +10,6 @@ const LANGUAGES: { code: Language; label: string; native: string; flag: string }
   { code: "en", label: "English", native: "English", flag: "🇬🇧" },
   { code: "bn", label: "Bangla", native: "বাংলা", flag: "🇧🇩" },
   { code: "hi", label: "Hindi", native: "हिन्दी", flag: "🇮🇳" },
-  { code: "ur", label: "Urdu", native: "اردو", flag: "🇵🇰" },
 ];
 
 const TIMEZONES: { code: Timezone; label: string; offset: string; flag: string }[] = [
@@ -69,7 +68,7 @@ export default function Settings() {
           title={t("settings.language")}
           description={t("settings.language.desc")}
         >
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             {LANGUAGES.map((l) => (
               <button
                 key={l.code}

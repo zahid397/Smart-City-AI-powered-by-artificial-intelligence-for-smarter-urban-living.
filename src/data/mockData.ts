@@ -111,10 +111,14 @@ export const hospitals: Hospital[] = [
     district: "Khulna", lat: 22.8193, lng: 89.5547, address: "Khulna 9100" },
 
   // ─── Veterinarian / Pet hospitals ───
-  { id: "h18", name: "Dhaka Pet & Animal Hospital", type: "Veterinarian", distance: "2.3 km", phone: "+8801800738457", emergency: true, beds: 8, rating: 4.7,
-    district: "Dhaka", lat: 23.7806, lng: 90.4193, address: "House 22, Road 11, Banani, Dhaka 1213" },
-  { id: "h19", name: "City Vet Clinic & Animal Care", type: "Veterinarian", distance: "3.1 km", phone: "+8801700838227", emergency: true, beds: 6, rating: 4.6,
-    district: "Dhaka", lat: 23.7536, lng: 90.3923, address: "Rd 27, Dhanmondi, Dhaka 1209" },
+  { id: "h18", name: "Dhaka Pet and Animal Hospital", type: "Veterinarian", distance: "1.8 km", phone: "+8801711234567", emergency: true, beds: 8, rating: 4.7,
+    district: "Dhaka", lat: 23.8067, lng: 90.3686, address: "Mirpur 10, Dhaka" },
+  { id: "h19", name: "City Vet Clinic and Animal Care", type: "Veterinarian", distance: "2.4 km", phone: "+8801822345678", emergency: true, beds: 6, rating: 4.6,
+    district: "Dhaka", lat: 23.7461, lng: 90.3742, address: "Dhanmondi, Dhaka" },
+  { id: "h20", name: "Green Paws Veterinary Center", type: "Veterinarian", distance: "3.1 km", phone: "+8801933456789", emergency: false, beds: 5, rating: 4.4,
+    district: "Dhaka", lat: 23.8759, lng: 90.3795, address: "Uttara, Dhaka" },
+  { id: "h21", name: "Animal Care Hospital BD", type: "Veterinarian", distance: "4.2 km", phone: "+8801644567890", emergency: true, beds: 10, rating: 4.5,
+    district: "Dhaka", lat: 23.7925, lng: 90.4078, address: "Gulshan, Dhaka" },
 ];
 
 export interface Alert {
