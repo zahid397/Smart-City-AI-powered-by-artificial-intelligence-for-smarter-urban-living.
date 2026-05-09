@@ -102,8 +102,8 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                 cn(
                   "group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all",
                   isActive
-                    ? "bg-indigo-50 text-indigo-700 border-l-2 border-indigo-500"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 border-l-2 border-transparent"
+                    ? "bg-indigo-50 text-indigo-700 border-l-2 border-indigo-500 dark:bg-[rgba(99,102,241,0.15)] dark:text-[#818CF8] dark:border-[#818CF8]"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 hover:bg-slate-50 dark:hover:bg-[rgba(99,102,241,0.12)] dark:hover:text-[#A5B4FC] border-l-2 border-transparent"
                 )
               }
             >
