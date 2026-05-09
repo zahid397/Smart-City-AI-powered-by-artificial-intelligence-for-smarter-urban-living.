@@ -101,7 +101,7 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="flex justify-center md:justify-end">
-              <HoloCube3D size={180} className="h-[220px] w-[220px] md:h-[240px] md:w-[240px]" />
+              <HeroStatSlider />
             </div>
           </div>
         </div>
