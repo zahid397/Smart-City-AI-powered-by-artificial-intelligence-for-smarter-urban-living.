@@ -109,13 +109,13 @@ export default function Landing() {
           </p>
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight">
             <span className="gradient-heading">
-              <TypewriterText text="AI-Powered" speed={45} showCursor={false} />
+              <TypewriterText text="AI Smart City" speed={45} showCursor={false} />
             </span>
             <br />
-            <span className="text-slate-900">Healthcare for</span>{" "}
-            <span className="gradient-heading">Better Decisions</span>
+            <span className="text-slate-900 dark:text-white">to Improve</span>{" "}
+            <span className="gradient-heading">Quality of Life</span>
           </h1>
-          <p className="mt-6 text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-6 text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
             Analyze patient data, predict health risks, and support medical decisions with secure, intelligent technology — built for cities that care.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
