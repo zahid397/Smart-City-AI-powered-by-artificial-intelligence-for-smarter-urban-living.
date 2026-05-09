@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
+import { useT } from "@/i18n/LanguageProvider";
 import { Mic, MicOff, Send, Volume2, VolumeX, Sparkles, Square, Bot, User, Loader2, Check, X, Pencil } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";

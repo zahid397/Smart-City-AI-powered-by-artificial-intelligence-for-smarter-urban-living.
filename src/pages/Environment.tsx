@@ -4,6 +4,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
 } from "recharts";
 import DashboardLayout from "@/components/DashboardLayout";
+import { useT } from "@/i18n/LanguageProvider";
 import MockAIResult from "@/components/MockAIResult";
 import ChartCard from "@/components/ChartCard";
 import AlertCard from "@/components/AlertCard";

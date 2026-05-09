@@ -5,6 +5,7 @@ import {
   Loader2, Sparkles, Globe, Search, BarChart3,
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
+import { useT } from '@/i18n/LanguageProvider';
 import HospitalPlacement from '@/components/HospitalPlacement';
 import {
   AREAS,

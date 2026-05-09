@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Heart, Brain, Send, AlertTriangle, Lightbulb, MapPin, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
+import { useT } from "@/i18n/LanguageProvider";
 import MockAIResult from "@/components/MockAIResult";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";

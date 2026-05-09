@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Siren, Heart, Droplets, MapPin, LocateFixed, Loader2, SlidersHorizontal, X, Wallet } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
+import { useT } from "@/i18n/LanguageProvider";
 import EmergencyBanner from "@/components/EmergencyBanner";
 import EmergencyImageAnalysis from "@/components/EmergencyImageAnalysis";
 import HospitalCard from "@/components/HospitalCard";
