@@ -154,8 +154,8 @@ export default function Emergency() {
                 <div className="h-10 w-10 rounded-xl bg-background/40 flex items-center justify-center mb-3">
                   <c.icon className="h-5 w-5" />
                 </div>
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">{c.name}</p>
-                <p className="text-2xl font-bold mt-1">{c.number}</p>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground truncate">{c.name}</p>
+                <p className="text-2xl font-bold mt-1 break-all leading-tight">{c.number}</p>
               </a>
             ))}
           </div>
