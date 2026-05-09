@@ -163,8 +163,6 @@ export default function HoloCube3D({ className = '', size = 220, speed = 18 }: P
             }}
           />
         ))}
-          </div>
-        ))}
       </div>
 
       {/* Floating sparks */}
