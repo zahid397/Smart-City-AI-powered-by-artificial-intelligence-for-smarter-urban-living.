@@ -985,3 +985,24 @@ html.dark .to-violet-50 {
   --tw-gradient-to:   rgba(168,85,247,0.10) !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important;
 }
+
+/* ============================================================
+   GUARANTEED WHITE TEXT on gradient buttons (both themes).
+   The earlier light-mode "remap" forces .text-white → dark ink
+   for readability on white surfaces. That breaks gradient CTAs.
+   The "!" Tailwind modifier (!text-white) is the canonical fix
+   in components, but for any element that combines a gradient
+   background with text-white, we restore white text here.
+   ============================================================ */
+html:not(.dark) [class*="bg-gradient-"] .text-white,
+html:not(.dark) [class*="bg-gradient-"].text-white,
+html:not(.dark) [class*="from-indigo-"].text-white,
+html:not(.dark) [class*="from-violet-"].text-white,
+html:not(.dark) [class*="from-fuchsia-"].text-white,
+html:not(.dark) [class*="from-red-"].text-white,
+html:not(.dark) [class*="from-rose-"].text-white,
+html:not(.dark) [class*="from-emerald-"].text-white,
+html:not(.dark) [class*="from-blue-"].text-white {
+  color: #ffffff !important;
+}
+html:not(.dark) .\!text-white { color: #ffffff !important; }
