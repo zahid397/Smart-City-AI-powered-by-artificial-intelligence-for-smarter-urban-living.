@@ -11,8 +11,8 @@ import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText } from "@/
 import smartCityHero from "@/assets/smart-city-hero.png";
 import LiveCityPreview from "@/components/LiveCityPreview";
 import ArchitectureDiagram from "@/components/ArchitectureDiagram";
-import CityScene3D from "@/components/CityScene3D";
 import GameCity3D from "@/components/GameCity3D";
+import ThemeToggle from "@/components/ThemeToggle";
 
 function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
