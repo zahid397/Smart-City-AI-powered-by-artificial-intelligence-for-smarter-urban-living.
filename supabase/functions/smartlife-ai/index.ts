@@ -164,7 +164,11 @@ Deno.serve(async (req: Request) => {
     const data = await response.json();
     const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
     if (!toolCall?.function?.arguments) {
-      throw new Error("AI returned no structured result");
+      console.error("AI returned no structured result");
+      return new Response(JSON.stringify({ error: "AI service error" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const parsed = JSON.parse(toolCall.function.arguments) as AnalyzeResponse;
@@ -176,7 +180,7 @@ Deno.serve(async (req: Request) => {
   } catch (e) {
     console.error("smartlife-ai error:", e);
     return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
+      JSON.stringify({ error: "Internal server error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
