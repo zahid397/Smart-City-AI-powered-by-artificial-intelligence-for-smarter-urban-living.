@@ -22,10 +22,10 @@ export default function EmergencyBanner() {
               href={`tel:${c.number}`}
               className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-background/50 hover:bg-background/80 border border-white/5 transition-all hover:scale-[1.02]"
             >
-              <Phone className="h-4 w-4 text-destructive" />
-              <div className="min-w-0">
+              <Phone className="h-4 w-4 text-destructive shrink-0" />
+              <div className="min-w-0 flex-1">
                 <p className="text-xs text-muted-foreground truncate">{c.name}</p>
-                <p className="text-sm font-bold">{c.number}</p>
+                <p className="text-sm font-bold break-all leading-tight">{c.number}</p>
               </div>
             </a>
           ))}
