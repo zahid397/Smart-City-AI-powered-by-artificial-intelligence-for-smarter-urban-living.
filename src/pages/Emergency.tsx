@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
 
-const filters = ["All", "Government", "Private", "Emergency Only"] as const;
+const filters = ["All", "Government", "Private", "Vet/Pet", "Emergency Only"] as const;
 type Filter = typeof filters[number];
 
 const districts = ["All Districts", ...Array.from(new Set(hospitals.map((h) => h.district)))];
