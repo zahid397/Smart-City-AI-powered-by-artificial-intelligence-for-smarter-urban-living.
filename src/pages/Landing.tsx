@@ -371,7 +371,7 @@ export default function Landing() {
         </motion.div>
       </section>
 
-      <footer className="relative z-10 border-t border-slate-200 py-8 text-center text-xs text-slate-500">
+      <footer className="relative z-10 border-t border-slate-200 dark:border-[rgba(99,102,241,0.2)] bg-white dark:bg-[rgba(15,23,42,0.85)] py-8 text-center text-xs text-slate-500 dark:text-[#94A3B8]">
         © 2026 SmartLife AI — Built for the cities of tomorrow.
       </footer>
     </div>
