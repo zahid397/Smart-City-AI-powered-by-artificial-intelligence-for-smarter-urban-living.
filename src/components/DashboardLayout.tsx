@@ -70,6 +70,7 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
                 <Activity className="h-3 w-3" />
                 System Online
               </div>
+              <ThemeToggle />
               <NotificationsPanel />
               <div className="ml-1 h-9 w-9 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-xs font-bold text-white shadow-md shadow-indigo-500/30">
                 {initials}
