@@ -10,7 +10,6 @@ const LANGUAGES: { code: Language; label: string; native: string; flag: string }
   { code: "en", label: "English", native: "English", flag: "🇬🇧" },
   { code: "bn", label: "Bangla", native: "বাংলা", flag: "🇧🇩" },
   { code: "hi", label: "Hindi", native: "हिन्दी", flag: "🇮🇳" },
-  { code: "ur", label: "Urdu", native: "اردو", flag: "🇵🇰" },
 ];
 
 const TIMEZONES: { code: Timezone; label: string; offset: string; flag: string }[] = [
