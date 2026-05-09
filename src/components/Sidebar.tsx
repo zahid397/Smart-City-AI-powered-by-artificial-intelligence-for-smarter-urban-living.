@@ -6,7 +6,7 @@ import {
   Building2,
   AlertTriangle,
   LogOut,
-  Sparkles,
+  
   X,
   Cpu,
   Mic,
