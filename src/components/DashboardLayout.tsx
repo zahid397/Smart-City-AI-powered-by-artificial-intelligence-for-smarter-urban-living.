@@ -50,11 +50,11 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
                 <Menu className="h-5 w-5" />
               </button>
               {title && (
-                <div className="min-w-0">
-                  <h1 className="text-base sm:text-lg font-semibold gradient-heading truncate">
+                <div className="min-w-0 flex-1">
+                  <h1 className="text-base sm:text-lg font-semibold gradient-heading whitespace-nowrap">
                     {title}
                   </h1>
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 truncate">
                     {tzTime} · {tzDate} · {tzShort}
                   </p>
                 </div>
