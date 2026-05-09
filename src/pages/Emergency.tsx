@@ -53,6 +53,7 @@ function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: num
 }
 
 export default function Emergency() {
+  const t = useT();
   const BUDGET_MAX = 50000;
   const [filter, setFilter] = useState<Filter>("All");
   const [district, setDistrict] = useState<string>("All Districts");

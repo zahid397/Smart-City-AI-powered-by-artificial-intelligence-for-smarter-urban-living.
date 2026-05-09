@@ -25,6 +25,7 @@ const safetyTips = [
 ];
 
 export default function Environment() {
+  const t = useT();
   const { user } = useAuth();
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);

@@ -40,6 +40,7 @@ function getSpeechRecognition(): SR | null {
 }
 
 export default function CityVoiceAssistantPage() {
+  const t = useT();
   const [messages, setMessages] = useState<Msg[]>([
     {
       id: "welcome",

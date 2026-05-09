@@ -43,6 +43,7 @@ interface DBReport {
 }
 
 export default function Reports() {
+  const t = useT();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [reports, setReports] = useState<DBReport[]>([]);

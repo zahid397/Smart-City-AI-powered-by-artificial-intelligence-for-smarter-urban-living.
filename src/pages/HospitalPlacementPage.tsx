@@ -81,6 +81,7 @@ function scrollToAnalysis() {
 }
 
 export default function HospitalPlacementPage() {
+  const t = useT();
   const [selectedArea, setSelectedArea] = useState<string | null>(null);
   const [locationStatus, setLocationStatus] = useState<LocationStatus>('idle');
   const [detectedArea, setDetectedArea] = useState<string | null>(null);

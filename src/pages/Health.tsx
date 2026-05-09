@@ -15,6 +15,7 @@ import { notificationsStore } from "@/utils/notificationsStore";
 const symptoms = ["Fever", "Cough", "Headache", "Chest Pain", "Fatigue", "Dizziness"];
 
 export default function Health() {
+  const t = useT();
   const { user } = useAuth();
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
