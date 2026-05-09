@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { FileWarning, MapPin, FileText, Inbox, Loader2, Trash2, FileDown } from "lucide-react";
 import jsPDF from "jspdf";
 import DashboardLayout from "@/components/DashboardLayout";
+import { useT } from "@/i18n/LanguageProvider";
 import ReportForm from "@/components/ReportForm";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,6 +43,7 @@ interface DBReport {
 }
 
 export default function Reports() {
+  const t = useT();
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [reports, setReports] = useState<DBReport[]>([]);
@@ -206,7 +208,7 @@ export default function Reports() {
 
 
   return (
-    <DashboardLayout title="City Reports">
+    <DashboardLayout title={t("nav.reports")}>
       <div className="space-y-6">
         <div className="flex items-center gap-3 animate-fade-in-up">
           <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-warning/20 to-warning/5 text-warning flex items-center justify-center">

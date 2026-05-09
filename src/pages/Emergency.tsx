@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Siren, Heart, Droplets, MapPin, LocateFixed, Loader2, SlidersHorizontal, X, Wallet } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
+import { useT } from "@/i18n/LanguageProvider";
 import EmergencyBanner from "@/components/EmergencyBanner";
 import EmergencyImageAnalysis from "@/components/EmergencyImageAnalysis";
 import HospitalCard from "@/components/HospitalCard";
@@ -52,6 +53,7 @@ function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: num
 }
 
 export default function Emergency() {
+  const t = useT();
   const BUDGET_MAX = 50000;
   const [filter, setFilter] = useState<Filter>("All");
   const [district, setDistrict] = useState<string>("All Districts");
@@ -109,7 +111,7 @@ export default function Emergency() {
   };
 
   return (
-    <DashboardLayout title="Emergency Help">
+    <DashboardLayout title={t("nav.emergency")}>
       <div className="space-y-6">
         <div className="flex items-center gap-3 animate-fade-in-up">
           <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-destructive/20 to-destructive/5 text-destructive flex items-center justify-center animate-pulse-glow">

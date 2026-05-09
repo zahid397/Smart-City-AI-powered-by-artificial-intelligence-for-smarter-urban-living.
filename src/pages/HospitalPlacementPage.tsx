@@ -5,6 +5,7 @@ import {
   Loader2, Sparkles, Globe, Search, BarChart3,
 } from 'lucide-react';
 import DashboardLayout from '@/components/DashboardLayout';
+import { useT } from '@/i18n/LanguageProvider';
 import HospitalPlacement from '@/components/HospitalPlacement';
 import {
   AREAS,
@@ -80,6 +81,7 @@ function scrollToAnalysis() {
 }
 
 export default function HospitalPlacementPage() {
+  const t = useT();
   const [selectedArea, setSelectedArea] = useState<string | null>(null);
   const [locationStatus, setLocationStatus] = useState<LocationStatus>('idle');
   const [detectedArea, setDetectedArea] = useState<string | null>(null);
@@ -179,7 +181,7 @@ export default function HospitalPlacementPage() {
     selectedAreaData?.floodZone === 'Moderate' ? 'text-amber-400' : 'text-green-400';
 
   return (
-    <DashboardLayout title="Smart Hospital Placement">
+    <DashboardLayout title={t("nav.placement")}>
       <div className="space-y-6">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div>

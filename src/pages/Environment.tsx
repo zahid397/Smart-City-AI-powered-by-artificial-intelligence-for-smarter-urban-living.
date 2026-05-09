@@ -4,6 +4,7 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine,
 } from "recharts";
 import DashboardLayout from "@/components/DashboardLayout";
+import { useT } from "@/i18n/LanguageProvider";
 import MockAIResult from "@/components/MockAIResult";
 import ChartCard from "@/components/ChartCard";
 import AlertCard from "@/components/AlertCard";
@@ -24,6 +25,7 @@ const safetyTips = [
 ];
 
 export default function Environment() {
+  const t = useT();
   const { user } = useAuth();
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -54,7 +56,7 @@ export default function Environment() {
   const envAlerts = initialAlerts.filter((a) => a.type === "environment").slice(0, 3);
 
   return (
-    <DashboardLayout title="Environment">
+    <DashboardLayout title={t("nav.environment")}>
       <div className="space-y-6">
         <div className="flex items-center gap-3 animate-fade-in-up">
           <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-success/20 to-success/5 text-success flex items-center justify-center">

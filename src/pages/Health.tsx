@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Heart, Brain, Send, AlertTriangle, Lightbulb, MapPin, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import DashboardLayout from "@/components/DashboardLayout";
+import { useT } from "@/i18n/LanguageProvider";
 import MockAIResult from "@/components/MockAIResult";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +15,7 @@ import { notificationsStore } from "@/utils/notificationsStore";
 const symptoms = ["Fever", "Cough", "Headache", "Chest Pain", "Fatigue", "Dizziness"];
 
 export default function Health() {
+  const t = useT();
   const { user } = useAuth();
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -45,7 +47,7 @@ export default function Health() {
   };
 
   return (
-    <DashboardLayout title="Health Assistant">
+    <DashboardLayout title={t("nav.health")}>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <div className="animate-fade-in-up">

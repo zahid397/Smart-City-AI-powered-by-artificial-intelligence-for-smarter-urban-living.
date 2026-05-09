@@ -40,12 +40,22 @@ export default function HoloCube3D({ className = '', size = 220, speed = 18 }: P
 
   const half = size / 2;
   const faces = [
-    { t: `translateZ(${half}px)`, label: 'AI' },
-    { t: `rotateY(180deg) translateZ(${half}px)`, label: 'GEO' },
-    { t: `rotateY(90deg) translateZ(${half}px)`, label: 'MED' },
-    { t: `rotateY(-90deg) translateZ(${half}px)`, label: 'SYS' },
-    { t: `rotateX(90deg) translateZ(${half}px)`, label: 'NET' },
-    { t: `rotateX(-90deg) translateZ(${half}px)`, label: 'CORE' },
+    { t: `translateZ(${half}px)` },
+    { t: `rotateY(180deg) translateZ(${half}px)` },
+    { t: `rotateY(90deg) translateZ(${half}px)` },
+    { t: `rotateY(-90deg) translateZ(${half}px)` },
+    { t: `rotateX(90deg) translateZ(${half}px)` },
+    { t: `rotateX(-90deg) translateZ(${half}px)` },
+  ];
+
+  // Floating data nodes inside the cube
+  const dotPositions = [
+    { x: '25%', y: '30%' },
+    { x: '70%', y: '25%' },
+    { x: '50%', y: '50%' },
+    { x: '20%', y: '70%' },
+    { x: '75%', y: '65%' },
+    { x: '55%', y: '80%' },
   ];
 
   return (
@@ -133,13 +143,25 @@ export default function HoloCube3D({ className = '', size = 220, speed = 18 }: P
                 boxShadow: '0 0 8px #8B5CF6',
               }}
             />
-            <span
-              className="relative"
-              style={{ textShadow: '0 0 6px rgba(79,70,229,0.55)' }}
-            >
-              {f.label}
-            </span>
           </div>
+        ))}
+
+        {/* Pulsing data nodes inside the cube */}
+        {dotPositions.map((p, i) => (
+          <span
+            key={`node-${i}`}
+            className="absolute rounded-full"
+            style={{
+              width: 8,
+              height: 8,
+              left: p.x,
+              top: p.y,
+              background: 'rgba(99,102,241,0.6)',
+              boxShadow: '0 0 12px rgba(99,102,241,0.8)',
+              transform: `translateZ(${(i - 2) * 20}px)`,
+              animation: `holo-node-pulse 2s ease-in-out ${i * 0.3}s infinite`,
+            }}
+          />
         ))}
       </div>
 
@@ -166,6 +188,10 @@ export default function HoloCube3D({ className = '', size = 220, speed = 18 }: P
         @keyframes holo-float {
           0%, 100% { transform: translateY(0) scale(1); opacity: 0.4; }
           50% { transform: translateY(-18px) scale(1.4); opacity: 1; }
+        }
+        @keyframes holo-node-pulse {
+          0%, 100% { transform: scale(0.8); opacity: 0.4; }
+          50% { transform: scale(1.6); opacity: 1; }
         }
         @media (prefers-reduced-motion: reduce) {
           [aria-hidden="true"] * { animation: none !important; }

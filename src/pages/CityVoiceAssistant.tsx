@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
+import { useT } from "@/i18n/LanguageProvider";
 import { Mic, MicOff, Send, Volume2, VolumeX, Sparkles, Square, Bot, User, Loader2, Check, X, Pencil } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReactMarkdown from "react-markdown";
@@ -39,6 +40,7 @@ function getSpeechRecognition(): SR | null {
 }
 
 export default function CityVoiceAssistantPage() {
+  const t = useT();
   const [messages, setMessages] = useState<Msg[]>([
     {
       id: "welcome",
@@ -284,7 +286,7 @@ export default function CityVoiceAssistantPage() {
   };
 
   return (
-    <DashboardLayout title="City Voice Assistant">
+    <DashboardLayout title={t("nav.voice")}>
       <div className="mx-auto max-w-4xl flex flex-col gap-4">
         {/* Header card */}
         <motion.div

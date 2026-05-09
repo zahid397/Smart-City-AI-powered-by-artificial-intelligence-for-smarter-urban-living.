@@ -6,6 +6,7 @@ import NotificationsPanel from "./NotificationsPanel";
 import ThemeToggle from "./ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { useSettings } from "@/hooks/useSettings";
+import { useT } from "@/i18n/LanguageProvider";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -17,6 +18,7 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
   const [time, setTime] = useState(new Date());
   const { user } = useAuth();
   const { timezone } = useSettings();
+  const t = useT();
 
   useEffect(() => {
     const id = setInterval(() => setTime(new Date()), 1000);
@@ -24,7 +26,11 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
   }, []);
 
   const tzTime = time.toLocaleTimeString([], { hour12: false, timeZone: timezone });
-  const tzDate = time.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", timeZone: timezone });
+  // Compact format: "SAT · MAY 9" — never truncated
+  const tzDateShort = time
+    .toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: timezone })
+    .toUpperCase()
+    .replace(",", " ·");
   const tzShort = timezone.split("/")[1];
 
   const initials = (user?.user_metadata?.display_name || user?.email || "SL")
@@ -50,12 +56,19 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
                 <Menu className="h-5 w-5" />
               </button>
               {title && (
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 max-w-full">
                   <h1 className="text-base sm:text-lg font-semibold gradient-heading whitespace-nowrap">
                     {title}
                   </h1>
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 truncate">
-                    {tzTime} · {tzDate} · {tzShort}
+                  <p
+                    className="uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400"
+                    style={{
+                      fontSize: 11,
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                    }}
+                  >
+                    {tzTime} · {tzDateShort} · {tzShort}
                   </p>
                 </div>
               )}
@@ -68,7 +81,7 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
                   <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
                 </span>
                 <Activity className="h-3 w-3" />
-                System Online
+                {t("systemOnline")}
               </div>
               <ThemeToggle />
               <NotificationsPanel />
