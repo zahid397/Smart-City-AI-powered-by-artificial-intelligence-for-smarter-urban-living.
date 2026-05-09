@@ -351,12 +351,18 @@ function FilterControls({
   filter: Filter;
   setFilter: (v: Filter) => void;
 }) {
+  const t = useT();
+  const labelFor = (f: Filter) => {
+    if (f === "Vet/Pet") return `🐾 ${t("veterinarian")}`;
+    if (f === "All") return t("all");
+    return f;
+  };
   return (
     <>
       <select
         value={district}
         onChange={(e) => setDistrict(e.target.value)}
-        className="px-3 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-background text-slate-200 hover:border-white/20 focus:outline-none focus:border-cyan-500/50"
+        className="px-3 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-background text-slate-700 dark:text-slate-200 hover:border-white/20 focus:outline-none focus:border-cyan-500/50"
         aria-label="Filter by district"
       >
         {districts.map((d) => (
@@ -377,7 +383,7 @@ function FilterControls({
               : "border-white/10 text-muted-foreground hover:border-white/20",
           )}
         >
-          {f}
+          {labelFor(f)}
         </button>
       ))}
     </>
