@@ -87,7 +87,7 @@ export default function Health() {
             <Button
               onClick={analyze}
               disabled={loading || !input.trim()}
-              className="w-full bg-gradient-primary text-primary-foreground gap-2 h-11"
+              className="w-full bg-gradient-to-r from-indigo-500 to-violet-600 !text-white gap-2 h-11 font-semibold"
             >
               <Brain className="h-4 w-4" />
               {loading ? "Analyzing..." : "Analyze Symptoms"}
