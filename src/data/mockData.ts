@@ -109,6 +109,12 @@ export const hospitals: Hospital[] = [
     district: "Khulna", lat: 22.8081, lng: 89.5403, address: "Boyra Main Rd, Khulna 9000" },
   { id: "h17", name: "Gazi Medical College Hospital", type: "Private", distance: "—", phone: "+880417253000", emergency: true, beds: 18, rating: 4.3,
     district: "Khulna", lat: 22.8193, lng: 89.5547, address: "Khulna 9100" },
+
+  // ─── Veterinarian / Pet hospitals ───
+  { id: "h18", name: "Dhaka Pet & Animal Hospital", type: "Veterinarian", distance: "2.3 km", phone: "+8801800738457", emergency: true, beds: 8, rating: 4.7,
+    district: "Dhaka", lat: 23.7806, lng: 90.4193, address: "House 22, Road 11, Banani, Dhaka 1213" },
+  { id: "h19", name: "City Vet Clinic & Animal Care", type: "Veterinarian", distance: "3.1 km", phone: "+8801700838227", emergency: true, beds: 6, rating: 4.6,
+    district: "Dhaka", lat: 23.7536, lng: 90.3923, address: "Rd 27, Dhanmondi, Dhaka 1209" },
 ];
 
 export interface Alert {
