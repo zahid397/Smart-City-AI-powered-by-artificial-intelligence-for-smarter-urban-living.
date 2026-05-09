@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { toast } from "sonner";
 
-const filters = ["All", "Government", "Private", "Emergency Only"] as const;
+const filters = ["All", "Government", "Private", "Vet/Pet", "Emergency Only"] as const;
 type Filter = typeof filters[number];
 
 const districts = ["All Districts", ...Array.from(new Set(hospitals.map((h) => h.district)))];
@@ -69,6 +69,7 @@ export default function Emergency() {
     if (district !== "All Districts") list = list.filter((h) => h.district === district);
     if (filter === "Government") list = list.filter((h) => h.type === "Government");
     else if (filter === "Private") list = list.filter((h) => h.type === "Private");
+    else if (filter === "Vet/Pet") list = list.filter((h) => h.type === "Veterinarian");
     else if (filter === "Emergency Only") list = list.filter((h) => h.emergency);
     if (budgetActive) list = list.filter((h) => getHospitalBudget(h) <= budget);
 
@@ -137,7 +138,7 @@ export default function Emergency() {
         {/* Contact grid */}
         <div>
           <h3 className="font-semibold mb-3">Emergency Contacts</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
             {emergencyContacts.map((c, i) => (
               <a
                 key={c.name}

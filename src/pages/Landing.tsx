@@ -11,8 +11,8 @@ import { QuantumGrid, ParticleVortex, ScanLineOverlay, TypewriterText } from "@/
 import smartCityHero from "@/assets/smart-city-hero.png";
 import LiveCityPreview from "@/components/LiveCityPreview";
 import ArchitectureDiagram from "@/components/ArchitectureDiagram";
-import CityScene3D from "@/components/CityScene3D";
 import GameCity3D from "@/components/GameCity3D";
+import ThemeToggle from "@/components/ThemeToggle";
 
 function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -85,12 +85,15 @@ export default function Landing() {
           <a href="#how" className="hover:text-indigo-600 transition-colors">How It Works</a>
           <a href="#stats" className="hover:text-indigo-600 transition-colors">About</a>
         </div>
-        <Link to="/dashboard">
-          <Button className="bg-gradient-to-r from-indigo-500 to-violet-600 text-white hover:shadow-lg hover:shadow-indigo-500/40 transition-all">
-            Launch Dashboard
-            <ArrowRight className="ml-1.5 h-4 w-4" />
-          </Button>
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link to="/dashboard">
+            <Button className="bg-gradient-to-r from-indigo-500 to-violet-600 !text-white hover:shadow-lg hover:shadow-indigo-500/40 transition-all">
+              Launch Dashboard
+              <ArrowRight className="ml-1.5 h-4 w-4" />
+            </Button>
+          </Link>
+        </div>
       </nav>
 
       {/* HERO — centered, no 3D globe */}
@@ -117,7 +120,7 @@ export default function Landing() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/dashboard">
-              <Button size="lg" className="h-12 px-6 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white text-base hover:shadow-xl hover:shadow-indigo-500/40 transition-all">
+              <Button size="lg" className="h-12 px-6 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 !text-white text-base hover:shadow-xl hover:shadow-indigo-500/40 transition-all">
                 Launch Dashboard <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
@@ -175,10 +178,6 @@ export default function Landing() {
 
       {/* INTERACTIVE LOW-POLY GAME-STYLE 3D CITY */}
       <GameCity3D />
-
-      {/* 3D SMART CITY MODEL */}
-      <CityScene3D />
-
       {/* LIVE DASHBOARD PREVIEW */}
       <LiveCityPreview />
 
@@ -364,8 +363,8 @@ export default function Landing() {
               Join thousands monitoring health, environment, and city services in real-time.
             </p>
             <Link to="/dashboard">
-              <Button size="lg" className="h-12 px-8 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white text-base hover:shadow-xl hover:shadow-indigo-500/40 transition-all">
-                Launch SmartLife AI <ArrowRight className="ml-2 h-4 w-4" />
+              <Button size="lg" className="h-12 px-8 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 !text-white text-base hover:shadow-xl hover:shadow-indigo-500/40 transition-all">
+                Launch Dashboard <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
           </div>

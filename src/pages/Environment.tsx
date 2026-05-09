@@ -177,7 +177,7 @@ export default function Environment() {
             <Button
               onClick={analyze}
               disabled={loading || !input.trim()}
-              className="bg-gradient-primary text-primary-foreground"
+              className="bg-gradient-to-r from-indigo-500 to-violet-600 !text-white font-semibold"
             >
               Analyze
             </Button>

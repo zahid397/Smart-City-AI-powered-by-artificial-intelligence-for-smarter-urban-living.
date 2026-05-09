@@ -3,6 +3,7 @@ import { Menu, Activity } from "lucide-react";
 import Sidebar from "./Sidebar";
 import AmbientBackground from "./AmbientBackground";
 import NotificationsPanel from "./NotificationsPanel";
+import ThemeToggle from "./ThemeToggle";
 import { useAuth } from "@/hooks/useAuth";
 import { useSettings } from "@/hooks/useSettings";
 
@@ -49,11 +50,11 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
                 <Menu className="h-5 w-5" />
               </button>
               {title && (
-                <div className="min-w-0">
-                  <h1 className="text-base sm:text-lg font-semibold gradient-heading truncate">
+                <div className="min-w-0 flex-1">
+                  <h1 className="text-base sm:text-lg font-semibold gradient-heading whitespace-nowrap">
                     {title}
                   </h1>
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-slate-500 truncate">
                     {tzTime} · {tzDate} · {tzShort}
                   </p>
                 </div>
@@ -69,6 +70,7 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
                 <Activity className="h-3 w-3" />
                 System Online
               </div>
+              <ThemeToggle />
               <NotificationsPanel />
               <div className="ml-1 h-9 w-9 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-xs font-bold text-white shadow-md shadow-indigo-500/30">
                 {initials}
