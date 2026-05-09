@@ -99,13 +99,25 @@ Deno.serve(async (req: Request) => {
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+    if (!LOVABLE_API_KEY) {
+      console.error("LOVABLE_API_KEY not configured");
+      return new Response(JSON.stringify({ error: "Service temporarily unavailable" }), {
+        status: 503,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const body = (await req.json()) as AnalyzeRequest;
     const { type, input } = body;
 
-    if (!type || !input || !["health", "environment", "city"].includes(type)) {
+    if (!type || !input || typeof input !== "string" || !["health", "environment", "city"].includes(type)) {
       return new Response(JSON.stringify({ error: "Invalid request: type and input are required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (input.length > 4000) {
+      return new Response(JSON.stringify({ error: "Input too long (max 4000 chars)" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
