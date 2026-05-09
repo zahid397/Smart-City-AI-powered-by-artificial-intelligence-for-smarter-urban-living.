@@ -40,12 +40,22 @@ export default function HoloCube3D({ className = '', size = 220, speed = 18 }: P
 
   const half = size / 2;
   const faces = [
-    { t: `translateZ(${half}px)`, label: 'AI' },
-    { t: `rotateY(180deg) translateZ(${half}px)`, label: 'GEO' },
-    { t: `rotateY(90deg) translateZ(${half}px)`, label: 'MED' },
-    { t: `rotateY(-90deg) translateZ(${half}px)`, label: 'SYS' },
-    { t: `rotateX(90deg) translateZ(${half}px)`, label: 'NET' },
-    { t: `rotateX(-90deg) translateZ(${half}px)`, label: 'CORE' },
+    { t: `translateZ(${half}px)` },
+    { t: `rotateY(180deg) translateZ(${half}px)` },
+    { t: `rotateY(90deg) translateZ(${half}px)` },
+    { t: `rotateY(-90deg) translateZ(${half}px)` },
+    { t: `rotateX(90deg) translateZ(${half}px)` },
+    { t: `rotateX(-90deg) translateZ(${half}px)` },
+  ];
+
+  // Floating data nodes inside the cube
+  const dotPositions = [
+    { x: '25%', y: '30%' },
+    { x: '70%', y: '25%' },
+    { x: '50%', y: '50%' },
+    { x: '20%', y: '70%' },
+    { x: '75%', y: '65%' },
+    { x: '55%', y: '80%' },
   ];
 
   return (
