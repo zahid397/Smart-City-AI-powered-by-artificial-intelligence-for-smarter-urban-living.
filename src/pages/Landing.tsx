@@ -85,12 +85,15 @@ export default function Landing() {
           <a href="#how" className="hover:text-indigo-600 transition-colors">How It Works</a>
           <a href="#stats" className="hover:text-indigo-600 transition-colors">About</a>
         </div>
-        <Link to="/dashboard">
-          <Button className="bg-gradient-to-r from-indigo-500 to-violet-600 text-white hover:shadow-lg hover:shadow-indigo-500/40 transition-all">
-            Launch Dashboard
-            <ArrowRight className="ml-1.5 h-4 w-4" />
-          </Button>
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <Link to="/dashboard">
+            <Button className="bg-gradient-to-r from-indigo-500 to-violet-600 !text-white hover:shadow-lg hover:shadow-indigo-500/40 transition-all">
+              Launch Dashboard
+              <ArrowRight className="ml-1.5 h-4 w-4" />
+            </Button>
+          </Link>
+        </div>
       </nav>
 
       {/* HERO — centered, no 3D globe */}
