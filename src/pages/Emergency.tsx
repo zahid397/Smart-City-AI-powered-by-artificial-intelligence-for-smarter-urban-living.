@@ -138,7 +138,7 @@ export default function Emergency() {
         {/* Contact grid */}
         <div>
           <h3 className="font-semibold mb-3">Emergency Contacts</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
             {emergencyContacts.map((c, i) => (
               <a
                 key={c.name}
