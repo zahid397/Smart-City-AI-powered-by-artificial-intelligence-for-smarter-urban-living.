@@ -59,6 +59,7 @@ export const defaultBudgetByType: Record<Hospital["type"], number> = {
   Government: 1500,
   Clinic: 5000,
   Private: 25000,
+  Veterinarian: 3500,
 };
 
 export const getHospitalBudget = (h: Hospital): number =>
