@@ -31,7 +31,7 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
     .toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: timezone })
     .toUpperCase()
     .replace(",", " ·");
-  const tzShort = timezone.split("/")[1];
+  // City label intentionally omitted to avoid overflow on narrow screens.
 
   const initials = (user?.user_metadata?.display_name || user?.email || "SL")
     .toString()
@@ -68,7 +68,7 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
                       overflow: "hidden",
                     }}
                   >
-                    {tzTime} · {tzDateShort} · {tzShort}
+                    {tzTime} · {tzDateShort}
                   </p>
                 </div>
               )}
