@@ -100,7 +100,19 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
       let photo_url: string | null = null;
       if (photoFile) {
         setUploadingPhoto(true);
-        const ext = photoFile.name.split(".").pop()?.toLowerCase() || "jpg";
+        // Only allow safe image MIME types -> map to safe fixed extension.
+        // The bucket also enforces this server-side via allowed_mime_types.
+        const mimeToExt: Record<string, string> = {
+          "image/jpeg": "jpg",
+          "image/png": "png",
+          "image/webp": "webp",
+          "image/gif": "gif",
+        };
+        const ext = mimeToExt[photoFile.type];
+        if (!ext) {
+          setUploadingPhoto(false);
+          throw new Error("Unsupported image type. Use JPG, PNG, WebP or GIF.");
+        }
         const path = `${user!.id}/${Date.now()}.${ext}`;
         const { error: upErr } = await supabase.storage
           .from("report-photos")

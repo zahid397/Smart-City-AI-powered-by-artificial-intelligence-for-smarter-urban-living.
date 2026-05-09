@@ -99,13 +99,25 @@ Deno.serve(async (req: Request) => {
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
+    if (!LOVABLE_API_KEY) {
+      console.error("LOVABLE_API_KEY not configured");
+      return new Response(JSON.stringify({ error: "Service temporarily unavailable" }), {
+        status: 503,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const body = (await req.json()) as AnalyzeRequest;
     const { type, input } = body;
 
-    if (!type || !input || !["health", "environment", "city"].includes(type)) {
+    if (!type || !input || typeof input !== "string" || !["health", "environment", "city"].includes(type)) {
       return new Response(JSON.stringify({ error: "Invalid request: type and input are required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (input.length > 4000) {
+      return new Response(JSON.stringify({ error: "Input too long (max 4000 chars)" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -152,7 +164,11 @@ Deno.serve(async (req: Request) => {
     const data = await response.json();
     const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
     if (!toolCall?.function?.arguments) {
-      throw new Error("AI returned no structured result");
+      console.error("AI returned no structured result");
+      return new Response(JSON.stringify({ error: "AI service error" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const parsed = JSON.parse(toolCall.function.arguments) as AnalyzeResponse;
@@ -164,7 +180,7 @@ Deno.serve(async (req: Request) => {
   } catch (e) {
     console.error("smartlife-ai error:", e);
     return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
+      JSON.stringify({ error: "Internal server error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
