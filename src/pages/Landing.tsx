@@ -363,8 +363,8 @@ export default function Landing() {
               Join thousands monitoring health, environment, and city services in real-time.
             </p>
             <Link to="/dashboard">
-              <Button size="lg" className="h-12 px-8 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white text-base hover:shadow-xl hover:shadow-indigo-500/40 transition-all">
-                Launch SmartLife AI <ArrowRight className="ml-2 h-4 w-4" />
+              <Button size="lg" className="h-12 px-8 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 !text-white text-base hover:shadow-xl hover:shadow-indigo-500/40 transition-all">
+                Launch Dashboard <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
           </div>
