@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HoloCube3D } from "@/components/effects";
 import { weeklyRiskChart, reportCategories, alerts as initialAlerts } from "@/data/mockData";
+import { useT } from "@/i18n/LanguageProvider";
 
 const DISMISSED_KEY = "smartlife_dismissed_alerts";
 
@@ -38,6 +39,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 export default function Dashboard() {
   const navigate = useNavigate();
+  const t = useT();
   const [dismissed, setDismissed] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem(DISMISSED_KEY) || "[]"); } catch { return []; }
   });
@@ -51,7 +53,7 @@ export default function Dashboard() {
   const visible = initialAlerts.filter((a) => !dismissed.includes(a.id));
 
   return (
-    <DashboardLayout title="Overview">
+    <DashboardLayout title={t("overview")}>
       <div className="space-y-6">
         {/* Hero with 3D animation + CTA */}
         <div className="relative overflow-hidden rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 animate-fade-in shadow-sm">
@@ -71,11 +73,11 @@ export default function Dashboard() {
           <div className="relative grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-center p-5 md:p-6">
             <div className="animate-fade-in">
               <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-indigo-700 bg-indigo-100 border border-indigo-200 rounded-full px-3 py-1 mb-3">
-                <Sparkles className="h-3 w-3" /> Live AI Engine
+                <Sparkles className="h-3 w-3" /> {t("liveAiEngine")}
               </div>
-              <p className="text-xs uppercase tracking-[0.25em] text-indigo-600 font-semibold">Welcome back</p>
+              <p className="text-xs uppercase tracking-[0.25em] text-indigo-600 font-semibold">{t("welcomeBack")}</p>
               <h1 className="text-2xl md:text-3xl font-bold mt-1 gradient-heading">
-                Good day, Citizen 👋
+                {t("goodDay")}
               </h1>
               <p className="text-slate-600 text-sm mt-2 max-w-md">
                 Real-time AI insights across health, environment, and city planning — visualized in one intelligent dashboard.
@@ -86,7 +88,7 @@ export default function Dashboard() {
                   className="group inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white text-sm font-semibold rounded-xl px-4 py-2.5 shadow-lg shadow-indigo-500/30 hover:scale-[1.03] transition-all"
                 >
                   <Zap className="h-4 w-4" />
-                  Launch Smart Planning
+                  {t("launchSmartPlanning")}
                   <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </button>
                 <button
@@ -94,7 +96,7 @@ export default function Dashboard() {
                   className="inline-flex items-center gap-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-semibold rounded-xl px-4 py-2.5 transition-all"
                 >
                   <FileWarning className="h-4 w-4" />
-                  Report Issue
+                  {t("reportIssue")}
                 </button>
               </div>
             </div>
