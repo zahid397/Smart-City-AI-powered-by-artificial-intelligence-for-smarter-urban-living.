@@ -124,14 +124,14 @@ export default function SubscriptionPlans() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, duration: 0.5 }}
-              className={`relative rounded-2xl bg-card text-card-foreground border ${plan.ring} p-6 flex flex-col transition-all duration-300 hover:-translate-y-1 ${
+              className={`relative rounded-2xl p-6 flex flex-col transition-all duration-300 hover:-translate-y-1 ${
                 plan.highlight
-                  ? "shadow-[0_18px_50px_rgba(79,70,229,0.18)] md:scale-[1.03]"
-                  : "shadow-[0_8px_24px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_36px_rgba(15,23,42,0.10)]"
+                  ? "border-2 dark:border-[#6366F1] bg-white dark:bg-[linear-gradient(135deg,#1E1B4B,#312E81)] text-slate-900 dark:!text-white shadow-[0_18px_50px_rgba(79,70,229,0.18)] md:scale-[1.03]"
+                  : `border ${plan.ring} dark:border-[rgba(99,102,241,0.3)] bg-white dark:bg-[rgba(15,23,42,0.9)] text-slate-900 dark:text-slate-100 shadow-[0_8px_24px_rgba(15,23,42,0.06)] hover:shadow-[0_14px_36px_rgba(15,23,42,0.10)]`
               }`}
             >
               {plan.highlight && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-bold uppercase tracking-widest bg-gradient-to-r from-indigo-500 to-violet-600 text-white px-3 py-1 rounded-full shadow-md shadow-indigo-500/30">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-bold uppercase tracking-widest bg-gradient-to-r from-indigo-500 to-violet-600 px-3 py-1 rounded-full shadow-md shadow-indigo-500/30" style={{ color: "#FFFFFF", fontWeight: 700 }}>
                   Most Popular
                 </span>
               )}
