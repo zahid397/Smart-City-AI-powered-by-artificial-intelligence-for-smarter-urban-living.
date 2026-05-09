@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useT } from "@/i18n/LanguageProvider";
 
 interface HospitalCardProps {
   hospital: Hospital;
@@ -13,10 +14,11 @@ interface HospitalCardProps {
   onShowOnMap?: (hospital: Hospital) => void;
 }
 
-const typeColor = {
+const typeColor: Record<Hospital["type"], string> = {
   Government: "bg-secondary/15 text-secondary border-secondary/30",
   Private: "bg-primary/15 text-primary border-primary/30",
   Clinic: "bg-success/15 text-success border-success/30",
+  Veterinarian: "bg-amber-100 text-amber-700 border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
 };
 
 export default function HospitalCard({ hospital, userLocation, onShowOnMap }: HospitalCardProps) {
