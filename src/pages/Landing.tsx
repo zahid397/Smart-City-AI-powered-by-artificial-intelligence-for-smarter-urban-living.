@@ -178,10 +178,6 @@ export default function Landing() {
 
       {/* INTERACTIVE LOW-POLY GAME-STYLE 3D CITY */}
       <GameCity3D />
-
-      {/* 3D SMART CITY MODEL */}
-      <CityScene3D />
-
       {/* LIVE DASHBOARD PREVIEW */}
       <LiveCityPreview />
 
