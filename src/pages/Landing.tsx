@@ -353,13 +353,13 @@ export default function Landing() {
           viewport={{ once: true }}
           className="relative neon-card p-12 md:p-16 text-center overflow-hidden"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-indigo-100 via-violet-100 to-fuchsia-100" />
+          <div className="absolute inset-0 bg-gradient-to-br from-indigo-100 via-violet-100 to-fuchsia-100 dark:from-[#1E1B4B] dark:via-[#312E81] dark:to-[#4C1D95]" />
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-400 to-transparent" />
           <div className="relative">
-            <h2 className="text-3xl md:text-5xl font-black gradient-heading mb-4">
+            <h2 className="text-3xl md:text-5xl font-black gradient-heading dark:bg-gradient-to-r dark:from-white dark:via-indigo-100 dark:to-fuchsia-200 dark:bg-clip-text dark:text-transparent mb-4">
               Start Protecting Your Community Today
             </h2>
-            <p className="text-slate-600 max-w-xl mx-auto mb-8">
+            <p className="text-slate-600 dark:text-slate-200 max-w-xl mx-auto mb-8">
               Join thousands monitoring health, environment, and city services in real-time.
             </p>
             <Link to="/dashboard">
