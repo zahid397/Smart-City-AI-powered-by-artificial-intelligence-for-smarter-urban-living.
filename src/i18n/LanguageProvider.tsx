@@ -2,11 +2,10 @@ import { createContext, useContext, useEffect, useState, ReactNode, useCallback 
 import en from "./en.json";
 import bn from "./bn.json";
 import hi from "./hi.json";
-import ur from "./ur.json";
 
-export type Language = "en" | "bn" | "hi" | "ur";
+export type Language = "en" | "bn" | "hi";
 
-const dictionaries: Record<Language, Record<string, string>> = { en, bn, hi, ur };
+const dictionaries: Record<Language, Record<string, string>> = { en, bn, hi };
 
 const STORAGE_KEY = "smartlife_language_v1";
 
@@ -22,7 +21,7 @@ const LanguageContext = createContext<LanguageState | null>(null);
 function detectInitialLanguage(): Language {
   try {
     const stored = localStorage.getItem(STORAGE_KEY) as Language | null;
-    if (stored && ["en", "bn", "hi", "ur"].includes(stored)) return stored;
+    if (stored && ["en", "bn", "hi"].includes(stored)) return stored;
   } catch {
     /* noop */
   }
@@ -30,14 +29,13 @@ function detectInitialLanguage(): Language {
     const lang = (navigator.language || "").toLowerCase();
     if (lang.startsWith("bn")) return "bn";
     if (lang.startsWith("hi")) return "hi";
-    if (lang.startsWith("ur")) return "ur";
   }
   return "en";
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() => detectInitialLanguage());
-  const dir: "ltr" | "rtl" = language === "ur" ? "rtl" : "ltr";
+  const dir: "ltr" | "rtl" = "ltr";
 
   useEffect(() => {
     try {
