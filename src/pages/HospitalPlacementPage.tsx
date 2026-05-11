@@ -209,7 +209,7 @@ export default function HospitalPlacementPage() {
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-[#020817] via-[#06121F] to-[#020817]">
+        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
           <div
             className="absolute inset-0 opacity-30 pointer-events-none"
             style={{
