@@ -25,7 +25,7 @@ export default function Settings() {
   const handleTheme = (th: ThemeMode) => {
     setTheme(th);
     vibrate(20);
-    toast.success(t("settings.toast.theme", { mode: t(th === "dark" ? "settings.dark" : "settings.light") } as never));
+    toast.success(`${t("settings.appearance")}: ${t(th === "dark" ? "settings.dark" : "settings.light")}`);
   };
 
   const handleSize = (s: TextSize) => {
@@ -83,7 +83,7 @@ export default function Settings() {
               >
                 <div className="text-2xl mb-1">{l.flag}</div>
                 <p className="font-semibold text-sm text-slate-800 dark:text-slate-100">{l.native}</p>
-                <p className="text-[10px] text-slate-500">{l.label}</p>
+                <p className="text-[10px] text-slate-500">{t(l.labelKey)}</p>
                 {language === l.code && (
                   <Check className="absolute top-1.5 right-1.5 h-3.5 w-3.5 text-indigo-600" />
                 )}
@@ -113,7 +113,7 @@ export default function Settings() {
                 <div className="flex items-center gap-2">
                   <span className="text-xl">{tz.flag}</span>
                   <div>
-                    <p className="font-semibold text-sm text-slate-800 dark:text-slate-100">{tz.label}</p>
+                    <p className="font-semibold text-sm text-slate-800 dark:text-slate-100">{t(tz.labelKey)}</p>
                     <p className="text-[10px] text-slate-500">{tz.offset}</p>
                   </div>
                 </div>
