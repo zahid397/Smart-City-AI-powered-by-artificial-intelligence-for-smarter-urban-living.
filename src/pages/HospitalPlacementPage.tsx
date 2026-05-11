@@ -211,12 +211,12 @@ export default function HospitalPlacementPage() {
 
         <div className="placement-hero relative overflow-hidden rounded-2xl border border-cyan-500/20">
           <div
-            className="absolute inset-0 opacity-30 pointer-events-none"
+            className="absolute inset-0 opacity-40 pointer-events-none"
             style={{
               backgroundImage:
-                'linear-gradient(rgba(6,182,212,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(6,182,212,0.18) 1px, transparent 1px)',
-              backgroundSize: '40px 40px',
-              maskImage: 'radial-gradient(circle at 50% 50%, black 30%, transparent 80%)',
+                'linear-gradient(rgba(124,92,255,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(255,159,67,0.10) 1px, transparent 1px)',
+              backgroundSize: '44px 44px',
+              maskImage: 'radial-gradient(circle at 50% 50%, black 35%, transparent 82%)',
             }}
           />
           <div className="relative grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-center p-6">
