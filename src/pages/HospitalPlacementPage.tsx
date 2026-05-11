@@ -393,13 +393,13 @@ export default function HospitalPlacementPage() {
           <SubscriptionPlans />
         </div>
 
-        <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-2xl p-6">
+        <div className="bg-orange-500/5 border border-orange-400/30 rounded-2xl p-6">
           <div className="flex items-start gap-3">
-            <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-2.5 shrink-0">
-              <AlertTriangle className="h-5 w-5 text-cyan-300" />
+            <div className="bg-orange-500/15 border border-orange-400/40 rounded-xl p-2.5 shrink-0">
+              <AlertTriangle className="h-5 w-5 text-orange-300" />
             </div>
             <div>
-              <h3 className="font-bold text-cyan-300 mb-2">{t("plan.regulatoryTitle")}</h3>
+              <h3 className="font-bold text-white mb-2">{t("plan.regulatoryTitle")}</h3>
               <p className="text-xs text-on-dark-subtle leading-relaxed">
                 {t("plan.regulatoryBody")}
               </p>
