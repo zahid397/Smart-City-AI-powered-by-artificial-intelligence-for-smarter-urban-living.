@@ -414,7 +414,7 @@ export default function HospitalPlacementPage() {
           className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1a2035] border border-white/15 shadow-xl text-on-dark-muted text-sm font-medium max-w-[calc(100vw-2rem)]"
           style={{ animation: 'fadeInUp 0.3s ease' }}
         >
-          <Info className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
+          <Info className="w-3.5 h-3.5 text-cyan-300 flex-shrink-0" />
           <span className="whitespace-nowrap">{toast}</span>
         </div>
       )}
