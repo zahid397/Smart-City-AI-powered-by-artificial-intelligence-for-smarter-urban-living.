@@ -1,31 +1,16 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShieldCheck, AlertCircle, X } from "lucide-react";
+import { ShieldCheck, AlertCircle } from "lucide-react";
+import { useT } from "@/i18n/LanguageProvider";
 
-const STORAGE_KEY = "smartlife_terms_v1";
-
-const TERMS = [
-  "The platform uses medically trained AI and rule-based logic, but suggestions are not 100% accurate.",
-  "The target audience is users above 18 years old. Keep away from children.",
-  "The platform should be used as a suggestion tool, not as prescribed medical advice.",
-  "Data is updated regularly, but rapidly changing information cannot be guaranteed to be 100% accurate.",
-];
+const TERMS = ["terms.item1", "terms.item2", "terms.item3", "terms.item4"];
 
 export default function TermsModal() {
-  const [open, setOpen] = useState(false);
+  const t = useT();
+  const [open, setOpen] = useState(true);
   const [refused, setRefused] = useState(false);
 
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (!stored) setOpen(true);
-    } catch {
-      setOpen(true);
-    }
-  }, []);
-
   const agree = () => {
-    try { localStorage.setItem(STORAGE_KEY, "agreed"); } catch { /* */ }
     setOpen(false);
     setRefused(false);
   };
@@ -56,8 +41,8 @@ export default function TermsModal() {
                   <ShieldCheck className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="font-bold text-lg">Terms & Conditions</h2>
-                  <p className="text-xs text-white/80">Please read before continuing</p>
+                  <h2 className="font-bold text-lg">{t("terms.title")}</h2>
+                  <p className="text-xs text-white/80">{t("terms.subtitle")}</p>
                 </div>
               </div>
             </div>
@@ -66,16 +51,16 @@ export default function TermsModal() {
               {refused && (
                 <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 p-3 flex gap-2 text-sm text-amber-800 dark:text-amber-200">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <p>You must agree to the terms to use SmartLife AI safely. Please review and tap <b>Agree</b>.</p>
+                  <p>{t("terms.required")}</p>
                 </div>
               )}
               <ul className="space-y-3">
-                {TERMS.map((t, i) => (
+                {TERMS.map((key, i) => (
                   <li key={i} className="flex gap-3 text-sm text-slate-700 dark:text-slate-300">
                     <span className="h-6 w-6 shrink-0 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center justify-center">
                       {i + 1}
                     </span>
-                    <span className="leading-relaxed">{t}</span>
+                    <span className="leading-relaxed">{t(key)}</span>
                   </li>
                 ))}
               </ul>
@@ -86,13 +71,13 @@ export default function TermsModal() {
                 onClick={decline}
                 className="flex-1 h-11 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
-                Not Agreed
+                {t("terms.notAgreed")}
               </button>
               <button
                 onClick={agree}
                 className="flex-1 h-11 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 text-white font-semibold text-sm hover:shadow-lg hover:shadow-indigo-500/40 transition"
               >
-                Agree
+                {t("terms.agree")}
               </button>
             </div>
           </motion.div>
