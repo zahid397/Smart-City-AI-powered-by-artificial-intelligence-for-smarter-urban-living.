@@ -190,14 +190,14 @@ export default function HospitalPlacementPage() {
               className="inline-flex items-center gap-1.5 text-xs text-on-dark-subtle hover:text-cyan-400 transition-colors mb-3"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Dashboard
+              {t("plan.backToDashboard")}
             </Link>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-on-dark-muted">SmartLife AI / Smart Planning</p>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-on-dark-muted">{t("plan.crumb")}</p>
             <h1 className="text-2xl md:text-3xl font-bold mt-1 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-              Smart Hospital Placement
+              {t("plan.heroTitle")}
             </h1>
             <p className="text-sm text-on-dark-subtle mt-1">
-              AI-assisted decision support for healthcare facility planning in Dhaka
+              {t("plan.heroSubtitle")}
             </p>
           </div>
           <div className="flex flex-col items-start md:items-end gap-1.5">
