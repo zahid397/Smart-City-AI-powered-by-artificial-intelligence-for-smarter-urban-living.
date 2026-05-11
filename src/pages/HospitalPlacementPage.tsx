@@ -448,6 +448,7 @@ function LocationSelector({
   detectedArea,
   selectedArea,
 }: LocationSelectorProps) {
+  const t = useT();
   const [focused, setFocused] = useState(false);
   const query = value.trim().toLowerCase();
   const suggestions = query
@@ -466,8 +467,8 @@ function LocationSelector({
           <MapPin className="w-4 h-4 text-cyan-400" />
         </div>
         <div>
-          <h3 className="text-white font-semibold text-sm">Select Analysis Area</h3>
-          <p className="text-white/50 text-xs">Choose a Dhaka neighborhood to analyze</p>
+          <h3 className="text-white font-semibold text-sm">{t("plan.selectAnalysisArea")}</h3>
+          <p className="text-white/50 text-xs">{t("plan.chooseNeighborhood")}</p>
         </div>
         {locationStatus === 'resolved' && detectedName && (
           <div className="ml-auto hidden sm:flex items-center gap-1.5 bg-green-500/10 border border-green-500/20 rounded-full px-3 py-1">
