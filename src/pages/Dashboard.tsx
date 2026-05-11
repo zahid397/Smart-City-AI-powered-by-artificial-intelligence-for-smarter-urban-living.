@@ -112,50 +112,50 @@ export default function Dashboard() {
         {/* Overview cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <DashboardCard
-            title="Air Quality"
+            title={t("stats.airQuality")}
             value="142"
             subtitle="PM2.5: 68 μg/m³"
             icon={Wind}
             trend={{ value: "12%", up: true }}
             color="warning"
-            badge={<Badge className="bg-warning/15 text-warning border-0">Unhealthy</Badge>}
+            badge={<Badge className="bg-warning/15 text-warning border-0">{t("dash.unhealthy")}</Badge>}
             float="default"
           />
           <DashboardCard
-            title="Flood Risk"
+            title={t("floodRisk")}
             value="58%"
             subtitle="3 areas affected"
             icon={Droplets}
             trend={{ value: "5%", up: true }}
             trendTone="danger"
             color="secondary"
-            badge={<Badge className="bg-secondary/15 text-secondary border-0">Moderate</Badge>}
+            badge={<Badge className="bg-secondary/15 text-secondary border-0">{t("dash.moderate")}</Badge>}
             float="slow"
           />
           <DashboardCard
-            title="Health Alerts"
+            title={t("nav.health")}
             value="3"
             subtitle="Active in your area"
             icon={Heart}
             color="destructive"
-            badge={<Badge className="bg-destructive/15 text-destructive border-0">Active</Badge>}
+            badge={<Badge className="bg-destructive/15 text-destructive border-0">{t("dash.activeBadge")}</Badge>}
             float="fast"
           />
           <DashboardCard
-            title="City Reports"
+            title={t("cityReports")}
             value="12"
             subtitle="Open this week"
             icon={Building2}
             trend={{ value: "8%", up: false }}
             color="primary"
-            badge={<Badge className="bg-primary/15 text-primary border-0">Tracking</Badge>}
+            badge={<Badge className="bg-primary/15 text-primary border-0">{t("dash.tracking")}</Badge>}
             float="slow"
           />
         </div>
 
         {/* Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <ChartCard title="Weekly Risk Trends" subtitle="Last 7 days" className="lg:col-span-2">
+          <ChartCard title={t("dash.weeklyTrends")} subtitle={t("dash.last7days")} className="lg:col-span-2">
             <ResponsiveContainer width="100%" height={280}>
               <AreaChart data={weeklyRiskChart}>
                 <defs>
@@ -184,7 +184,7 @@ export default function Dashboard() {
             </ResponsiveContainer>
           </ChartCard>
 
-          <ChartCard title="Report Categories" subtitle="Distribution">
+          <ChartCard title={t("dash.reportCategoriesTitle")} subtitle={t("dash.distribution")}>
             <ResponsiveContainer width="100%" height={280}>
               <PieChart>
                 <Pie data={reportCategories} dataKey="value" nameKey="name" innerRadius={50} outerRadius={90} paddingAngle={4}>
@@ -211,12 +211,12 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold">Recent Alerts</h3>
-              <Badge variant="outline" className="border-white/10">{visible.length} active</Badge>
+              <h3 className="font-semibold">{t("dash.recentAlerts")}</h3>
+              <Badge variant="outline" className="border-white/10">{visible.length} {t("dash.activeSuffix")}</Badge>
             </div>
             {visible.length === 0 ? (
               <div className="glass-card p-8 text-center text-muted-foreground text-sm">
-                All caught up — no active alerts.
+                {t("dash.allCaughtUp")}
               </div>
             ) : (
               visible.map((a) => (
@@ -226,12 +226,12 @@ export default function Dashboard() {
           </div>
 
           <div className="space-y-3">
-            <h3 className="font-semibold">Quick Actions</h3>
+            <h3 className="font-semibold">{t("dash.quickActions")}</h3>
             <div className="grid grid-cols-2 gap-3">
-              <QuickAction to="/reports" icon={FileWarning} label="Report Issue" color="warning" />
-              <QuickAction to="/health" icon={HeartPulse} label="Check Health" color="destructive" />
-              <QuickAction to="/environment" icon={MapPin} label="View Map" color="success" />
-              <QuickAction to="/emergency" icon={Siren} label="Emergency" color="primary" />
+              <QuickAction to="/reports" icon={FileWarning} label={t("reportIssue")} color="warning" />
+              <QuickAction to="/health" icon={HeartPulse} label={t("nav.health")} color="destructive" />
+              <QuickAction to="/environment" icon={MapPin} label={t("nav.environment")} color="success" />
+              <QuickAction to="/emergency" icon={Siren} label={t("emergency")} color="primary" />
             </div>
 
             <div className="rounded-2xl p-5 mt-4 border border-slate-200 bg-white dark:border-white/10 dark:bg-[#0F172A] dark:text-[#F8FAFC]">
@@ -240,20 +240,25 @@ export default function Dashboard() {
                   <Activity className="h-4 w-4 text-primary-foreground" />
                 </div>
                 <div>
-                  <p className="font-semibold text-sm">System Status</p>
+                  <p className="font-semibold text-sm">{t("dash.systemStatus")}</p>
                   <p className="text-xs text-emerald-500 dark:text-emerald-400 flex items-center gap-1.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#22C55E] animate-pulse" />
-                    All systems operational
+                    {t("dash.allOperational")}
                   </p>
                 </div>
               </div>
               <div className="space-y-2 text-xs">
-                {["Health AI", "Environment Feed", "City Reports", "Emergency Hotlines"].map((s) => (
-                  <div key={s} className="flex items-center justify-between">
-                    <span className="text-slate-600 dark:text-slate-400">{s}</span>
+                {[
+                  { key: "Health AI", label: t("dash.healthAi") },
+                  { key: "Environment Feed", label: t("dash.envFeed") },
+                  { key: "City Reports", label: t("dash.cityReportsCh") },
+                  { key: "Emergency Hotlines", label: t("dash.emergencyHotlines") },
+                ].map((s) => (
+                  <div key={s.key} className="flex items-center justify-between">
+                    <span className="text-slate-600 dark:text-slate-400">{s.label}</span>
                     <span className="flex items-center gap-1.5">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#22C55E] animate-pulse" />
-                      <span className="text-emerald-500 dark:text-emerald-400">Online</span>
+                      <span className="text-emerald-500 dark:text-emerald-400">{t("dash.online")}</span>
                     </span>
                   </div>
                 ))}
@@ -267,22 +272,22 @@ export default function Dashboard() {
             <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-2.5">
               <Building2 className="h-5 w-5 text-cyan-400" />
             </div>
-            <span className="bg-cyan-500/20 text-cyan-400 text-xs font-semibold rounded-full px-3 py-1">New</span>
+            <span className="bg-cyan-500/20 text-cyan-400 text-xs font-semibold rounded-full px-3 py-1">{t("new")}</span>
           </div>
-          <h3 className="text-white font-bold text-lg">Smart Hospital Placement</h3>
-          <p className="text-white/60 text-sm mt-1">AI-assisted recommendation for healthcare facility planning</p>
+          <h3 className="text-white font-bold text-lg">{t("dash.smartHospital")}</h3>
+          <p className="text-white/60 text-sm mt-1">{t("dash.hospitalDesc")}</p>
           <div className="grid grid-cols-3 gap-3 my-4">
             <div>
-              <p className="text-cyan-400 font-bold text-lg">6 Areas</p>
-              <p className="text-white/40 text-xs">analyzed</p>
+              <p className="text-cyan-400 font-bold text-lg">6 {t("dash.areas")}</p>
+              <p className="text-white/40 text-xs">{t("dash.analyzed")}</p>
             </div>
             <div>
-              <p className="text-blue-400 font-bold text-lg">6 Factors</p>
-              <p className="text-white/40 text-xs">considered</p>
+              <p className="text-blue-400 font-bold text-lg">6 {t("dash.factors")}</p>
+              <p className="text-white/40 text-xs">{t("dash.considered")}</p>
             </div>
             <div>
-              <p className="text-green-400 font-bold text-lg">Rule-Based</p>
-              <p className="text-white/40 text-xs">scoring</p>
+              <p className="text-green-400 font-bold text-lg">{t("dash.ruleBased")}</p>
+              <p className="text-white/40 text-xs">{t("dash.scoring")}</p>
             </div>
           </div>
           <div className="flex items-center justify-between pt-2 border-t border-white/5">
