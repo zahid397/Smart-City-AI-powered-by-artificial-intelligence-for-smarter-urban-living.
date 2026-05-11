@@ -203,9 +203,9 @@ export default function HospitalPlacementPage() {
           <div className="flex flex-col items-start md:items-end gap-1.5">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded-full px-3 py-1.5">
               <Info className="h-3.5 w-3.5" />
-              Decision Support Tool
+              {t("plan.howWorks")}
             </span>
-            <span className="text-[10px] text-amber-400/70">Not an automated decision system</span>
+            <span className="text-[10px] text-amber-400/70">{t("plan.notAutomated")}</span>
           </div>
         </div>
 
@@ -261,7 +261,7 @@ export default function HospitalPlacementPage() {
               <Building2 className="h-5 w-5 text-cyan-400" />
             </div>
             <div>
-              <h3 className="font-bold text-white">How This Works</h3>
+              <h3 className="font-bold text-white">{t("plan.howWorks")}</h3>
               <p className="text-xs text-white/60 mt-0.5">
                 This system analyzes 6 key factors with weighted scoring to generate a suitability recommendation.
               </p>
@@ -318,7 +318,7 @@ export default function HospitalPlacementPage() {
             )}
 
             <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-6">
-              <h2 className="text-sm font-bold text-white mb-4">Placement Score History</h2>
+              <h2 className="text-sm font-bold text-white mb-4">{t("plan.scoreHistory")}</h2>
               {history.length === 0 ? (
                 <p className="text-xs text-white/50">
                   Analyze an area to begin building comparison history. Up to 3 most recent analyses are shown here.
@@ -328,9 +328,9 @@ export default function HospitalPlacementPage() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="text-[10px] uppercase tracking-wider text-white/40 border-b border-white/10">
-                        <th className="text-left py-2 font-semibold">Area</th>
-                        <th className="text-left py-2 font-semibold">Score</th>
-                        <th className="text-left py-2 font-semibold">Recommendation</th>
+                        <th className="text-left py-2 font-semibold">{t("plan.area")}</th>
+                        <th className="text-left py-2 font-semibold">{t("plan.score")}</th>
+                        <th className="text-left py-2 font-semibold">{t("plan.recommendation")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -358,7 +358,7 @@ export default function HospitalPlacementPage() {
                 onClick={() => setMethodOpen((value) => !value)}
                 className="w-full p-6 flex items-center justify-between"
               >
-                <h2 className="text-sm font-bold text-white">Methodology</h2>
+                <h2 className="text-sm font-bold text-white">{t("plan.methodology")}</h2>
                 <ChevronDown className={`h-4 w-4 text-white/60 transition-transform ${methodOpen ? 'rotate-180' : ''}`} />
               </button>
               {methodOpen && (
@@ -448,6 +448,7 @@ function LocationSelector({
   detectedArea,
   selectedArea,
 }: LocationSelectorProps) {
+  const t = useT();
   const [focused, setFocused] = useState(false);
   const query = value.trim().toLowerCase();
   const suggestions = query
@@ -466,8 +467,8 @@ function LocationSelector({
           <MapPin className="w-4 h-4 text-cyan-400" />
         </div>
         <div>
-          <h3 className="text-white font-semibold text-sm">Select Analysis Area</h3>
-          <p className="text-white/50 text-xs">Choose a Dhaka neighborhood to analyze</p>
+          <h3 className="text-white font-semibold text-sm">{t("plan.selectAnalysisArea")}</h3>
+          <p className="text-white/50 text-xs">{t("plan.chooseNeighborhood")}</p>
         </div>
         {locationStatus === 'resolved' && detectedName && (
           <div className="ml-auto hidden sm:flex items-center gap-1.5 bg-green-500/10 border border-green-500/20 rounded-full px-3 py-1">

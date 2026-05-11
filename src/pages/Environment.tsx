@@ -207,7 +207,7 @@ export default function Environment() {
         </div>
 
         {/* Chart */}
-        <ChartCard title="7-Day Air Quality Trend" subtitle="Threshold for healthy air: 100">
+        <ChartCard title={t("env.7day")} subtitle={t("env.threshold")}>
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={airQualityTrend}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
@@ -216,7 +216,7 @@ export default function Environment() {
               <Tooltip
                 contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }}
               />
-              <ReferenceLine y={100} stroke="hsl(var(--success))" strokeDasharray="4 4" label={{ value: "Safe", fill: "hsl(var(--success))", fontSize: 11 }} />
+              <ReferenceLine y={100} stroke="hsl(var(--success))" strokeDasharray="4 4" label={{ value: t("env.safe"), fill: "hsl(var(--success))", fontSize: 11 }} />
               <Line type="monotone" dataKey="aqi" stroke="hsl(var(--warning))" strokeWidth={3} dot={{ fill: "hsl(var(--warning))", r: 4 }} activeDot={{ r: 6 }} />
             </LineChart>
           </ResponsiveContainer>

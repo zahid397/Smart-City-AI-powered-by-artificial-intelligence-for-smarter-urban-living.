@@ -82,21 +82,21 @@ export default function HospitalCard({ hospital, userLocation, onShowOnMap }: Ho
             <Star className="h-3.5 w-3.5 fill-warning" />
             <span className="text-sm font-semibold">{hospital.rating}</span>
           </div>
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mt-0.5">Rating</p>
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mt-0.5">{t("hospital.rating")}</p>
         </div>
         <div className="text-center border-x border-white/5">
           <div className="flex items-center justify-center gap-1 text-success">
             <Bed className="h-3.5 w-3.5" />
             <span className="text-sm font-semibold">{hospital.beds}</span>
           </div>
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mt-0.5">Beds Free</p>
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mt-0.5">{t("hospital.bedsFree")}</p>
         </div>
         <div className="text-center">
           <div className="flex items-center justify-center gap-1 text-primary">
             <MapPin className="h-3.5 w-3.5" />
             <span className="text-sm font-semibold">{hospital.distance}</span>
           </div>
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mt-0.5">Distance</p>
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground mt-0.5">{t("hospital.distance")}</p>
         </div>
       </div>
 
