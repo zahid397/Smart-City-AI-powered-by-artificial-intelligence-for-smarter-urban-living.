@@ -222,17 +222,16 @@ export default function HospitalPlacementPage() {
           <div className="relative grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-center p-6">
             <div>
               <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-3 py-1 mb-3">
-                <Sparkles className="h-3 w-3" /> Live AI Engine
+                <Sparkles className="h-3 w-3" /> {t("plan.liveEngine")}
               </div>
               <h2 className="text-xl md:text-2xl font-bold text-on-dark leading-tight">
-                Holographic Placement Intelligence
+                {t("plan.holoTitle")}
               </h2>
               <p className="text-sm text-on-dark-muted mt-2 max-w-md">
-                Real-time multi-factor analysis across population, mobility, environment and healthcare
-                coverage — visualized as a rotating decision core.
+                {t("plan.holoBody")}
               </p>
               <div className="flex flex-wrap gap-2 mt-4">
-                {['Population', 'Mobility', 'Climate', 'Coverage'].map((label) => (
+                {[t("plan.tagPopulation"), t("plan.tagMobility"), t("plan.tagClimate"), t("plan.tagCoverage")].map((label) => (
                   <span key={label} className="text-[10px] uppercase tracking-wider text-cyan-200/80 bg-white/5 border border-white/10 rounded-md px-2 py-1">
                     {label}
                   </span>
