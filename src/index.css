@@ -1017,11 +1017,22 @@ html:not(.dark) .\!text-white { color: #ffffff !important; }
 
 /* Hospital Placement is intentionally a dark analysis surface in every theme. */
 html:not(.dark) .placement-page {
+  --text-on-dark: 0 0% 100%;
+  --text-on-dark-muted: 0 0% 82%;
+  --text-on-dark-subtle: 0 0% 66%;
   background:
     radial-gradient(circle at 80% 0%, rgba(6, 182, 212, 0.18), transparent 32%),
     linear-gradient(135deg, #020817 0%, #06121f 54%, #0f172a 100%) !important;
   color: #ffffff !important;
 }
+.placement-page {
+  --text-on-dark: 0 0% 100%;
+  --text-on-dark-muted: 0 0% 82%;
+  --text-on-dark-subtle: 0 0% 66%;
+}
+.text-on-dark { color: hsl(var(--text-on-dark)) !important; }
+.text-on-dark-muted { color: hsl(var(--text-on-dark-muted)) !important; }
+.text-on-dark-subtle { color: hsl(var(--text-on-dark-subtle)) !important; }
 html:not(.dark) .placement-page .bg-white\/\[0\.03\],
 html:not(.dark) .placement-page .bg-white\/5,
 html:not(.dark) .placement-page .bg-white\/10 {

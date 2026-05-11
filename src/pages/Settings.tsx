@@ -6,16 +6,16 @@ import { useLanguage, Language } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-const LANGUAGES: { code: Language; label: string; native: string; flag: string }[] = [
-  { code: "en", label: "English", native: "English", flag: "🇬🇧" },
-  { code: "bn", label: "Bangla", native: "বাংলা", flag: "🇧🇩" },
-  { code: "hi", label: "Hindi", native: "हिन्दी", flag: "🇮🇳" },
+const LANGUAGES: { code: Language; labelKey: string; native: string; flag: string }[] = [
+  { code: "en", labelKey: "settings.language.english", native: "English", flag: "🇬🇧" },
+  { code: "bn", labelKey: "settings.language.bangla", native: "বাংলা", flag: "🇧🇩" },
+  { code: "hi", labelKey: "settings.language.hindi", native: "हिन्दी", flag: "🇮🇳" },
 ];
 
-const TIMEZONES: { code: Timezone; label: string; offset: string; flag: string }[] = [
-  { code: "Asia/Dhaka", label: "Bangladesh Time", offset: "GMT+6", flag: "🇧🇩" },
-  { code: "Asia/Kolkata", label: "India Time", offset: "GMT+5:30", flag: "🇮🇳" },
-  { code: "Asia/Karachi", label: "Pakistan Time", offset: "GMT+5", flag: "🇵🇰" },
+const TIMEZONES: { code: Timezone; labelKey: string; offset: string; flag: string }[] = [
+  { code: "Asia/Dhaka", labelKey: "settings.timezone.dhaka", offset: "GMT+6", flag: "🇧🇩" },
+  { code: "Asia/Kolkata", labelKey: "settings.timezone.kolkata", offset: "GMT+5:30", flag: "🇮🇳" },
+  { code: "Asia/Karachi", labelKey: "settings.timezone.karachi", offset: "GMT+5", flag: "🇵🇰" },
 ];
 
 export default function Settings() {
@@ -25,33 +25,34 @@ export default function Settings() {
   const handleTheme = (th: ThemeMode) => {
     setTheme(th);
     vibrate(20);
-    toast.success(`Theme: ${th === "dark" ? "Dark" : "Light"} mode`);
+    toast.success(`${t("settings.appearance")}: ${t(th === "dark" ? "settings.dark" : "settings.light")}`);
   };
 
   const handleSize = (s: TextSize) => {
     setTextSize(s);
     vibrate(15);
-    toast.success(`Text size: ${s}`);
+    toast.success(`${t("settings.textSize")}: ${t(`settings.size.${s}`)}`);
   };
 
   const handleHaptics = (v: boolean) => {
     setHaptics(v);
     if (v) {
       try { navigator.vibrate?.(40); } catch { /* */ }
-      toast.success("Haptic feedback enabled");
-    } else toast.message("Haptic feedback disabled");
+      toast.success(t("settings.haptics.enabled"));
+    } else toast.message(t("settings.haptics.disabled"));
   };
 
   const handleLanguage = (l: Language) => {
     setLanguage(l);
     vibrate(15);
-    toast.success(`Language: ${LANGUAGES.find(x => x.code === l)?.native}`);
+    toast.success(`${t("settings.language")}: ${LANGUAGES.find(x => x.code === l)?.native}`);
   };
 
   const handleTimezone = (tz: Timezone) => {
     setTimezone(tz);
     vibrate(15);
-    toast.success(`Timezone: ${TIMEZONES.find(x => x.code === tz)?.label}`);
+    const labelKey = TIMEZONES.find(x => x.code === tz)?.labelKey;
+    toast.success(`${t("settings.timezone")}: ${labelKey ? t(labelKey) : tz}`);
   };
 
   return (
@@ -82,7 +83,7 @@ export default function Settings() {
               >
                 <div className="text-2xl mb-1">{l.flag}</div>
                 <p className="font-semibold text-sm text-slate-800 dark:text-slate-100">{l.native}</p>
-                <p className="text-[10px] text-slate-500">{l.label}</p>
+                <p className="text-[10px] text-slate-500">{t(l.labelKey)}</p>
                 {language === l.code && (
                   <Check className="absolute top-1.5 right-1.5 h-3.5 w-3.5 text-indigo-600" />
                 )}
@@ -112,7 +113,7 @@ export default function Settings() {
                 <div className="flex items-center gap-2">
                   <span className="text-xl">{tz.flag}</span>
                   <div>
-                    <p className="font-semibold text-sm text-slate-800 dark:text-slate-100">{tz.label}</p>
+                    <p className="font-semibold text-sm text-slate-800 dark:text-slate-100">{t(tz.labelKey)}</p>
                     <p className="text-[10px] text-slate-500">{tz.offset}</p>
                   </div>
                 </div>
@@ -174,7 +175,7 @@ export default function Settings() {
           </div>
           <button
             type="button"
-            onClick={() => { vibrate([40, 30, 40]); toast.message("Test haptic sent"); }}
+            onClick={() => { vibrate([40, 30, 40]); toast.message(t("settings.haptics.sent")); }}
             className="mt-3 text-sm text-indigo-600 hover:text-indigo-700 font-semibold"
           >
             {t("settings.haptics.test")}
