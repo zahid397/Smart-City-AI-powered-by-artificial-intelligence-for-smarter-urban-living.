@@ -31,7 +31,7 @@ export async function buildIndex(): Promise<RagDoc[]> {
 
   // Reports from DB
   try {
-    const { data } = await supabase
+    const { data } = await (supabase as any)
       .from("reports")
       .select("id,title,description,category,location,priority,ai_response,created_at")
       .order("created_at", { ascending: false })
