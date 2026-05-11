@@ -18,6 +18,7 @@ import Auth from "./pages/Auth.tsx";
 import HospitalPlacementPage from "./pages/HospitalPlacementPage.tsx";
 import CityVoiceAssistant from "./pages/CityVoiceAssistant.tsx";
 import Settings from "./pages/Settings.tsx";
+import Knowledge from "./pages/Knowledge.tsx";
 import GlobalScrollReveal from "@/components/effects/GlobalScrollReveal";
 import TermsModal from "@/components/TermsModal";
 
@@ -45,6 +46,7 @@ const App = () => (
             <Route path="/placement" element={<ProtectedRoute><HospitalPlacementPage /></ProtectedRoute>} />
             <Route path="/voice-assistant" element={<ProtectedRoute><CityVoiceAssistant /></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+            <Route path="/knowledge" element={<ProtectedRoute><Knowledge /></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
