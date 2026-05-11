@@ -187,16 +187,16 @@ export default function HospitalPlacementPage() {
           <div>
             <Link
               to="/dashboard"
-              className="inline-flex items-center gap-1.5 text-xs text-white/60 hover:text-cyan-400 transition-colors mb-3"
+              className="inline-flex items-center gap-1.5 text-xs text-on-dark-subtle hover:text-cyan-400 transition-colors mb-3"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Dashboard
             </Link>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-white/70">SmartLife AI / Smart Planning</p>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-on-dark-muted">SmartLife AI / Smart Planning</p>
             <h1 className="text-2xl md:text-3xl font-bold mt-1 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
               Smart Hospital Placement
             </h1>
-            <p className="text-sm text-white/60 mt-1">
+            <p className="text-sm text-on-dark-subtle mt-1">
               AI-assisted decision support for healthcare facility planning in Dhaka
             </p>
           </div>
@@ -224,7 +224,7 @@ export default function HospitalPlacementPage() {
               <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 bg-cyan-500/10 border border-cyan-500/20 rounded-full px-3 py-1 mb-3">
                 <Sparkles className="h-3 w-3" /> Live AI Engine
               </div>
-              <h2 className="text-xl md:text-2xl font-bold text-white leading-tight">
+              <h2 className="text-xl md:text-2xl font-bold text-on-dark leading-tight">
                 Holographic Placement Intelligence
               </h2>
               <p className="text-sm text-white/80 mt-2 max-w-md">
