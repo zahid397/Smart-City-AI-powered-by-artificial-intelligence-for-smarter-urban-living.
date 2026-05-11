@@ -165,6 +165,7 @@ function Widget({
 }
 
 export default function LiveCityPreview() {
+  const t = useT();
   const traffic = useTickingValue(72, 40, 95);
   const aqi = useTickingValue(42, 28, 78);
   const energy = useTickingValue(1234, 1100, 1480, 2400);
@@ -180,83 +181,80 @@ export default function LiveCityPreview() {
         className="text-center mb-8"
       >
         <p className="text-[10px] uppercase tracking-[0.3em] text-cyan-400 font-semibold mb-2 inline-flex items-center gap-1.5">
-          <Sparkles className="h-3 w-3" /> Live Dashboard Preview
+          <Sparkles className="h-3 w-3" /> {t("live.tag")}
         </p>
         <h2 className="text-3xl md:text-4xl font-bold gradient-heading">
-          AI is watching the city — in real time
+          {t("live.title")}
         </h2>
         <p className="text-sm text-slate-400 mt-2 max-w-xl mx-auto">
-          A glimpse of the unified control room. Numbers refresh continuously, just like inside the dashboard.
+          {t("live.subtitle")}
         </p>
       </motion.div>
 
       <div className="rounded-2xl">
-      {/* Status bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4 px-4 py-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] backdrop-blur-xl">
         <div className="flex items-center gap-2 text-xs text-slate-400">
           <Cpu className="h-3.5 w-3.5 text-cyan-400" />
-          <span>Neural Engine</span>
-          <span className="text-emerald-400 font-semibold">● Online</span>
+          <span>{t("live.neural")}</span>
+          <span className="text-emerald-400 font-semibold">● {t("live.online")}</span>
         </div>
         <div className="flex items-center gap-4 text-[11px] text-slate-500 font-mono">
-          <span>uptime <span className="text-cyan-300">99.98%</span></span>
-          <span>latency <span className="text-cyan-300">42ms</span></span>
-          <span className="hidden sm:inline">streams <span className="text-cyan-300">14/14</span></span>
+          <span>{t("live.uptime")} <span className="text-cyan-300">99.98%</span></span>
+          <span>{t("live.latency")} <span className="text-cyan-300">42ms</span></span>
+          <span className="hidden sm:inline">{t("live.streams")} <span className="text-cyan-300">14/14</span></span>
         </div>
       </div>
 
-      {/* Widgets grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-        <Widget icon={Car} title="Traffic Flow" accent="#06B6D4">
+        <Widget icon={Car} title={t("live.traffic")} accent="#06B6D4">
           <div className="flex items-baseline gap-1.5">
             <span className="text-2xl font-bold text-white tabular-nums">{Math.round(traffic)}</span>
-            <span className="text-[10px] text-slate-500 uppercase">% flow</span>
+            <span className="text-[10px] text-slate-500 uppercase">{t("live.traffic.unit")}</span>
           </div>
           <div className="mt-2"><MiniLine color="#06B6D4" /></div>
           <p className="text-[10px] text-cyan-300/70 mt-1 flex items-center gap-1">
-            <TrendingUp className="h-3 w-3" /> smooth across grid
+            <TrendingUp className="h-3 w-3" /> {t("live.traffic.note")}
           </p>
         </Widget>
 
-        <Widget icon={Wind} title="Air Quality" accent="#10B981">
+        <Widget icon={Wind} title={t("live.air")} accent="#10B981">
           <div className="flex items-baseline gap-1.5">
             <span className="text-2xl font-bold text-white tabular-nums">{Math.round(aqi)}</span>
-            <span className="text-[10px] text-emerald-400 uppercase font-semibold">Good</span>
+            <span className="text-[10px] text-emerald-400 uppercase font-semibold">{t("live.air.good")}</span>
           </div>
           <div className="mt-2"><MiniBars color="#10B981" seed={3} /></div>
-          <p className="text-[10px] text-emerald-300/70 mt-1">PM2.5 within safe range</p>
+          <p className="text-[10px] text-emerald-300/70 mt-1">{t("live.air.note")}</p>
         </Widget>
 
-        <Widget icon={Zap} title="Energy" accent="#3B82F6">
+        <Widget icon={Zap} title={t("live.energy")} accent="#3B82F6">
           <div className="flex items-baseline gap-1.5">
             <span className="text-2xl font-bold text-white tabular-nums">{Math.round(energy).toLocaleString()}</span>
             <span className="text-[10px] text-slate-500 uppercase">MWh</span>
           </div>
           <div className="mt-2"><MiniBars color="#3B82F6" seed={7} /></div>
-          <p className="text-[10px] text-blue-300/70 mt-1">grid load balanced</p>
+          <p className="text-[10px] text-blue-300/70 mt-1">{t("live.energy.note")}</p>
         </Widget>
 
-        <Widget icon={ShieldCheck} title="Public Safety" accent="#A855F7">
+        <Widget icon={ShieldCheck} title={t("live.safety")} accent="#A855F7">
           <div className="flex items-baseline gap-1.5">
             <span className="text-2xl font-bold text-white tabular-nums">{Math.round(safety)}</span>
-            <span className="text-[10px] text-slate-500 uppercase">resolved</span>
+            <span className="text-[10px] text-slate-500 uppercase">{t("live.safety.unit")}</span>
           </div>
           <div className="mt-2"><MiniLine color="#A855F7" /></div>
-          <p className="text-[10px] text-purple-300/70 mt-1">no critical incidents</p>
+          <p className="text-[10px] text-purple-300/70 mt-1">{t("live.safety.note")}</p>
         </Widget>
 
-        <Widget icon={Trash2} title="Waste Mgmt" accent="#22C55E">
+        <Widget icon={Trash2} title={t("live.waste")} accent="#22C55E">
           <div className="flex items-center gap-3">
             <Donut value={waste} color="#22C55E" />
             <div>
               <span className="text-2xl font-bold text-white tabular-nums">{Math.round(waste)}%</span>
-              <p className="text-[10px] text-emerald-300/70">collection efficiency</p>
+              <p className="text-[10px] text-emerald-300/70">{t("live.waste.note")}</p>
             </div>
           </div>
         </Widget>
       </div>
 
-      {/* AI insight strip */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -273,14 +271,11 @@ export default function LiveCityPreview() {
           <Activity className="h-4 w-4 text-white" />
         </div>
         <div className="relative flex-1 min-w-[200px]">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 font-semibold">AI Insight</p>
-          <p className="text-sm text-slate-200">
-            All systems nominal. Traffic redirected via Sector 4 to reduce congestion by{" "}
-            <span className="text-cyan-300 font-semibold">12%</span>.
-          </p>
+          <p className="text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 font-semibold">{t("live.aiInsight")}</p>
+          <p className="text-sm text-slate-200">{t("live.aiInsight.text")}</p>
         </div>
         <span className="relative text-[10px] font-mono text-slate-500">
-          updated {new Date().toLocaleTimeString([], { hour12: false })}
+          {t("live.updated")} {new Date().toLocaleTimeString([], { hour12: false })}
         </span>
       </motion.div>
       </div>
