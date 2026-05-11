@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import {
   Car, Wind, Zap, ShieldCheck, Trash2, Activity, Sparkles, TrendingUp, Cpu,
 } from "lucide-react";
+import { useT } from "@/i18n/LanguageProvider";
 
 /**
  * LiveCityPreview — animated, mock "live" smart city dashboard.
