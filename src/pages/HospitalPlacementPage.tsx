@@ -227,7 +227,7 @@ export default function HospitalPlacementPage() {
               <h2 className="text-xl md:text-2xl font-bold text-white leading-tight">
                 Holographic Placement Intelligence
               </h2>
-              <p className="text-sm text-white/60 mt-2 max-w-md">
+              <p className="text-sm text-white/80 mt-2 max-w-md">
                 Real-time multi-factor analysis across population, mobility, environment and healthcare
                 coverage — visualized as a rotating decision core.
               </p>
