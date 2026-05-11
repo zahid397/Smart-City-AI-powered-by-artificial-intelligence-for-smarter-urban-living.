@@ -277,6 +277,11 @@
   "rag.sources": "स्रोत",
   "rag.indexed": "सूचीबद्ध",
   "rag.answerLabel": "उत्तर (मॉक RAG)",
+  "rag.citations": "उद्धरण",
+  "rag.references": "उपयोग किए गए संदर्भ",
+  "rag.expand": "स्रोत खोलें",
+  "rag.collapse": "बंद करें",
+  "rag.noCitations": "इस उत्तर में कोई उद्धरण नहीं है।",
 
   "lp.nav.features": "विशेषताएँ",
   "lp.nav.how": "यह कैसे काम करता है",

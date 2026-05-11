@@ -287,6 +287,11 @@
   "rag.sources": "Sources",
   "rag.indexed": "indexed",
   "rag.answerLabel": "Answer (mock RAG)",
+  "rag.citations": "Citations",
+  "rag.references": "References used",
+  "rag.expand": "Expand source",
+  "rag.collapse": "Collapse",
+  "rag.noCitations": "No citations referenced in this answer.",
 
   "lp.nav.features": "Features",
   "lp.nav.how": "How It Works",

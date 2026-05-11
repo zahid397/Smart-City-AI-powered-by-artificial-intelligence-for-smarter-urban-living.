@@ -287,6 +287,11 @@
   "rag.sources": "উৎস",
   "rag.indexed": "সূচিবদ্ধ",
   "rag.answerLabel": "উত্তর (মক RAG)",
+  "rag.citations": "উদ্ধৃতি",
+  "rag.references": "ব্যবহৃত রেফারেন্স",
+  "rag.expand": "উৎস দেখুন",
+  "rag.collapse": "সংকুচিত করুন",
+  "rag.noCitations": "এই উত্তরে কোনো উদ্ধৃতি ব্যবহার হয়নি।",
 
   "lp.nav.features": "বৈশিষ্ট্য",
   "lp.nav.how": "কীভাবে কাজ করে",
