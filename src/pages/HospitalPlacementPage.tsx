@@ -201,11 +201,11 @@ export default function HospitalPlacementPage() {
             </p>
           </div>
           <div className="flex flex-col items-start md:items-end gap-1.5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 rounded-full px-3 py-1.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-orange-500/15 text-orange-300 border border-orange-400/40 rounded-full px-3 py-1.5">
               <Info className="h-3.5 w-3.5" />
               {t("plan.howWorks")}
             </span>
-            <span className="text-[10px] text-cyan-300/70">{t("plan.notAutomated")}</span>
+            <span className="text-[10px] text-orange-200/80">{t("plan.notAutomated")}</span>
           </div>
         </div>
 
@@ -393,13 +393,13 @@ export default function HospitalPlacementPage() {
           <SubscriptionPlans />
         </div>
 
-        <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-2xl p-6">
+        <div className="bg-orange-500/5 border border-orange-400/30 rounded-2xl p-6">
           <div className="flex items-start gap-3">
-            <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-2.5 shrink-0">
-              <AlertTriangle className="h-5 w-5 text-cyan-300" />
+            <div className="bg-orange-500/15 border border-orange-400/40 rounded-xl p-2.5 shrink-0">
+              <AlertTriangle className="h-5 w-5 text-orange-300" />
             </div>
             <div>
-              <h3 className="font-bold text-cyan-300 mb-2">{t("plan.regulatoryTitle")}</h3>
+              <h3 className="font-bold text-white mb-2">{t("plan.regulatoryTitle")}</h3>
               <p className="text-xs text-on-dark-subtle leading-relaxed">
                 {t("plan.regulatoryBody")}
               </p>
