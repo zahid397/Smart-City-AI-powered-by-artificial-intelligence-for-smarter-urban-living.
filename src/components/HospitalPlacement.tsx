@@ -35,10 +35,10 @@ const FactorTooltip = ({ active, payload }: any) => {
   const d = payload[0].payload;
   return (
     <div className="bg-[#020817]/95 backdrop-blur border border-white/10 rounded-lg p-3 text-xs space-y-1 shadow-xl">
-      <p className="font-semibold text-white">{d.label}</p>
-      <p className="text-white/60">Value: <span className="text-white font-semibold">{d.value}/100</span></p>
-      <p className="text-white/60">Weight: <span className="text-white font-semibold">{d.weight}%</span></p>
-      <p className="text-white/60">Contribution: <span className="text-white font-semibold">{d.weightedScore}</span></p>
+      <p className="font-semibold text-on-dark">{d.label}</p>
+      <p className="text-on-dark-subtle">Value: <span className="text-on-dark font-semibold">{d.value}/100</span></p>
+      <p className="text-on-dark-subtle">Weight: <span className="text-on-dark font-semibold">{d.weight}%</span></p>
+      <p className="text-on-dark-subtle">Contribution: <span className="text-on-dark font-semibold">{d.weightedScore}</span></p>
     </div>
   );
 };
@@ -249,14 +249,14 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
         <button
           type="button"
           onClick={() => { setCustomMode(false); setResult(null); }}
-          className={`px-3 py-1.5 rounded-lg transition-colors ${!customMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-white/60 hover:text-white'}`}
+          className={`px-3 py-1.5 rounded-lg transition-colors ${!customMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-on-dark-subtle hover:text-white'}`}
         >
           Preset Areas
         </button>
         <button
           type="button"
           onClick={() => { setCustomMode(true); setResult(null); setCustomArea({ ...presetArea, id: 'custom', name: 'Custom Area', description: 'User-defined inputs for ad-hoc placement analysis.' }); }}
-          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${customMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-white/60 hover:text-white'}`}
+          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${customMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-on-dark-subtle hover:text-white'}`}
         >
           <Sliders className="h-3 w-3" /> Custom Inputs
         </button>
@@ -265,29 +265,29 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
       {/* Section A — Selector or custom inputs */}
       {!customMode ? (
         <div>
-          <label className="text-xs uppercase tracking-[0.2em] text-white/60 font-semibold mb-2 block">
+          <label className="text-xs uppercase tracking-[0.2em] text-on-dark-subtle font-semibold mb-2 block">
             Select Area for Analysis
           </label>
           <div className="relative">
             <select
               value={activeId}
               onChange={(e) => handleAreaChange(e.target.value)}
-              className="w-full appearance-none bg-white/5 backdrop-blur border border-white/10 rounded-xl px-4 py-3 pr-10 text-white text-sm font-medium focus:outline-none focus:border-cyan-500/50 transition-colors"
+              className="w-full appearance-none bg-white/5 backdrop-blur border border-white/10 rounded-xl px-4 py-3 pr-10 text-on-dark text-sm font-medium focus:outline-none focus:border-cyan-500/50 transition-colors"
             >
               {isControlled && !selectedAreaId && (
-                <option value="" disabled className="bg-[#020817] text-white/50">
+                <option value="" disabled className="bg-[#020817] text-on-dark-subtle">
                   Select an area first
                 </option>
               )}
               {AREAS.map((a) => (
-                <option key={a.id} value={a.id} className="bg-[#020817] text-white">
+                <option key={a.id} value={a.id} className="bg-[#020817] text-on-dark">
                   {a.name} — {a.population} residents
                 </option>
               ))}
             </select>
-            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
+            <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-on-dark-subtle pointer-events-none" />
           </div>
-          {hasSelectedArea && <p className="text-xs text-white/40 mt-2">{area.description}</p>}
+          {hasSelectedArea && <p className="text-xs text-on-dark-subtle mt-2">{area.description}</p>}
           <p className="text-[11px] text-cyan-400/70 mt-1">Select a Dhaka neighborhood to begin AI-assisted analysis</p>
         </div>
       ) : (
@@ -303,7 +303,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
           ].map((s) => (
             <div key={s.key}>
               <div className="flex items-center justify-between text-xs mb-1">
-                <label className="text-white/70 font-medium">{s.label}</label>
+                <label className="text-on-dark-muted font-medium">{s.label}</label>
                 <span className="text-cyan-300 font-bold tabular-nums">{customArea[s.key] as number}</span>
               </div>
               <input
@@ -314,7 +314,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
                 onChange={(e) => updateCustom(s.key, Number(e.target.value))}
                 className="w-full accent-cyan-400"
               />
-              <p className="text-[10px] text-white/40">{s.hint}</p>
+              <p className="text-[10px] text-on-dark-subtle">{s.hint}</p>
             </div>
           ))}
         </div>
@@ -326,8 +326,8 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
           <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mx-auto mb-4">
             <Building2 className="w-6 h-6 text-cyan-400/60" />
           </div>
-          <h3 className="text-white/60 font-semibold mb-2">No Area Selected</h3>
-          <p className="text-white/35 text-sm leading-relaxed max-w-xs mx-auto">
+          <h3 className="text-on-dark-subtle font-semibold mb-2">No Area Selected</h3>
+          <p className="text-on-dark-subtle text-sm leading-relaxed max-w-xs mx-auto">
             Pick any Dhaka neighborhood above to see its hospital placement suitability analysis.
           </p>
           <div className="flex flex-wrap gap-2 justify-center mt-4">
@@ -353,10 +353,10 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
                   <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-lg p-1.5">
                     <Icon className="h-3.5 w-3.5 text-cyan-400" />
                   </div>
-                  <span className="text-[11px] text-white/60 font-medium leading-tight">{f.label}</span>
+                  <span className="text-[11px] text-on-dark-subtle font-medium leading-tight">{f.label}</span>
                 </div>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-xl font-bold text-white">{f.value}<span className="text-xs text-white/40">{f.suffix}</span></span>
+                  <span className="text-xl font-bold text-on-dark">{f.value}<span className="text-xs text-on-dark-subtle">{f.suffix}</span></span>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full border ${f.color} font-semibold`}>
                     {f.value}
                   </span>
@@ -374,8 +374,8 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
         title={!hasSelectedArea ? 'Please select an area first' : ''}
         className={`w-full py-3.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all ${
           hasSelectedArea
-            ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white hover:from-cyan-400 hover:to-blue-500 hover:scale-[1.01] shadow-[0_0_30px_rgba(6,182,212,0.3)] disabled:opacity-70'
-            : 'bg-white/5 text-white/30 border border-white/10 cursor-not-allowed'
+            ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-on-dark hover:from-cyan-400 hover:to-blue-500 hover:scale-[1.01] shadow-[0_0_30px_rgba(6,182,212,0.3)] disabled:opacity-70'
+            : 'bg-white/5 text-on-dark-subtle border border-white/10 cursor-not-allowed'
         }`}
       >
         {loading ? (
@@ -421,8 +421,8 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-4xl font-bold text-white">{result.score}</span>
-                <span className="text-xs text-white/40">/ 100</span>
+                <span className="text-4xl font-bold text-on-dark">{result.score}</span>
+                <span className="text-xs text-on-dark-subtle">/ 100</span>
               </div>
             </div>
             <div className="mt-3 text-center">
@@ -436,7 +436,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
             <button
               type="button"
               onClick={handleCopy}
-              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-cyan-500/30 text-white text-xs font-semibold transition-colors"
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-cyan-500/30 text-on-dark text-xs font-semibold transition-colors"
             >
               <Copy className="h-3.5 w-3.5" />
               Copy to clipboard
@@ -445,7 +445,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-white text-xs font-bold transition-colors disabled:opacity-60"
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-on-dark text-xs font-bold transition-colors disabled:opacity-60"
               title={!user && !authLoading ? 'Sign in required' : 'Save to your reports'}
             >
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
@@ -457,7 +457,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
               type="button"
               onClick={handleDownloadPdf}
               disabled={pdfBusy === 'download'}
-              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 text-white text-xs font-bold shadow-[0_0_20px_rgba(6,182,212,0.35)] hover:shadow-[0_0_30px_rgba(139,92,246,0.5)] hover:scale-[1.01] active:scale-[0.98] transition-all disabled:opacity-60"
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 text-on-dark text-xs font-bold shadow-[0_0_20px_rgba(6,182,212,0.35)] hover:shadow-[0_0_30px_rgba(139,92,246,0.5)] hover:scale-[1.01] active:scale-[0.98] transition-all disabled:opacity-60"
             >
               {pdfBusy === 'download' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
               📄 Download PDF
@@ -480,7 +480,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
           )}
 
           <div className="bg-white/5 backdrop-blur border border-white/10 rounded-xl p-4">
-            <h4 className="text-sm font-semibold text-white mb-3">Factor Analysis Breakdown</h4>
+            <h4 className="text-sm font-semibold text-on-dark mb-3">Factor Analysis Breakdown</h4>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={result.factorScores} margin={{ top: 10, right: 10, left: -20, bottom: 40 }}>
                 <XAxis
@@ -504,20 +504,20 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
 
           {/* D3 — Explanation */}
           <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-            <h4 className="text-sm font-semibold text-white mb-2 flex items-center gap-2">
+            <h4 className="text-sm font-semibold text-on-dark mb-2 flex items-center gap-2">
               <Info className="h-4 w-4 text-cyan-400" />
               AI Analysis Summary
             </h4>
-            <p className="text-sm text-white/70 leading-relaxed">{result.explanation}</p>
+            <p className="text-sm text-on-dark-muted leading-relaxed">{result.explanation}</p>
           </div>
 
           {/* D4 — Reasons */}
           {result.reasons.length > 0 && (
             <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-              <h4 className="text-sm font-semibold text-white mb-3">Supporting Factors</h4>
+              <h4 className="text-sm font-semibold text-on-dark mb-3">Supporting Factors</h4>
               <ul className="space-y-2">
                 {result.reasons.map((r, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-white/70">
+                  <li key={i} className="flex items-start gap-2 text-sm text-on-dark-muted">
                     <CheckCircle className="h-4 w-4 text-green-400 mt-0.5 shrink-0" />
                     <span>{r}</span>
                   </li>
@@ -529,10 +529,10 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
           {/* D5 — Risks */}
           {result.risks.length > 0 && (
             <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-              <h4 className="text-sm font-semibold text-white mb-3">Risk Factors to Address</h4>
+              <h4 className="text-sm font-semibold text-on-dark mb-3">Risk Factors to Address</h4>
               <ul className="space-y-2">
                 {result.risks.map((r, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-white/70">
+                  <li key={i} className="flex items-start gap-2 text-sm text-on-dark-muted">
                     <AlertTriangle className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
                     <span>{r}</span>
                   </li>
@@ -547,7 +547,7 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
               <Info className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
               <div>
                 <p className="text-sm font-bold text-amber-400 mb-1">Important Disclaimer</p>
-                <p className="text-xs text-white/60 leading-relaxed">
+                <p className="text-xs text-on-dark-subtle leading-relaxed">
                   This is an AI-assisted recommendation system based on simulated environmental and demographic data.
                   Final hospital placement decisions must be made by qualified urban planners, healthcare authorities,
                   environmental experts, and relevant government bodies. This tool is intended for preliminary planning support only.
