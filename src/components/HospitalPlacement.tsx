@@ -249,14 +249,14 @@ export default function HospitalPlacement({ onResult, selectedAreaId, onAreaChan
         <button
           type="button"
           onClick={() => { setCustomMode(false); setResult(null); }}
-          className={`px-3 py-1.5 rounded-lg transition-colors ${!customMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-on-dark-subtle hover:text-white'}`}
+          className={`px-3 py-1.5 rounded-lg transition-colors ${!customMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-on-dark-subtle hover:text-on-dark'}`}
         >
           Preset Areas
         </button>
         <button
           type="button"
           onClick={() => { setCustomMode(true); setResult(null); setCustomArea({ ...presetArea, id: 'custom', name: 'Custom Area', description: 'User-defined inputs for ad-hoc placement analysis.' }); }}
-          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${customMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-on-dark-subtle hover:text-white'}`}
+          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${customMode ? 'bg-cyan-500/20 text-cyan-300' : 'text-on-dark-subtle hover:text-on-dark'}`}
         >
           <Sliders className="h-3 w-3" /> Custom Inputs
         </button>
