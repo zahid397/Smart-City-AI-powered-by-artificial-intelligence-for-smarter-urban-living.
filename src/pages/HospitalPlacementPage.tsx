@@ -615,7 +615,7 @@ function StatCard({ icon, label, value, valueClass }: { icon: ReactNode; label: 
         {icon}
         <span className="text-[10px] uppercase tracking-wider text-on-dark-muted font-semibold">{label}</span>
       </div>
-      <p className={`text-lg font-bold ${valueClass ?? 'text-white'}`}>{value}</p>
+      <p className={`text-lg font-bold ${valueClass ?? 'text-on-dark'}`}>{value}</p>
     </div>
   );
 }
