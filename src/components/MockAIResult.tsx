@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { notificationsStore, NotifType } from "@/utils/notificationsStore";
 import { AIThinkingWave, TypewriterText, EnergyPulseRing } from "@/components/effects";
+import { useT } from "@/i18n/LanguageProvider";
 
 interface MockAIResultProps {
   loading: boolean;
@@ -29,6 +30,7 @@ const severityStyles: Record<string, { bg: string; text: string; ring: string; l
 
 export default function MockAIResult({ loading, result, severity, actions, domain = "system", sourceLabel }: MockAIResultProps) {
   const { user } = useAuth();
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -140,14 +142,14 @@ export default function MockAIResult({ loading, result, severity, actions, domai
             <span className="absolute -inset-1 rounded-2xl border border-cyan-400/40 animate-ping" />
           </div>
           <div>
-            <p className="font-semibold gradient-heading">SmartLife AI</p>
+            <p className="font-semibold gradient-heading">{t("ai.brand")}</p>
             <p className="text-xs text-slate-500">Streaming neural inference…</p>
           </div>
         </div>
 
         {/* Chat-style typing indicator */}
         <div className="inline-flex items-center gap-2 rounded-2xl bg-white/[0.04] border border-cyan-500/20 px-4 py-3 mb-4">
-          <span className="text-[11px] uppercase tracking-[0.2em] text-cyan-300/80 mr-1">AI is typing</span>
+          <span className="text-[11px] uppercase tracking-[0.2em] text-cyan-300/80 mr-1">{t("ai.typing")}</span>
           <span className="flex items-end gap-1 h-3">
             {[0, 1, 2].map((i) => (
               <span
@@ -203,7 +205,7 @@ export default function MockAIResult({ loading, result, severity, actions, domai
                 <Sparkles className="h-5 w-5 text-white" />
               </div>
               <div>
-                <p className="font-semibold gradient-heading">SmartLife AI Analysis</p>
+                <p className="font-semibold gradient-heading">{t("ai.brandAnalysis")}</p>
                 <p className="text-[11px] uppercase tracking-[0.2em] text-slate-500 flex items-center gap-1.5">
                   <ShieldCheck className="h-3 w-3" /> verified · gemini powered
                 </p>

@@ -274,24 +274,20 @@ export default function Reports() {
                   </div>
                   <div className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-left">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <Badge variant="outline" className={cn("border", categoryColor["Road Damage"])}>Road Damage</Badge>
-                      <Badge className={cn("border-0", priorityColor.Medium)}>Medium</Badge>
+                      <Badge variant="outline" className={cn("border", categoryColor["Road Damage"])}>{t("report.cat.RoadDamage")}</Badge>
+                      <Badge className={cn("border-0", priorityColor.Medium)}>{t("medium")}</Badge>
                       <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary ml-auto">
                         <FileText className="h-3 w-3 mr-1" /> {t("underReview")}
                       </Badge>
                     </div>
-                    <h4 className="font-semibold">Road Damage Near Mirpur Road</h4>
-                    <p className="text-sm text-muted-foreground mt-1.5">
-                      Several potholes and broken road surfaces were reported near Mirpur Road, causing traffic slowdown and safety risks for vehicles and pedestrians.
-                    </p>
+                    <h4 className="font-semibold">{t("report.sampleTitle")}</h4>
+                    <p className="text-sm text-muted-foreground mt-1.5">{t("report.sampleBody")}</p>
                     <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 mt-3">
                       <p className="text-[10px] uppercase tracking-wider text-primary font-semibold mb-1">{t("aiAnalysis")}</p>
-                      <p className="text-xs text-muted-foreground">
-                        The reported road condition may increase accident risk and traffic congestion. The issue should be reviewed by city maintenance teams and prioritized for repair within the next maintenance cycle.
-                      </p>
+                      <p className="text-xs text-muted-foreground">{t("report.sampleAi")}</p>
                     </div>
                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground mt-3">
-                      <MapPin className="h-3 w-3" /> Dhaka, Bangladesh · Sample report
+                      <MapPin className="h-3 w-3" /> {t("report.sampleLoc")}
                     </p>
                   </div>
                 </div>

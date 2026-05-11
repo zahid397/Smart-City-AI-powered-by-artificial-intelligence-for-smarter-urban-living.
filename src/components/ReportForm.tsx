@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { notificationsStore } from "@/utils/notificationsStore";
 import { useNavigate } from "react-router-dom";
+import { useT } from "@/i18n/LanguageProvider";
 
 const categories = [
   "Road Damage",
@@ -27,6 +28,7 @@ interface ReportFormProps {
 export default function ReportForm({ onSubmitted }: ReportFormProps) {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const t = useT();
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState(categories[0]);
   const [location, setLocation] = useState("");
@@ -165,17 +167,17 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
       {!authLoading && !user && (
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 flex items-start justify-between gap-3">
           <div className="text-xs text-amber-200">
-            <p className="font-semibold mb-0.5">Sign in to file a report</p>
-            <p className="text-amber-200/80">Reports are tied to your account so you can edit and delete them later.</p>
+            <p className="font-semibold mb-0.5">{t("report.signinTitle")}</p>
+            <p className="text-amber-200/80">{t("report.signinDesc")}</p>
           </div>
           <Button type="button" size="sm" variant="outline" className="border-amber-500/40 text-amber-200 hover:bg-amber-500/10" onClick={() => navigate("/auth")}>
-            Sign in
+            {t("signIn")}
           </Button>
         </div>
       )}
       <div>
         <Label htmlFor="title" className="text-xs uppercase tracking-wider text-muted-foreground">
-          Issue Title
+          {t("issueTitle")}
         </Label>
         <Input
           id="title"
@@ -188,7 +190,7 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label className="text-xs uppercase tracking-wider text-muted-foreground">Category</Label>
+          <Label className="text-xs uppercase tracking-wider text-muted-foreground">{t("category")}</Label>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -196,14 +198,14 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
           >
             {categories.map((c) => (
               <option key={c} value={c} className="bg-card">
-                {c}
+                {t(`report.cat.${c.replace(/\s+/g, "")}`, c)}
               </option>
             ))}
           </select>
         </div>
         <div>
           <Label htmlFor="location" className="text-xs uppercase tracking-wider text-muted-foreground">
-            Location
+            {t("location")}
           </Label>
           <div className="relative mt-1.5">
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -219,7 +221,7 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
       </div>
 
       <div>
-        <Label className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block">Priority</Label>
+        <Label className="text-xs uppercase tracking-wider text-muted-foreground mb-2 block">{t("priority")}</Label>
         <div className="grid grid-cols-3 gap-2">
           {(["Low", "Medium", "High"] as const).map((p) => (
             <button
@@ -317,14 +319,14 @@ export default function ReportForm({ onSubmitted }: ReportFormProps) {
           </>
         ) : (
           <>
-            <Send className="h-4 w-4" /> Submit Report
+            <Send className="h-4 w-4" /> {t("submitReport")}
           </>
         )}
       </Button>
 
       {aiResponse && (
         <div className="rounded-xl bg-primary/5 border border-primary/20 p-4 animate-fade-in">
-          <p className="text-xs uppercase tracking-wider text-primary mb-1.5 font-semibold">AI Acknowledgment</p>
+          <p className="text-xs uppercase tracking-wider text-primary mb-1.5 font-semibold">{t("report.aiAck")}</p>
           <p className="text-sm">{aiResponse}</p>
         </div>
       )}

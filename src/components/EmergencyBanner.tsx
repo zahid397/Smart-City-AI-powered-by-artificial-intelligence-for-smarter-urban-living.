@@ -1,7 +1,9 @@
 import { Siren, Phone } from "lucide-react";
 import { emergencyContacts } from "@/data/mockData";
+import { useT } from "@/i18n/LanguageProvider";
 
 export default function EmergencyBanner() {
+  const t = useT();
   return (
     <div className="glass-card p-5 border-destructive/30 bg-destructive/5 relative overflow-hidden animate-fade-in-up">
       <div className="absolute -top-10 -right-10 h-40 w-40 rounded-full bg-destructive/10 blur-3xl" />
@@ -11,8 +13,8 @@ export default function EmergencyBanner() {
             <Siren className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="font-bold">Emergency Hotlines</h3>
-            <p className="text-xs text-muted-foreground">One tap to call — available 24/7</p>
+            <h3 className="font-bold">{t("emergency.hotlines")}</h3>
+            <p className="text-xs text-muted-foreground">{t("emergencySubtitle")}</p>
           </div>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
