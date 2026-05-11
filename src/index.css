@@ -1048,3 +1048,15 @@ html:not(.dark) .placement-page select {
   background-color: rgba(255, 255, 255, 0.06) !important;
 }
 html:not(.dark) .placement-page input::placeholder { color: rgba(255, 255, 255, 0.42) !important; }
+.placement-page .placement-hero {
+  background: linear-gradient(135deg, #020817 0%, #0f172a 52%, #020817 100%) !important;
+}
+.placement-page .gradient-heading,
+.placement-page .bg-clip-text.text-transparent {
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+}
+.placement-page .text-slate-900 { color: #0f172a !important; }
+.placement-page .text-slate-700 { color: #334155 !important; }
+.placement-page .text-slate-600 { color: #475569 !important; }
+.placement-page .text-slate-500 { color: #64748b !important; }
