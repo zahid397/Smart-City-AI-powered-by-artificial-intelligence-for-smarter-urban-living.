@@ -1002,7 +1002,15 @@ html:not(.dark) [class*="from-fuchsia-"].text-white,
 html:not(.dark) [class*="from-red-"].text-white,
 html:not(.dark) [class*="from-rose-"].text-white,
 html:not(.dark) [class*="from-emerald-"].text-white,
-html:not(.dark) [class*="from-blue-"].text-white {
+html:not(.dark) [class*="from-blue-"].text-white,
+html:not(.dark) [class*="from-slate-9"] .text-white,
+html:not(.dark) [class*="from-slate-9"] .text-white\/90,
+html:not(.dark) [class*="from-slate-9"] .text-white\/80,
+html:not(.dark) [class*="from-slate-9"] .text-white\/70,
+html:not(.dark) [class*="from-slate-9"] .text-white\/60 {
   color: #ffffff !important;
 }
+html:not(.dark) [class*="from-slate-9"] .text-white\/60 { color: rgba(255,255,255,0.7) !important; }
+html:not(.dark) [class*="from-slate-9"] .text-white\/50 { color: rgba(255,255,255,0.6) !important; }
+html:not(.dark) [class*="from-slate-9"] .text-white\/40 { color: rgba(255,255,255,0.5) !important; }
 html:not(.dark) .\!text-white { color: #ffffff !important; }
