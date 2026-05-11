@@ -192,7 +192,7 @@ export default function HospitalPlacementPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Dashboard
             </Link>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-white/40">SmartLife AI / Smart Planning</p>
+            <p className="text-[11px] uppercase tracking-[0.2em] text-white/70">SmartLife AI / Smart Planning</p>
             <h1 className="text-2xl md:text-3xl font-bold mt-1 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
               Smart Hospital Placement
             </h1>
@@ -327,7 +327,7 @@ export default function HospitalPlacementPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="text-[10px] uppercase tracking-wider text-white/40 border-b border-white/10">
+                      <tr className="text-[10px] uppercase tracking-wider text-white/70 border-b border-white/10">
                         <th className="text-left py-2 font-semibold">{t("plan.area")}</th>
                         <th className="text-left py-2 font-semibold">{t("plan.score")}</th>
                         <th className="text-left py-2 font-semibold">{t("plan.recommendation")}</th>
@@ -485,7 +485,7 @@ function LocationSelector({
       )}
 
       <div>
-        <p className="text-white/40 text-[10px] font-semibold tracking-[0.15em] uppercase mb-2.5">
+        <p className="text-white/70 text-[10px] font-semibold tracking-[0.15em] uppercase mb-2.5">
           Select Your Area
         </p>
         <div className="flex flex-wrap gap-2">
@@ -507,12 +507,12 @@ function LocationSelector({
       </div>
 
       <div className="relative">
-        <p className="text-white/35 text-[10px] font-semibold tracking-[0.15em] uppercase mb-2">
+        <p className="text-white/65 text-[10px] font-semibold tracking-[0.15em] uppercase mb-2">
           Search Area Name
         </p>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/35 pointer-events-none" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/65 pointer-events-none" />
             <input
               type="text"
               value={value}
@@ -544,7 +544,7 @@ function LocationSelector({
                   >
                     <MapPin className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
                     <span className="font-semibold">{area.name}</span>
-                    <span className="text-white/40 ml-auto">{area.population}</span>
+                    <span className="text-white/70 ml-auto">{area.population}</span>
                   </button>
                 ))}
               </div>
@@ -563,7 +563,7 @@ function LocationSelector({
       </div>
 
       <div className="border-t border-white/10 pt-3">
-        <p className="text-white/35 text-[10px] font-semibold tracking-[0.15em] uppercase mb-2">
+        <p className="text-white/65 text-[10px] font-semibold tracking-[0.15em] uppercase mb-2">
           Or Auto-Detect (Optional)
         </p>
         <div className="flex gap-2">
@@ -600,7 +600,7 @@ function LocationSelector({
             )}
           </button>
         </div>
-        <p className="text-white/25 text-[10px] text-center mt-2">
+        <p className="text-white/55 text-[10px] text-center mt-2">
           GPS and IP detection are optional — area buttons above always work
         </p>
       </div>
@@ -613,7 +613,7 @@ function StatCard({ icon, label, value, valueClass }: { icon: ReactNode; label: 
     <div className="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-cyan-500/30 transition-colors">
       <div className="flex items-center gap-2 mb-2">
         {icon}
-        <span className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">{label}</span>
+        <span className="text-[10px] uppercase tracking-wider text-white/70 font-semibold">{label}</span>
       </div>
       <p className={`text-lg font-bold ${valueClass ?? 'text-white'}`}>{value}</p>
     </div>
