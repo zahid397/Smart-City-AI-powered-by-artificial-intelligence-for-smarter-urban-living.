@@ -13,6 +13,7 @@ import LiveCityPreview from "@/components/LiveCityPreview";
 import ArchitectureDiagram from "@/components/ArchitectureDiagram";
 import GameCity3D from "@/components/GameCity3D";
 import ThemeToggle from "@/components/ThemeToggle";
+import { useT } from "@/i18n/LanguageProvider";
 
 function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -32,39 +33,40 @@ function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   return <span ref={ref}>{val.toLocaleString()}{suffix}</span>;
 }
 
-const features = [
-  { icon: Heart, color: "from-pink-500 to-rose-500", title: "Health AI", desc: "Real-time symptom analysis powered by Gemini." },
-  { icon: Wind, color: "from-cyan-500 to-blue-500", title: "Env Monitor", desc: "Live AQI, flood, and pollution intelligence." },
-  { icon: Building2, color: "from-blue-500 to-indigo-500", title: "City Reports", desc: "AI-triaged community issue tracking." },
-  { icon: AlertTriangle, color: "from-red-500 to-orange-500", title: "Emergency", desc: "Instant SOS hotlines and hospital finder." },
-  { icon: Activity, color: "from-amber-500 to-yellow-500", title: "Smart Alerts", desc: "Severity-ranked warnings, never miss a critical event." },
-  { icon: BarChart3, color: "from-purple-500 to-pink-500", title: "Analytics", desc: "Trend dashboards across health & environment." },
-];
-
-const problems = [
-  { icon: Stethoscope, color: "text-red-400", bg: "bg-red-500/10", title: "Healthcare Access", desc: "Millions can't reach a doctor in time. Symptom triage shouldn't require a hospital visit." },
-  { icon: Wind, color: "text-amber-400", bg: "bg-amber-500/10", title: "Environmental Blindness", desc: "Air, water, and flood risks change hourly — but most cities have no real-time visibility." },
-  { icon: Building2, color: "text-blue-400", bg: "bg-blue-500/10", title: "City Inefficiency", desc: "Reported issues vanish into queues. Communities deserve transparent, AI-prioritized response." },
-];
-
-const steps = [
-  { n: "01", icon: Brain, title: "Describe", desc: "Tell SmartLife AI your symptoms, location, or city issue in plain language." },
-  { n: "02", icon: Zap, title: "Analyze", desc: "Our AI engine processes context, severity, and urgency in real-time." },
-  { n: "03", icon: Shield, title: "Act", desc: "Get culturally-aware recommendations, hospital routes, and live alerts." },
-];
-
-const testimonials = [
-  { initials: "RK", name: "Rahima Khatun", role: "Resident · Mirpur", quote: "SmartLife AI flagged my dengue symptoms early. The hospital finder saved hours during the emergency.", rating: 5 },
-  { initials: "KA", name: "Dr. Karim Ahmed", role: "Public Health Officer", quote: "An indispensable tool for community monitoring. The data accuracy is genuinely impressive.", rating: 5 },
-  { initials: "TH", name: "Tanvir Hassan", role: "City Planner · Dhaka", quote: "Citizen reports through SmartLife AI cut our response times by 60%.", rating: 5 },
-];
-
 export default function Landing() {
+  const t = useT();
+
+  const features = [
+    { icon: Heart, color: "from-pink-500 to-rose-500", title: t("lp.feat.health.title"), desc: t("lp.feat.health.desc") },
+    { icon: Wind, color: "from-cyan-500 to-blue-500", title: t("lp.feat.env.title"), desc: t("lp.feat.env.desc") },
+    { icon: Building2, color: "from-blue-500 to-indigo-500", title: t("lp.feat.reports.title"), desc: t("lp.feat.reports.desc") },
+    { icon: AlertTriangle, color: "from-red-500 to-orange-500", title: t("lp.feat.emergency.title"), desc: t("lp.feat.emergency.desc") },
+    { icon: Activity, color: "from-amber-500 to-yellow-500", title: t("lp.feat.alerts.title"), desc: t("lp.feat.alerts.desc") },
+    { icon: BarChart3, color: "from-purple-500 to-pink-500", title: t("lp.feat.analytics.title"), desc: t("lp.feat.analytics.desc") },
+  ];
+
+  const problems = [
+    { icon: Stethoscope, color: "text-red-400", bg: "bg-red-500/10", title: t("lp.problem.healthcare.title"), desc: t("lp.problem.healthcare.desc") },
+    { icon: Wind, color: "text-amber-400", bg: "bg-amber-500/10", title: t("lp.problem.env.title"), desc: t("lp.problem.env.desc") },
+    { icon: Building2, color: "text-blue-400", bg: "bg-blue-500/10", title: t("lp.problem.city.title"), desc: t("lp.problem.city.desc") },
+  ];
+
+  const steps = [
+    { n: "01", icon: Brain, title: t("lp.step.describe.title"), desc: t("lp.step.describe.desc") },
+    { n: "02", icon: Zap, title: t("lp.step.analyze.title"), desc: t("lp.step.analyze.desc") },
+    { n: "03", icon: Shield, title: t("lp.step.act.title"), desc: t("lp.step.act.desc") },
+  ];
+
+  const testimonials = [
+    { initials: "RK", name: "Rahima Khatun", role: t("lp.test.t1.role"), quote: t("lp.test.t1.quote"), rating: 5 },
+    { initials: "KA", name: "Dr. Karim Ahmed", role: t("lp.test.t2.role"), quote: t("lp.test.t2.quote"), rating: 5 },
+    { initials: "TH", name: "Tanvir Hassan", role: t("lp.test.t3.role"), quote: t("lp.test.t3.quote"), rating: 5 },
+  ];
+
   return (
     <div className="min-h-screen bg-background relative overflow-x-hidden">
       <AmbientBackground />
 
-      {/* Cinematic layered effects disabled on light theme */}
       <div className="fixed inset-0 z-0 pointer-events-none hidden">
         <QuantumGrid className="absolute inset-0 opacity-60" nodeCount={24} animated={true} />
         <ParticleVortex className="absolute inset-0 opacity-50" particleCount={45} />
@@ -81,22 +83,22 @@ export default function Landing() {
           <span className="text-lg font-bold gradient-heading">SmartLife AI</span>
         </Link>
         <div className="hidden md:flex items-center gap-7 text-sm text-slate-600">
-          <a href="#features" className="hover:text-indigo-600 transition-colors">Features</a>
-          <a href="#how" className="hover:text-indigo-600 transition-colors">How It Works</a>
-          <a href="#stats" className="hover:text-indigo-600 transition-colors">About</a>
+          <a href="#features" className="hover:text-indigo-600 transition-colors">{t("lp.nav.features")}</a>
+          <a href="#how" className="hover:text-indigo-600 transition-colors">{t("lp.nav.how")}</a>
+          <a href="#stats" className="hover:text-indigo-600 transition-colors">{t("lp.nav.about")}</a>
         </div>
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <Link to="/dashboard">
             <Button className="bg-gradient-to-r from-indigo-500 to-violet-600 !text-white hover:shadow-lg hover:shadow-indigo-500/40 transition-all">
-              Launch Dashboard
+              {t("lp.launch")}
               <ArrowRight className="ml-1.5 h-4 w-4" />
             </Button>
           </Link>
         </div>
       </nav>
 
-      {/* HERO — centered, no 3D globe */}
+      {/* HERO */}
       <section className="relative z-10 mx-auto max-w-4xl px-4 lg:px-8 pt-12 pb-24 text-center min-h-[70vh] flex flex-col items-center justify-center">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -105,38 +107,37 @@ export default function Landing() {
           className="reveal-up visible w-full"
         >
           <p className="text-xs uppercase tracking-[0.3em] text-indigo-600 font-semibold mb-5 flex items-center justify-center gap-2">
-            <Sparkles className="h-3.5 w-3.5" /> AI-Powered Healthcare & Smart City Platform
+            <Sparkles className="h-3.5 w-3.5" /> {t("lp.hero.tag")}
           </p>
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight">
             <span className="gradient-heading">
-              <TypewriterText text="AI Smart City" speed={45} showCursor={false} />
+              <TypewriterText text={t("lp.hero.title1")} speed={45} showCursor={false} />
             </span>
             <br />
-            <span className="text-slate-900 dark:text-white">to Improve</span>{" "}
-            <span className="gradient-heading">Quality of Life</span>
+            <span className="text-slate-900 dark:text-white">{t("lp.hero.title2")}</span>{" "}
+            <span className="gradient-heading">{t("lp.hero.title3")}</span>
           </h1>
           <p className="mt-6 text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Analyze patient data, predict health risks, and support medical decisions with secure, intelligent technology — built for cities that care.
+            {t("lp.hero.subtitle")}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/dashboard">
               <Button size="lg" className="h-12 px-6 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 !text-white text-base hover:shadow-xl hover:shadow-indigo-500/40 transition-all">
-                Launch Dashboard <ArrowRight className="ml-2 h-4 w-4" />
+                {t("lp.launch")} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
             <a href="#how">
               <Button size="lg" variant="outline" className="h-12 px-6 border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50">
-                How It Works
+                {t("lp.hero.howBtn")}
               </Button>
             </a>
           </div>
 
-          {/* Floating stat badges */}
           <div className="mt-12 flex flex-wrap justify-center gap-3">
             {[
-              { v: "98%", l: "Accuracy" },
-              { v: "10K+", l: "Users" },
-              { v: "50+", l: "Cities" },
+              { v: "98%", l: t("lp.stat.accuracy") },
+              { v: "10K+", l: t("lp.stat.users") },
+              { v: "50+", l: t("lp.stat.cities") },
             ].map((s, i) => (
               <motion.div
                 key={s.l}
@@ -158,7 +159,6 @@ export default function Landing() {
         </a>
       </section>
 
-      {/* CITY SHOWCASE BANNER — image only */}
       <section className="reveal-scale relative z-10 mx-auto max-w-7xl px-4 lg:px-8 pb-12">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -176,12 +176,8 @@ export default function Landing() {
         </motion.div>
       </section>
 
-      {/* INTERACTIVE LOW-POLY GAME-STYLE 3D CITY */}
       <GameCity3D />
-      {/* LIVE DASHBOARD PREVIEW */}
       <LiveCityPreview />
-
-      {/* ARCHITECTURE / GATEWAY DIAGRAM */}
       <ArchitectureDiagram />
 
       {/* PROBLEM */}
@@ -192,8 +188,8 @@ export default function Landing() {
           viewport={{ once: true }}
           className="text-center mb-14"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-red-400 font-semibold mb-3">The Problem</p>
-          <h2 className="text-4xl md:text-5xl font-bold gradient-heading">Cities are flying blind</h2>
+          <p className="text-xs uppercase tracking-[0.3em] text-red-400 font-semibold mb-3">{t("lp.problem.tag")}</p>
+          <h2 className="text-4xl md:text-5xl font-bold gradient-heading">{t("lp.problem.title")}</h2>
         </motion.div>
         <motion.div
           initial="initial"
@@ -226,11 +222,10 @@ export default function Landing() {
           viewport={{ once: true }}
           className="text-center mb-14"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-cyan-400 font-semibold mb-3">The Solution</p>
-          <h2 className="text-4xl md:text-5xl font-bold gradient-heading">From signal to action in seconds</h2>
+          <p className="text-xs uppercase tracking-[0.3em] text-cyan-400 font-semibold mb-3">{t("lp.solution.tag")}</p>
+          <h2 className="text-4xl md:text-5xl font-bold gradient-heading">{t("lp.solution.title")}</h2>
         </motion.div>
         <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Connecting line */}
           <div className="hidden md:block absolute top-8 left-[16%] right-[16%] h-px bg-gradient-to-r from-cyan-500/40 via-blue-500/40 to-purple-500/40" />
           {steps.map((s, i) => (
             <motion.div
@@ -262,8 +257,8 @@ export default function Landing() {
           viewport={{ once: true }}
           className="text-center mb-14"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-purple-400 font-semibold mb-3">Capabilities</p>
-          <h2 className="text-4xl md:text-5xl font-bold gradient-heading">Six modules. One brain.</h2>
+          <p className="text-xs uppercase tracking-[0.3em] text-purple-400 font-semibold mb-3">{t("lp.feat.tag")}</p>
+          <h2 className="text-4xl md:text-5xl font-bold gradient-heading">{t("lp.feat.title")}</h2>
         </motion.div>
         <motion.div
           initial="initial"
@@ -294,10 +289,10 @@ export default function Landing() {
       <section id="stats" className="reveal-scale relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-20">
         <div className="neon-card p-10 grid grid-cols-2 md:grid-cols-4 gap-6">
           {[
-            { v: 10000, s: "+", l: "Active Users" },
-            { v: 50, s: "+", l: "Cities Covered" },
-            { v: 98, s: "%", l: "AI Accuracy" },
-            { v: 24, s: "/7", l: "Live Monitoring" },
+            { v: 10000, s: "+", l: t("lp.bigStat.users") },
+            { v: 50, s: "+", l: t("lp.bigStat.cities") },
+            { v: 98, s: "%", l: t("lp.bigStat.accuracy") },
+            { v: 24, s: "/7", l: t("lp.bigStat.monitoring") },
           ].map((stat) => (
             <div key={stat.l} className="text-center">
               <p className="text-4xl md:text-5xl font-black gradient-heading">
@@ -312,13 +307,13 @@ export default function Landing() {
       {/* TESTIMONIALS */}
       <section className="reveal-up relative z-10 mx-auto max-w-7xl px-4 lg:px-8 py-24">
         <div className="text-center mb-14">
-          <p className="text-xs uppercase tracking-[0.3em] text-cyan-400 font-semibold mb-3">Trusted by Communities</p>
-          <h2 className="text-4xl md:text-5xl font-bold gradient-heading">Real stories. Real impact.</h2>
+          <p className="text-xs uppercase tracking-[0.3em] text-cyan-400 font-semibold mb-3">{t("lp.test.tag")}</p>
+          <h2 className="text-4xl md:text-5xl font-bold gradient-heading">{t("lp.test.title")}</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {testimonials.map((t, i) => (
+          {testimonials.map((tm, i) => (
             <motion.div
-              key={t.name}
+              key={tm.name}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -326,18 +321,18 @@ export default function Landing() {
               className="neon-card neon-card-hover p-6"
             >
               <div className="flex gap-0.5 mb-3">
-                {Array.from({ length: t.rating }).map((_, k) => (
+                {Array.from({ length: tm.rating }).map((_, k) => (
                   <Star key={k} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                 ))}
               </div>
-              <p className="text-sm text-slate-300 leading-relaxed mb-5">"{t.quote}"</p>
+              <p className="text-sm text-slate-300 leading-relaxed mb-5">"{tm.quote}"</p>
               <div className="flex items-center gap-3 pt-4 border-t border-white/[0.06]">
                 <div className="h-10 w-10 rounded-full bg-gradient-to-br from-cyan-500 to-purple-500 flex items-center justify-center text-xs font-bold text-white">
-                  {t.initials}
+                  {tm.initials}
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-100">{t.name}</p>
-                  <p className="text-xs text-slate-500">{t.role}</p>
+                  <p className="text-sm font-semibold text-slate-100">{tm.name}</p>
+                  <p className="text-xs text-slate-500">{tm.role}</p>
                 </div>
               </div>
             </motion.div>
@@ -357,14 +352,14 @@ export default function Landing() {
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-indigo-400 to-transparent" />
           <div className="relative">
             <h2 className="text-3xl md:text-5xl font-black gradient-heading dark:bg-gradient-to-r dark:from-white dark:via-indigo-100 dark:to-fuchsia-200 dark:bg-clip-text dark:text-transparent mb-4">
-              Start Protecting Your Community Today
+              {t("lp.cta.title")}
             </h2>
             <p className="text-slate-600 dark:text-slate-200 max-w-xl mx-auto mb-8">
-              Join thousands monitoring health, environment, and city services in real-time.
+              {t("lp.cta.subtitle")}
             </p>
             <Link to="/dashboard">
               <Button size="lg" className="h-12 px-8 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 !text-white text-base hover:shadow-xl hover:shadow-indigo-500/40 transition-all">
-                Launch Dashboard <ArrowRight className="ml-2 h-4 w-4" />
+                {t("lp.launch")} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
           </div>
@@ -372,7 +367,7 @@ export default function Landing() {
       </section>
 
       <footer className="relative z-10 border-t border-slate-200 dark:border-[rgba(99,102,241,0.2)] bg-white dark:bg-[rgba(15,23,42,0.85)] py-8 text-center text-xs text-slate-500 dark:text-[#94A3B8]">
-        © 2026 SmartLife AI — Built for the cities of tomorrow.
+        {t("lp.footer")}
       </footer>
     </div>
   );
