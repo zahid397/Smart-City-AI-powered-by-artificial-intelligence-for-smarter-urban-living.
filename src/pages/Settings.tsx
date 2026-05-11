@@ -175,7 +175,7 @@ export default function Settings() {
           </div>
           <button
             type="button"
-            onClick={() => { vibrate([40, 30, 40]); toast.message("Test haptic sent"); }}
+            onClick={() => { vibrate([40, 30, 40]); toast.message(t("settings.haptics.sent")); }}
             className="mt-3 text-sm text-indigo-600 hover:text-indigo-700 font-semibold"
           >
             {t("settings.haptics.test")}
