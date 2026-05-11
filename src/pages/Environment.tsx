@@ -63,8 +63,8 @@ export default function Environment() {
             <Globe2 className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold">Environmental Monitor</h1>
-            <p className="text-sm text-muted-foreground">Real-time conditions for Dhaka, Bangladesh</p>
+            <h1 className="text-2xl font-bold">{t("env.title")}</h1>
+            <p className="text-sm text-muted-foreground">{t("env.subtitle")}</p>
           </div>
         </div>
 
@@ -72,8 +72,8 @@ export default function Environment() {
         <div className="glass-card p-4 border-warning/30 bg-warning/5 flex items-center gap-3 animate-fade-in-up animation-delay-100">
           <span className="h-3 w-3 rounded-full bg-warning animate-pulse" />
           <p className="text-sm">
-            <span className="font-semibold text-warning">Caution:</span>{" "}
-            Air quality is currently unhealthy. Sensitive groups should limit outdoor exposure.
+            <span className="font-semibold text-warning">{t("env.cautionLabel")}</span>{" "}
+            {t("env.cautionText")}
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export default function Environment() {
                 <div className="h-10 w-10 rounded-xl bg-warning/15 text-warning flex items-center justify-center">
                   <Wind className="h-5 w-5" />
                 </div>
-                <h3 className="font-semibold">Air Quality Index</h3>
+                <h3 className="font-semibold">{t("airQualityIndex")}</h3>
               </div>
               <Badge className="bg-warning/15 text-warning border-0">{airQuality.status}</Badge>
             </div>
@@ -106,7 +106,7 @@ export default function Environment() {
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <p className="text-3xl font-bold">{airQuality.index}</p>
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">AQI</p>
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{t("env.aqi")}</p>
                 </div>
               </div>
 
@@ -125,7 +125,7 @@ export default function Environment() {
                 <div className="h-10 w-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center">
                   <Droplets className="h-5 w-5" />
                 </div>
-                <h3 className="font-semibold">Flood Risk</h3>
+                <h3 className="font-semibold">{t("floodRisk")}</h3>
               </div>
               <Badge className="bg-secondary/15 text-secondary border-0">{floodRisk.level}</Badge>
             </div>
@@ -134,7 +134,7 @@ export default function Environment() {
               <div>
                 <div className="flex items-baseline justify-between mb-2">
                   <p className="text-4xl font-bold">{floodRisk.percentage}<span className="text-xl text-muted-foreground">%</span></p>
-                  <p className="text-xs text-muted-foreground">Risk level</p>
+                  <p className="text-xs text-muted-foreground">{t("env.riskLevel")}</p>
                 </div>
                 <div className="h-2.5 w-full rounded-full bg-muted overflow-hidden">
                   <div
@@ -145,7 +145,7 @@ export default function Environment() {
               </div>
 
               <div>
-                <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Affected Areas</p>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">{t("env.affectedAreas")}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {floodRisk.affectedAreas.map((a) => (
                     <Badge key={a} variant="outline" className="border-secondary/30 bg-secondary/10 text-secondary">
@@ -165,15 +165,15 @@ export default function Environment() {
               <Brain className="h-5 w-5 text-primary-foreground" />
             </div>
             <div>
-              <h3 className="font-semibold">AI Environmental Analysis</h3>
-              <p className="text-xs text-muted-foreground">Ask about air quality, floods, heat, etc.</p>
+              <h3 className="font-semibold">{t("env.aiTitle")}</h3>
+              <p className="text-xs text-muted-foreground">{t("env.aiSubtitle")}</p>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="e.g. Is the air pollution high today?"
+              placeholder={t("env.aiPlaceholder")}
               className="bg-background/40 border-white/10"
             />
             <Button
@@ -181,7 +181,7 @@ export default function Environment() {
               disabled={loading || !input.trim()}
               className="bg-gradient-to-r from-indigo-500 to-violet-600 !text-white font-semibold"
             >
-              Analyze
+              {t("analyze")}
             </Button>
           </div>
         </div>
@@ -192,7 +192,7 @@ export default function Environment() {
 
         {/* Tips */}
         <div>
-          <h3 className="font-semibold mb-3">Safety Recommendations</h3>
+          <h3 className="font-semibold mb-3">{t("env.safetyRecs")}</h3>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {safetyTips.map((t, i) => (
               <div key={t.title} className="glass-card glass-card-hover p-4 animate-fade-in-up" style={{ animationDelay: `${i * 80}ms` }}>
@@ -224,7 +224,7 @@ export default function Environment() {
 
         {/* Alerts */}
         <div>
-          <h3 className="font-semibold mb-3">Active Pollution Alerts</h3>
+          <h3 className="font-semibold mb-3">{t("env.activePollution")}</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {envAlerts.map((a) => (
               <AlertCard key={a.id} {...a} />

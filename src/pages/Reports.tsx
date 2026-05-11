@@ -215,8 +215,8 @@ export default function Reports() {
             <FileWarning className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold">City Reports</h1>
-            <p className="text-sm text-muted-foreground">File and track community issues — analyzed by AI, stored securely</p>
+            <h1 className="text-2xl font-bold">{t("reports.title")}</h1>
+            <p className="text-sm text-muted-foreground">{t("reports.subtitle")}</p>
           </div>
         </div>
 
@@ -242,18 +242,18 @@ export default function Reports() {
                 </button>
               ))}
               <div className="ml-auto flex items-center gap-1 text-xs">
-                <span className="text-muted-foreground">Sort:</span>
+                <span className="text-muted-foreground">{t("reports.sort")}</span>
                 <button
                   onClick={() => setSort("latest")}
                   className={cn("px-2 py-1 rounded", sort === "latest" ? "text-primary font-semibold" : "text-muted-foreground")}
                 >
-                  Latest
+                  {t("reports.latest")}
                 </button>
                 <button
                   onClick={() => setSort("priority")}
                   className={cn("px-2 py-1 rounded", sort === "priority" ? "text-primary font-semibold" : "text-muted-foreground")}
                 >
-                  Priority
+                  {t("reports.priorityLabel")}
                 </button>
               </div>
             </div>
@@ -269,15 +269,15 @@ export default function Reports() {
                     <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-muted mb-3">
                       <Inbox className="h-5 w-5 text-muted-foreground" />
                     </div>
-                    <p className="font-semibold mb-1">No reports yet</p>
-                    <p className="text-xs text-muted-foreground mb-4">Here's a sample of what a community report looks like.</p>
+                    <p className="font-semibold mb-1">{t("reports.noReports")}</p>
+                    <p className="text-xs text-muted-foreground mb-4">{t("reports.sampleHint")}</p>
                   </div>
                   <div className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-left">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       <Badge variant="outline" className={cn("border", categoryColor["Road Damage"])}>Road Damage</Badge>
                       <Badge className={cn("border-0", priorityColor.Medium)}>Medium</Badge>
                       <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary ml-auto">
-                        <FileText className="h-3 w-3 mr-1" /> Under Review
+                        <FileText className="h-3 w-3 mr-1" /> {t("underReview")}
                       </Badge>
                     </div>
                     <h4 className="font-semibold">Road Damage Near Mirpur Road</h4>
@@ -285,7 +285,7 @@ export default function Reports() {
                       Several potholes and broken road surfaces were reported near Mirpur Road, causing traffic slowdown and safety risks for vehicles and pedestrians.
                     </p>
                     <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 mt-3">
-                      <p className="text-[10px] uppercase tracking-wider text-primary font-semibold mb-1">AI Analysis</p>
+                      <p className="text-[10px] uppercase tracking-wider text-primary font-semibold mb-1">{t("aiAnalysis")}</p>
                       <p className="text-xs text-muted-foreground">
                         The reported road condition may increase accident risk and traffic congestion. The issue should be reviewed by city maintenance teams and prioritized for repair within the next maintenance cycle.
                       </p>
@@ -322,7 +322,7 @@ export default function Reports() {
                     )}
                     {r.ai_response && (
                       <div className="rounded-lg bg-primary/5 border border-primary/20 p-3 mb-3">
-                        <p className="text-[10px] uppercase tracking-wider text-primary font-semibold mb-1">AI Analysis</p>
+                        <p className="text-[10px] uppercase tracking-wider text-primary font-semibold mb-1">{t("aiAnalysis")}</p>
                         <p className="text-xs text-muted-foreground line-clamp-2">{r.ai_response}</p>
                       </div>
                     )}
@@ -342,7 +342,7 @@ export default function Reports() {
                         aria-label={`Download PDF for ${r.title}`}
                       >
                         {pdfId === r.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <FileDown className="h-3 w-3" />}
-                        Download PDF
+                        {t("downloadPdf")}
                       </button>
                       {user && r.user_id === user.id && (
                         <button
@@ -353,7 +353,7 @@ export default function Reports() {
                           aria-label={`Delete report ${r.title}`}
                         >
                           {deletingId === r.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
-                          Delete
+                          {t("delete")}
                         </button>
                       )}
                     </div>
