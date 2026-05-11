@@ -182,7 +182,7 @@ export default function HospitalPlacementPage() {
 
   return (
     <DashboardLayout title={t("nav.placement")}>
-      <div className="space-y-6">
+      <div className="placement-page space-y-6 rounded-3xl border border-cyan-500/10 p-4 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div>
             <Link
@@ -209,7 +209,7 @@ export default function HospitalPlacementPage() {
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+        <div className="placement-hero relative overflow-hidden rounded-2xl border border-cyan-500/20">
           <div
             className="absolute inset-0 opacity-30 pointer-events-none"
             style={{
