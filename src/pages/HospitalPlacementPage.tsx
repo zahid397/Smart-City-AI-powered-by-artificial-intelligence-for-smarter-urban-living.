@@ -182,7 +182,7 @@ export default function HospitalPlacementPage() {
 
   return (
     <DashboardLayout title={t("nav.placement")}>
-      <div className="dark -mx-4 lg:-mx-8 -my-4 lg:-my-8 px-4 lg:px-8 py-4 lg:py-8 bg-[#020817] min-h-[calc(100vh-4rem)] space-y-6 text-white">
+      <div className="dark -mx-4 lg:-mx-8 -my-4 lg:-my-8 px-4 lg:px-8 py-6 lg:py-8 bg-slate-950 min-h-screen space-y-6 text-white">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
           <div>
             <Link
