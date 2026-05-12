@@ -12,6 +12,7 @@ import smartCityHero from "@/assets/smart-city-hero.png";
 import LiveCityPreview from "@/components/LiveCityPreview";
 import ArchitectureDiagram from "@/components/ArchitectureDiagram";
 import GameCity3D from "@/components/GameCity3D";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useT } from "@/i18n/LanguageProvider";
 
@@ -176,7 +177,9 @@ export default function Landing() {
         </motion.div>
       </section>
 
-      <GameCity3D />
+      <ErrorBoundary fallback={<div className="hidden" />}>
+        <GameCity3D />
+      </ErrorBoundary>
       <LiveCityPreview />
       <ArchitectureDiagram />
 
